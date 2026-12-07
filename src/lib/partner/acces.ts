@@ -7,6 +7,9 @@
  * validation par l'administrateur, accès offert par l'administrateur. Le navigateur ne peut plus écrire ces champs
  * (`firestore.rules`), et cette fonction est la seule règle « ce partenaire a-t-il accès ? ».
  *
+ * RÉSERVÉ AU SERVEUR : ce fichier charge le module d'administration. Une page du navigateur importe la décision
+ * pure depuis `decisionAcces.ts`, jamais depuis ici.
+ *
  * AUCUNE DONNÉE EXISTANTE N'EST MODIFIÉE : un partenaire déjà actif et approuvé garde son accès, quelle que soit la
  * façon dont il l'a obtenu. Le tri des comptes existants se décide à part.
  */
@@ -15,32 +18,9 @@ import { getAdminAuth } from '@/lib/firebase/admin';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-export type RaisonAcces = 'ok' | 'admin' | 'aucun_partenaire' | 'paiement_requis' | 'resilie' | 'en_attente_de_validation' | 'echu' | 'illisible';
+import { deciderAccesPartenaire, type RaisonAcces } from '@/lib/partner/decisionAcces';
 
-function enMs(v: any): number | null {
-  if (v === null || v === undefined || v === '') return null;
-  if (typeof v === 'number') return v;
-  if (typeof v?.toMillis === 'function') return v.toMillis();
-  if (typeof v?.seconds === 'number') return v.seconds * 1000;
-  if (v instanceof Date) return v.getTime();
-  const t = Date.parse(String(v));
-  return Number.isNaN(t) ? NaN : t;
-}
-
-/**
- * LA DÉCISION, PURE. Même ordre que l'écran de connexion (paiement, résiliation, validation), plus la date de fin :
- * une date de fin passée ferme l'accès ; une date absente n'en fixe pas ; une date illisible ferme (jamais « par défaut »).
- */
-export function deciderAccesPartenaire(partenaire: Record<string, any> | null | undefined, maintenantMs: number): { ok: boolean; raison: RaisonAcces } {
-  if (!partenaire) return { ok: false, raison: 'aucun_partenaire' };
-  const statut = String(partenaire.subscriptionStatus || '');
-  if (statut === 'cancelled') return { ok: false, raison: 'resilie' };
-  if (statut !== 'active') return { ok: false, raison: 'paiement_requis' };
-  if (partenaire.isApproved !== true) return { ok: false, raison: 'en_attente_de_validation' };
-  const fin = enMs(partenaire.subscriptionEnd);
-  if (fin !== null && (Number.isNaN(fin) || fin <= maintenantMs)) return { ok: false, raison: 'echu' };
-  return { ok: true, raison: 'ok' };
-}
+export { deciderAccesPartenaire, type RaisonAcces };
 
 /**
  * Retrouver LA fiche de ce compte, par des clés qu'il ne peut pas falsifier.

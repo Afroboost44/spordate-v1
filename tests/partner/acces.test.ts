@@ -147,6 +147,12 @@ async function principal() {
       !/subscriptionStatus:\s*'active'/.test(connexion) && !/isApproved:\s*true/.test(connexion) && !/monthlyFee/.test(connexion) && !/role:\s*'partner'/.test(connexion));
     vrai('E2 la page d\'inscription n\'écrit plus « active » ni des frais', !/'active'/.test(inscription) && !/monthlyFee/.test(inscription));
     vrai('E3 le gabarit demande l\'accès au serveur', /\/api\/partner\/access/.test(lire('layout.tsx')));
+    // Le build de production échouait : une page du navigateur importait le fichier serveur (module d'administration).
+    const pages = ['layout.tsx', 'login/page.tsx', 'register/page.tsx'].map(lire).join('\n');
+    vrai('E4 aucune page partenaire n\'importe le fichier SERVEUR de l\'accès ni le module d\'administration',
+      !/from '@\/lib\/partner\/acces'/.test(pages) && !/firebase\/admin/.test(pages) && /from '@\/lib\/partner\/decisionAcces'/.test(lire('layout.tsx')));
+    const pure = fs.readFileSync(chemin.join(__dirname, '../../src/lib/partner/decisionAcces.ts'), 'utf8');
+    vrai('E5 la décision pure ne dépend de rien (aucun import)', !/^import /m.test(pure));
   }
 
   console.log(`\n=== ${passes} PASS / ${echecs} FAIL ===`);

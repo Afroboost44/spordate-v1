@@ -14,7 +14,7 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { db, isFirebaseConfigured } from '@/lib/firebase';
-import { deciderAccesPartenaire } from '@/lib/partner/acces';
+import { deciderAccesPartenaire } from '@/lib/partner/decisionAcces';
 import { collection, query, where, getDocs, limit } from 'firebase/firestore';
 import { SpordateurLogo } from '@/components/SpordateurLogo';
 import { NotificationBadge } from '@/components/notifications/NotificationBadge';
