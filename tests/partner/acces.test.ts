@@ -65,7 +65,8 @@ async function principal() {
     const db: any = avecRequetes(creerFirestoreFactice());
     const fiches: Record<string, any> = {};
     db.lister = (nom: string) => (nom === 'partners' ? Object.entries(fiches).map(([id, v]) => ({ id, data: () => v })) : []);
-    const sansEmail = async () => null;
+    const sansEmail = async () => ({ email: null, verifiee: false });
+    const verifiee = (email: string) => async () => ({ email, verifiee: true });
     await db.collection('partners').doc('partner-uid-prefixe').set(actif());
     await db.collection('partners').doc('uid-direct').set(actif({ subscriptionEnd: new Date(N - jour) }));
     await db.collection('users').doc('uid-admin').set({ role: 'admin' });
@@ -81,17 +82,20 @@ async function principal() {
     fiches['fiche-libre-de-lina'] = actif({ email: 'lina@example.com' });
     await db.collection('partners').doc('fiche-libre-de-lina').set(fiches['fiche-libre-de-lina']);
     vrai('B7 ancienne fiche à identifiant libre : retrouvée par l\'adresse du compte (Firebase Authentication)',
-      (await accesPartenaire(db, 'uid-lina', N, async () => 'lina@example.com')).ok);
+      (await accesPartenaire(db, 'uid-lina', N, verifiee('lina@example.com'))).ok);
+    vrai('B7b même adresse mais NON VÉRIFIÉE (n\'importe qui peut ouvrir un compte avec l\'adresse d\'un autre) : refus',
+      (await accesPartenaire(db, 'uid-usurpateur', N, async () => ({ email: 'lina@example.com', verifiee: false }))).raison === 'aucun_partenaire');
+    vrai('B7c adresse vérifiée écrite avec des majuscules : la fiche est retrouvée quand même', (await accesPartenaire(db, 'uid-lina', N, verifiee('Lina@Example.com'))).ok);
     await db.collection('users').doc('uid-voleur').set({ email: 'lina@example.com', role: 'user' });
     vrai('B8 FAUSSE ADRESSE dans son document utilisateur (celle d\'un partenaire actif) : IGNORÉE — refus',
-      (await accesPartenaire(db, 'uid-voleur', N, async () => 'voleur@example.com')).raison === 'aucun_partenaire');
+      (await accesPartenaire(db, 'uid-voleur', N, verifiee('voleur@example.com'))).raison === 'aucun_partenaire');
     fiches['partner-uid-autre'] = actif({ email: 'partage@example.com' });
     vrai('B9 fiche rattachée à un AUTRE compte (partner-<autre>) : jamais servie, même avec la même adresse',
-      (await accesPartenaire(db, 'uid-curieux', N, async () => 'partage@example.com')).raison === 'aucun_partenaire');
+      (await accesPartenaire(db, 'uid-curieux', N, verifiee('partage@example.com'))).raison === 'aucun_partenaire');
     fiches['doublon-1'] = actif({ email: 'double@example.com' }); fiches['doublon-2'] = actif({ email: 'double@example.com' });
     vrai('B10 adresse qui désigne DEUX fiches : aucune décision par défaut — refus',
-      (await accesPartenaire(db, 'uid-double', N, async () => 'double@example.com')).raison === 'aucun_partenaire');
-    vrai('B11 adresse du compte illisible : refus', (await accesPartenaire(db, 'uid-lina', N, async () => null)).raison === 'aucun_partenaire');
+      (await accesPartenaire(db, 'uid-double', N, verifiee('double@example.com'))).raison === 'aucun_partenaire');
+    vrai('B11 adresse du compte illisible : refus', (await accesPartenaire(db, 'uid-lina', N, sansEmail)).raison === 'aucun_partenaire');
   }
 
   section('C. la route /api/partner/access');
@@ -100,7 +104,7 @@ async function principal() {
     db.lister = () => [];
     __setAdminDbForTesting(db);
     await db.collection('partners').doc('partner-uid-actif').set(actif({ name: 'Studio', partnerId: 'partner-uid-actif', email: 'secret@example.com', balance: 999 }));
-    __setAdminAuthForTesting({ async getUser(uid: string) { return { uid, email: `${uid}@example.com` }; } } as any);
+    __setAdminAuthForTesting({ async getUser(uid: string) { return { uid, email: `${uid}@example.com`, emailVerified: true }; } } as any);
     const { GET } = await import('../../src/app/api/partner/access/route');
     __setVerifyAuthForTesting(async () => null);
     vrai('C1 sans jeton valide : 401', (await GET(requete(null, ''))).status === 401);
