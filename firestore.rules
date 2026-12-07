@@ -378,9 +378,26 @@ service cloud.firestore {
     }
 
     // === PARTNERS (public read) ===
+    // SÉCURITÉ (consigne 041) — UN PARTENAIRE NE S'ACTIVE PAS LUI-MÊME.
+    // Avant : `allow create: if isAuth()` — tout compte connecté pouvait créer une fiche « active » et « approuvée »
+    // (la page de connexion le faisait). Maintenant, une fiche créée par le navigateur est forcément EN ATTENTE :
+    // jamais active, jamais approuvée, sans frais, sans date de fin, à SON adresse. « Actif » et « approuvé » ne
+    // viennent que d'un chemin serveur (webhook Stripe, validation ou accès offert par l'administrateur : Admin SDK,
+    // qui ne passe pas par ces règles) ou de l'administrateur. La mise à jour reste réservée à l'administrateur.
+    function creationPartenaireEnAttente() {
+      let d = request.resource.data;
+      return d.isApproved == false
+        && d.isActive == false
+        && d.subscriptionStatus == 'trial'
+        && (!('subscriptionEnd' in d) || d.subscriptionEnd == null)
+        && (!('promoCode' in d) || d.promoCode == '')
+        && (!('status' in d) || d.status == 'pending_payment')
+        && d.email == request.auth.token.email
+        && !d.keys().hasAny(['monthlyFee', 'role', 'isAdmin', 'balance', 'stripeAccountId', 'stripeCustomerId', 'stripeSubscriptionId']);
+    }
     match /partners/{partnerId} {
       allow read: if true;
-      allow create: if isAuth();
+      allow create: if isAdmin() || (isAuth() && creationPartenaireEnAttente());
       allow update: if isAdmin();
       allow delete: if isAdmin();
     }

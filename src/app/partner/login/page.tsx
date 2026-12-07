@@ -80,29 +80,10 @@ export default function PartnerLoginPage() {
       const partnerSnap = await getDocs(partnerQ);
 
       if (partnerSnap.empty) {
-        // Auto-create partner doc
-        const partnerId = `partner-${userCred!.user.uid}`;
-        await setDoc(doc(db, 'partners', partnerId), {
-          partnerId,
-          name: userCred!.user.displayName || userEmail.split('@')[0],
-          email: userEmail,
-          phone: '', address: '', city: '', canton: '',
-          geoPoint: new GeoPoint(0, 0),
-          type: 'studio', description: '', logo: '', images: [],
-          subscriptionStatus: 'active', subscriptionEnd: null,
-          monthlyFee: 0, promoCode: '', referralId: '',
-          isApproved: true, isActive: true,
-          totalBookings: 0, totalRevenue: 0, rating: 0, reviewCount: 0,
-          createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
-        });
-        await setDoc(doc(db, 'users', userCred!.user.uid), {
-          uid: userCred!.user.uid,
-          displayName: userCred!.user.displayName || '',
-          email: userEmail, role: 'partner', city: '',
-          isPremium: false, credits: 0, createdAt: serverTimestamp(),
-        }, { merge: true });
-        router.push('/partner/dashboard');
-        return;
+        // SÉCURITÉ (041) : la connexion ne crée plus qu'une fiche EN ATTENTE. « Actif » et « approuvé » ne viennent
+        // que du serveur (paiement Stripe vérifié, validation ou accès offert par l'administrateur) ; les règles
+        // Firestore refusent désormais ces champs écrits par le navigateur.
+        await creerPartenaireEnAttente(userCred!.user.uid, userCred!.user.displayName || '', userEmail);
       }
 
       await checkPartnerAndRedirect(userEmail);
@@ -111,6 +92,31 @@ export default function PartnerLoginPage() {
       setError(err.message || t('partner_login_err_generic'));
       setIsLoading(false);
     }
+  };
+
+  // SÉCURITÉ (041) — une fiche partenaire EN ATTENTE DE PAIEMENT : aucun champ de droit n'est écrit ici
+  // (ni statut « active », ni approbation, ni frais, ni date de fin). Le profil utilisateur reste un compte ordinaire.
+  const creerPartenaireEnAttente = async (uid: string, nom: string, userEmail: string) => {
+    if (!db) throw new Error(t('partner_login_err_firestore_not_initialized'));
+    const partnerId = `partner-${uid}`;
+    await setDoc(doc(db, 'partners', partnerId), {
+      partnerId,
+      name: nom || userEmail.split('@')[0],
+      email: userEmail,
+      phone: '', address: '', city: '', canton: '',
+      geoPoint: new GeoPoint(0, 0),
+      type: 'studio', description: '', logo: '', images: [],
+      status: 'pending_payment',
+      subscriptionStatus: 'trial', subscriptionEnd: null,
+      promoCode: '', referralId: '',
+      isApproved: false, isActive: false,
+      totalBookings: 0, totalRevenue: 0, rating: 0, reviewCount: 0,
+      createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+    });
+    await setDoc(doc(db, 'users', uid), {
+      uid, displayName: nom, email: userEmail, city: '',
+      isPremium: false, credits: 0, createdAt: serverTimestamp(),
+    }, { merge: true });
   };
 
   // Check partner status after auth (shared by email + Google login)
@@ -170,49 +176,8 @@ export default function PartnerLoginPage() {
       const partnerSnap = await getDocs(partnerQ);
 
       if (partnerSnap.empty) {
-        // Auto-create partner doc for Google login (pending approval by default)
-        const partnerId = `partner-${user.uid}`;
-        await setDoc(doc(db, 'partners', partnerId), {
-          partnerId,
-          name: user.displayName || userEmail.split('@')[0],
-          email: userEmail,
-          phone: '',
-          address: '',
-          city: '',
-          canton: '',
-          geoPoint: new GeoPoint(0, 0),
-          type: 'studio',
-          description: '',
-          logo: '',
-          images: [],
-          subscriptionStatus: 'active',
-          subscriptionEnd: null,
-          monthlyFee: 0,
-          promoCode: '',
-          referralId: '',
-          isApproved: true,
-          isActive: true,
-          totalBookings: 0,
-          totalRevenue: 0,
-          rating: 0,
-          reviewCount: 0,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-        // Also create user doc
-        await setDoc(doc(db, 'users', user.uid), {
-          uid: user.uid,
-          displayName: user.displayName || '',
-          email: userEmail,
-          role: 'partner',
-          city: '',
-          isPremium: false,
-          credits: 0,
-          createdAt: serverTimestamp(),
-        }, { merge: true });
-        // Redirect directly to dashboard
-        router.push('/partner/dashboard');
-        return;
+        // SÉCURITÉ (041) : même règle que la connexion par e-mail — une fiche EN ATTENTE, jamais active ni approuvée.
+        await creerPartenaireEnAttente(user.uid, user.displayName || '', userEmail);
       }
 
       await checkPartnerAndRedirect(userEmail);

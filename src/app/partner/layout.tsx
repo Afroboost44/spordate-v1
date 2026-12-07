@@ -14,6 +14,7 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { db, isFirebaseConfigured } from '@/lib/firebase';
+import { deciderAccesPartenaire } from '@/lib/partner/acces';
 import { collection, query, where, getDocs, limit } from 'firebase/firestore';
 import { SpordateurLogo } from '@/components/SpordateurLogo';
 import { NotificationBadge } from '@/components/notifications/NotificationBadge';
@@ -70,9 +71,18 @@ export default function PartnerLayout({ children }: { children: React.ReactNode 
         const data = snap.docs[0].data() as PartnerData;
         setPartner(data);
 
-        const hasPaid = data.subscriptionStatus === 'active';
-        const isApproved = data.isApproved === true;
-        if (!hasPaid || !isApproved) { router.push('/partner/login'); return; }
+        // SÉCURITÉ (041) : l'accès est décidé par le SERVEUR (statut, validation ET date de fin), avec le jeton du
+        // compte. La décision locale ci-dessous ne sert plus que de repli si la route est injoignable : elle applique
+        // la même règle (date de fin comprise) pour ne jamais être plus permissive que le serveur.
+        let accesServeur: boolean | null = null;
+        try {
+          const jeton = await user.getIdToken();
+          const rep = await fetch('/api/partner/access', { headers: { Authorization: `Bearer ${jeton}` }, cache: 'no-store' });
+          if (rep.ok) accesServeur = (await rep.json()).ok === true;
+          else if (rep.status === 401) accesServeur = false;
+        } catch { accesServeur = null; }
+        if (accesServeur === false) { router.push('/partner/login'); return; }
+        if (accesServeur === null && !deciderAccesPartenaire(data as unknown as Record<string, unknown>, Date.now()).ok) { router.push('/partner/login'); return; }
         setChecking(false);
       } catch (err) { console.error('[Partner Layout]', err); setChecking(false); }
     };

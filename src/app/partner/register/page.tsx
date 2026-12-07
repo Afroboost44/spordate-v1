@@ -68,17 +68,29 @@ export default function PartnerRegisterPage() {
         address: formData.address, city: formData.city || 'Genève', canton: formData.canton || 'GE',
         geoPoint: new GeoPoint(46.2044, 6.1432), type: formData.type, description: formData.description,
         logo: '', images: [],
-        status: hasPromo ? 'pending_validation' : 'pending_payment',
-        subscriptionStatus: hasPromo ? 'active' : 'trial',
-        subscriptionEnd: null as any, monthlyFee: hasPromo ? 0 : 4900,
-        promoCode: hasPromo ? formData.promoCode.toUpperCase() : '',
+        // SÉCURITÉ (041) : le navigateur crée toujours une fiche EN ATTENTE DE PAIEMENT, sans frais ni code. Si un code
+        // promo est saisi, c'est le SERVEUR qui le relit et pose le statut, les frais et le code (ci-dessous).
+        status: 'pending_payment',
+        subscriptionStatus: 'trial',
+        subscriptionEnd: null as any,
+        promoCode: '',
         referralId: '', isApproved: false, isActive: false,
-      });
+      } as any);
+
+      let promoAppliquee = false;
+      if (hasPromo) {
+        const jeton = await cred.user.getIdToken();
+        const rep = await fetch('/api/partner/register-promo', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${jeton}` },
+          body: JSON.stringify({ code: formData.promoCode }),
+        });
+        promoAppliquee = rep.ok;
+      }
 
       setPartnerId(pid);
-      setUsedPromo(hasPromo);
+      setUsedPromo(promoAppliquee);
 
-      if (hasPromo) {
+      if (promoAppliquee) {
         setStep('done');
         toast({ title: t('partner_register_toast_promo_applied'), description: t('partner_register_toast_pending_admin') });
       } else {

@@ -18,6 +18,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyAuth } from '@/lib/auth/verifyAuth';
+import { accesPartenaire } from '@/lib/partner/acces';
 import { buildSessionPricingTiers } from '@/lib/billing/sessionPricingTiers';
 import { validateSessionDate } from '@/lib/billing/sessionDateValidation';
 import type { Activity } from '@/types/firestore';
@@ -118,6 +119,13 @@ export async function POST(request: NextRequest) {
     const activity = activitySnap.data() as Activity;
     if (activity.partnerId !== uid) {
       return NextResponse.json({ error: 'forbidden', detail: 'activity not owned by auth uid' }, { status: 403 });
+    }
+
+    // SÉCURITÉ (041) : créer une séance vendable exige l'accès partenaire, décidé ICI côté serveur (statut actif,
+    // validation, date de fin). Le contrôle du navigateur ne suffit pas. Un administrateur passe.
+    const acces = await accesPartenaire(db, uid);
+    if (!acces.ok) {
+      return NextResponse.json({ error: 'partner-access-required', detail: acces.raison }, { status: 403 });
     }
 
     const activityPriceCHF = typeof activity.price === 'number' ? activity.price : 0;
