@@ -153,6 +153,12 @@ async function principal() {
       !/from '@\/lib\/partner\/acces'/.test(pages) && !/firebase\/admin/.test(pages) && /from '@\/lib\/partner\/decisionAcces'/.test(lire('layout.tsx')));
     const pure = fs.readFileSync(chemin.join(__dirname, '../../src/lib/partner/decisionAcces.ts'), 'utf8');
     vrai('E5 la décision pure ne dépend de rien (aucun import)', !/^import /m.test(pure));
+    // Consigne 043 (parcours navigateur) — deux parcours légitimes réparés.
+    vrai('E6 un code promo saisi est soumis au serveur même si le navigateur n\'a pas pu le vérifier (visiteur sans compte)',
+      /promoValid !== false/.test(inscription) && !/hasPromo = formData\.promoCode\.trim\(\) !== '' && promoValid === true/.test(inscription)
+      && /catch \{[\s\S]{0,400}setPromoValid\(null\)/.test(inscription));
+    vrai('E7 l\'écran de connexion applique la décision complète (date de fin) avant d\'envoyer au tableau de bord',
+      /deciderAccesPartenaire\(partner[\s\S]{0,400}needs_payment[\s\S]{0,300}router\.push\('\/partner\/dashboard'\)/.test(connexion));
   }
 
   console.log(`\n=== ${passes} PASS / ${echecs} FAIL ===`);

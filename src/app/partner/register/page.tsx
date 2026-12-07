@@ -44,7 +44,11 @@ export default function PartnerRegisterPage() {
       const promoQ = query(collection(db, 'promos'), where('code', '==', code.toUpperCase()), where('isActive', '==', true), limit(1));
       const snap = await getDocs(promoQ);
       setPromoValid(!snap.empty);
-    } catch { setPromoValid(false); }
+    } catch {
+      // Le visiteur n'a pas encore de compte : la base lui refuse la lecture des codes. Ce n'est PAS « code invalide » :
+      // on ne sait pas encore. Le serveur tranchera à l'inscription (/api/partner/register-promo).
+      setPromoValid(null);
+    }
     setPromoChecking(false);
   };
 
@@ -57,7 +61,9 @@ export default function PartnerRegisterPage() {
 
     try {
       if (!auth || !isFirebaseConfigured) throw new Error(t('partner_register_err_firebase_not_configured'));
-      const hasPromo = formData.promoCode.trim() !== '' && promoValid === true;
+      // Un code saisi est TOUJOURS soumis au serveur, sauf si la base l'a déjà déclaré invalide. Avant, il fallait que
+      // la vérification du navigateur ait réussi — or elle échoue pour un visiteur sans compte : aucun code ne passait.
+      const hasPromo = formData.promoCode.trim() !== '' && promoValid !== false;
 
       const cred = await createUserWithEmailAndPassword(auth, formData.email, formData.password);
       await updateProfile(cred.user, { displayName: formData.name });
@@ -98,6 +104,8 @@ export default function PartnerRegisterPage() {
         setStep('done');
         toast({ title: t('partner_register_toast_promo_applied'), description: t('partner_register_toast_pending_admin') });
       } else {
+        // Code saisi mais refusé par le serveur : on le dit, puis on propose le paiement.
+        if (formData.promoCode.trim() !== '') setError(t('partner_register_promo_invalid'));
         setStep('payment');
       }
     } catch (err: any) {

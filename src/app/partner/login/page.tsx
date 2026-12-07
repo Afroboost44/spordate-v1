@@ -1,5 +1,6 @@
 "use client";
 
+import { deciderAccesPartenaire } from '@/lib/partner/decisionAcces';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -150,6 +151,16 @@ export default function PartnerLoginPage() {
     }
     if (!partner.isApproved) {
       setPartnerStatus('pending_approval');
+      setView('status');
+      setIsLoading(false);
+      return;
+    }
+
+    // Dernière vérification, la même que le serveur (date de fin comprise) : un abonnement arrivé à échéance voit
+    // l'écran « Abonnement requis », au lieu d'être renvoyé sans explication vers le formulaire de connexion.
+    const decision = deciderAccesPartenaire(partner as Record<string, unknown>, Date.now());
+    if (!decision.ok) {
+      setPartnerStatus(decision.raison === 'resilie' ? 'cancelled' : decision.raison === 'en_attente_de_validation' ? 'pending_approval' : 'needs_payment');
       setView('status');
       setIsLoading(false);
       return;
