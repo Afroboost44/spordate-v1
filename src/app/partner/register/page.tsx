@@ -14,8 +14,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { auth, db, isFirebaseConfigured } from '@/lib/firebase';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
-import { createPartner } from '@/services/firestore';
-import { GeoPoint, collection, query, where, getDocs, limit } from 'firebase/firestore';
+import { GeoPoint, collection, query, where, getDocs, limit, doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { SpordateurLogo } from '@/components/SpordateurLogo';
 import { useLanguage } from '@/context/LanguageContext';
 
@@ -63,7 +62,12 @@ export default function PartnerRegisterPage() {
       const cred = await createUserWithEmailAndPassword(auth, formData.email, formData.password);
       await updateProfile(cred.user, { displayName: formData.name });
 
-      const pid = await createPartner({
+      // SÉCURITÉ (041) : l'identifiant de la fiche est IMPOSÉ par les règles — `partner-<son identifiant>`.
+      const pid = `partner-${cred.user.uid}`;
+      if (!db) throw new Error(t('partner_register_err_firebase_not_configured'));
+      await setDoc(doc(db, 'partners', pid), {
+        partnerId: pid, totalBookings: 0, totalRevenue: 0, rating: 0, reviewCount: 0,
+        createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
         name: formData.name, email: formData.email, phone: formData.phone,
         address: formData.address, city: formData.city || 'Genève', canton: formData.canton || 'GE',
         geoPoint: new GeoPoint(46.2044, 6.1432), type: formData.type, description: formData.description,
@@ -75,7 +79,7 @@ export default function PartnerRegisterPage() {
         subscriptionEnd: null as any,
         promoCode: '',
         referralId: '', isApproved: false, isActive: false,
-      } as any);
+      });
 
       let promoAppliquee = false;
       if (hasPromo) {

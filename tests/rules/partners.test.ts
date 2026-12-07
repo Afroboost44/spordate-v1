@@ -60,7 +60,9 @@ async function main(): Promise<void> {
   await neuf();
   await doitPasser('A1 connexion : fiche en attente de paiement, à son adresse', setDoc(ref(alice()), enAttente()));
   await neuf();
-  await doitPasser('A2 inscription : même fiche, identifiant libre (createPartner)', setDoc(ref(alice(), 'identifiant-libre'), enAttente({ partnerId: 'identifiant-libre' })));
+  await doitEchouer('A2 identifiant LIBRE : refusé — la fiche d\'un compte s\'appelle forcément partner-<son identifiant>', setDoc(ref(alice(), 'identifiant-libre'), enAttente({ partnerId: 'identifiant-libre' })));
+  await doitEchouer('A3 occuper la fiche d\'un AUTRE compte (partner-<autre>), même en attente et à sa propre adresse : refusé', setDoc(ref(alice(), 'partner-uid_victime'), enAttente({ partnerId: 'partner-uid_victime' })));
+  await doitEchouer('A4 occuper l\'ancienne clé d\'un autre compte (partners/<autre>) : refusé', setDoc(ref(alice(), 'uid_victime'), enAttente({ partnerId: 'uid_victime' })));
 
   section('B — un compte connecté ne peut PLUS s\'activer lui-même (la faille)');
   const interdits: Array<[string, Record<string, unknown>]> = [

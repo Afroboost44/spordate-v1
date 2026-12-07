@@ -384,9 +384,13 @@ service cloud.firestore {
     // jamais active, jamais approuvée, sans frais, sans date de fin, à SON adresse. « Actif » et « approuvé » ne
     // viennent que d'un chemin serveur (webhook Stripe, validation ou accès offert par l'administrateur : Admin SDK,
     // qui ne passe pas par ces règles) ou de l'administrateur. La mise à jour reste réservée à l'administrateur.
-    function creationPartenaireEnAttente() {
+    // L'identifiant de la fiche créée par le navigateur est IMPOSÉ : `partner-<son identifiant>`. Personne ne peut donc
+    // occuper la fiche d'un autre compte (ce qui lui fermerait l'accès), et le serveur retrouve la fiche par une clé
+    // que l'utilisateur ne choisit pas.
+    function creationPartenaireEnAttente(partnerId) {
       let d = request.resource.data;
-      return d.isApproved == false
+      return partnerId == 'partner-' + request.auth.uid
+        && d.isApproved == false
         && d.isActive == false
         && d.subscriptionStatus == 'trial'
         && (!('subscriptionEnd' in d) || d.subscriptionEnd == null)
@@ -397,7 +401,7 @@ service cloud.firestore {
     }
     match /partners/{partnerId} {
       allow read: if true;
-      allow create: if isAdmin() || (isAuth() && creationPartenaireEnAttente());
+      allow create: if isAdmin() || (isAuth() && creationPartenaireEnAttente(partnerId));
       allow update: if isAdmin();
       allow delete: if isAdmin();
     }

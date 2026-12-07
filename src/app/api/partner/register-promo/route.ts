@@ -9,7 +9,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyAuth } from '@/lib/auth/verifyAuth';
 import { getAdminDb } from '@/lib/firebase/admin';
-import { findPartnerDoc } from '@/lib/partner/findPartnerDoc';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -23,8 +22,9 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   if (!code || code.length > 64) return NextResponse.json({ error: 'invalid-code' }, { status: 400 });
 
   const db = await getAdminDb();
-  const docId = await findPartnerDoc(db, uid);
-  if (!docId) return NextResponse.json({ error: 'partner-not-found' }, { status: 404 });
+  // SA fiche, par la clé que le navigateur ne choisit pas : `partner-<son identifiant>` (imposée par les règles).
+  const docId = `partner-${uid}`;
+  if (!(await db.collection('partners').doc(docId).get()).exists) return NextResponse.json({ error: 'partner-not-found' }, { status: 404 });
   const promo = await db.collection('promos').where('code', '==', code).where('isActive', '==', true).limit(1).get();
   if (promo.empty) return NextResponse.json({ error: 'invalid-code' }, { status: 400 });
 

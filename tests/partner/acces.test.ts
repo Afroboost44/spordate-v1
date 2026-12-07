@@ -14,7 +14,7 @@ export {};
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { creerFirestoreFactice } from '../bridge/fakeFirestore';
-import { __setAdminDbForTesting } from '../../src/lib/firebase/admin';
+import { __setAdminDbForTesting, __setAdminAuthForTesting } from '../../src/lib/firebase/admin';
 import { __setVerifyAuthForTesting } from '../../src/lib/auth/verifyAuth';
 import { accesPartenaire, deciderAccesPartenaire } from '../../src/lib/partner/acces';
 
@@ -62,25 +62,45 @@ async function principal() {
 
   section('B. retrouver la fiche et décider');
   {
-    const db: any = creerFirestoreFactice();
+    const db: any = avecRequetes(creerFirestoreFactice());
+    const fiches: Record<string, any> = {};
+    db.lister = (nom: string) => (nom === 'partners' ? Object.entries(fiches).map(([id, v]) => ({ id, data: () => v })) : []);
+    const sansEmail = async () => null;
     await db.collection('partners').doc('partner-uid-prefixe').set(actif());
     await db.collection('partners').doc('uid-direct').set(actif({ subscriptionEnd: new Date(N - jour) }));
     await db.collection('users').doc('uid-admin').set({ role: 'admin' });
     await db.collection('partners').doc('partner-uid-attente').set({ subscriptionStatus: 'trial', isApproved: false });
-    vrai('B1 fiche « partner-<identifiant> » active : accès', (await accesPartenaire(db, 'uid-prefixe', N)).ok);
-    vrai('B2 fiche à l\'identifiant direct, échue : refus « echu »', (await accesPartenaire(db, 'uid-direct', N)).raison === 'echu');
-    vrai('B3 administrateur : accès, sans fiche', (await accesPartenaire(db, 'uid-admin', N)).raison === 'admin');
-    vrai('B4 fiche en attente : refus', (await accesPartenaire(db, 'uid-attente', N)).raison === 'paiement_requis');
-    vrai('B5 compte sans fiche : refus', (await accesPartenaire(db, 'uid-inconnu', N)).raison === 'aucun_partenaire');
+    vrai('B1 fiche « partner-<identifiant> » active : accès', (await accesPartenaire(db, 'uid-prefixe', N, sansEmail)).ok);
+    vrai('B2 fiche à l\'identifiant direct, échue : refus « echu »', (await accesPartenaire(db, 'uid-direct', N, sansEmail)).raison === 'echu');
+    vrai('B3 administrateur : accès, sans fiche', (await accesPartenaire(db, 'uid-admin', N, sansEmail)).raison === 'admin');
+    vrai('B4 fiche en attente : refus', (await accesPartenaire(db, 'uid-attente', N, sansEmail)).raison === 'paiement_requis');
+    vrai('B5 compte sans fiche : refus', (await accesPartenaire(db, 'uid-inconnu', N, sansEmail)).raison === 'aucun_partenaire');
     const enPanne: any = { collection() { throw new Error('base en panne'); } };
-    vrai('B6 base en panne : refus « illisible », aucune exception', (await accesPartenaire(enPanne, 'uid-prefixe', N)).raison === 'illisible');
+    vrai('B6 base en panne : refus « illisible », aucune exception', (await accesPartenaire(enPanne, 'uid-prefixe', N, sansEmail)).raison === 'illisible');
+    // Fiche à identifiant libre (ancienne inscription) : retrouvée par l'adresse du COMPTE, jamais par un document.
+    fiches['fiche-libre-de-lina'] = actif({ email: 'lina@example.com' });
+    await db.collection('partners').doc('fiche-libre-de-lina').set(fiches['fiche-libre-de-lina']);
+    vrai('B7 ancienne fiche à identifiant libre : retrouvée par l\'adresse du compte (Firebase Authentication)',
+      (await accesPartenaire(db, 'uid-lina', N, async () => 'lina@example.com')).ok);
+    await db.collection('users').doc('uid-voleur').set({ email: 'lina@example.com', role: 'user' });
+    vrai('B8 FAUSSE ADRESSE dans son document utilisateur (celle d\'un partenaire actif) : IGNORÉE — refus',
+      (await accesPartenaire(db, 'uid-voleur', N, async () => 'voleur@example.com')).raison === 'aucun_partenaire');
+    fiches['partner-uid-autre'] = actif({ email: 'partage@example.com' });
+    vrai('B9 fiche rattachée à un AUTRE compte (partner-<autre>) : jamais servie, même avec la même adresse',
+      (await accesPartenaire(db, 'uid-curieux', N, async () => 'partage@example.com')).raison === 'aucun_partenaire');
+    fiches['doublon-1'] = actif({ email: 'double@example.com' }); fiches['doublon-2'] = actif({ email: 'double@example.com' });
+    vrai('B10 adresse qui désigne DEUX fiches : aucune décision par défaut — refus',
+      (await accesPartenaire(db, 'uid-double', N, async () => 'double@example.com')).raison === 'aucun_partenaire');
+    vrai('B11 adresse du compte illisible : refus', (await accesPartenaire(db, 'uid-lina', N, async () => null)).raison === 'aucun_partenaire');
   }
 
   section('C. la route /api/partner/access');
   {
-    const db: any = creerFirestoreFactice();
+    const db: any = avecRequetes(creerFirestoreFactice());
+    db.lister = () => [];
     __setAdminDbForTesting(db);
     await db.collection('partners').doc('partner-uid-actif').set(actif({ name: 'Studio', partnerId: 'partner-uid-actif', email: 'secret@example.com', balance: 999 }));
+    __setAdminAuthForTesting({ async getUser(uid: string) { return { uid, email: `${uid}@example.com` }; } } as any);
     const { GET } = await import('../../src/app/api/partner/access/route');
     __setVerifyAuthForTesting(async () => null);
     vrai('C1 sans jeton valide : 401', (await GET(requete(null, ''))).status === 401);
