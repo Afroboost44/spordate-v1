@@ -22,10 +22,6 @@ const DESTINATION = destinationApresPont({
   basePath: process.env.NEXT_PUBLIC_BASE_PATH,
 });
 
-function sidGarde(): string {
-  try { return window.sessionStorage.getItem(CLE) || ''; } catch { return ''; }
-}
-
 export default function PiloteAutoLogin() {
   // 1. Entrée par le jeton du pilote.
   useEffect(() => {
@@ -57,18 +53,23 @@ export default function PiloteAutoLogin() {
   }, []);
 
   // 2. La session ouverte par le pilote est-elle encore ouverte ? Sinon, cet appareil se déconnecte.
+  //    La décision de surveiller vient du JETON D'IDENTITÉ lui-même (`pilotSid`), relu à chaque changement de
+  //    connexion — pas d'une marque locale : un autre onglet du même navigateur porte la même session et se
+  //    déconnecte lui aussi.
   useEffect(() => {
-    if (!sidGarde()) return;
     let arrete = false;
+    let minuterie: number | null = null;
+    let desabonner: (() => void) | null = null;
     const verifier = async () => {
-      if (arrete || !sidGarde()) return;
+      if (arrete) return;
       try {
         const [{ signOut }, { auth }] = await Promise.all([import('firebase/auth'), import('@/lib/firebase')]);
         const utilisateur = auth && auth.currentUser;
         if (!utilisateur) return;
-        const idToken = await utilisateur.getIdToken();
+        const resultat = await utilisateur.getIdTokenResult();
+        if (!resultat.claims || !resultat.claims.pilotSid) return;   // pas une session du pilote
         const r = await fetch('/api/bridge/pilot/status', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken }),
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: resultat.token }),
         });
         if (!r.ok) return;                                     // on ne déconnecte jamais sur une panne
         const etat = await r.json();
@@ -80,11 +81,22 @@ export default function PiloteAutoLogin() {
         }
       } catch { /* panne passagère : on réessaiera */ }
     };
-    const minuterie = window.setInterval(verifier, INTERVALLE_MS);
     const auRetour = () => { if (document.visibilityState === 'visible') verifier(); };
-    document.addEventListener('visibilitychange', auRetour);
-    verifier();
-    return () => { arrete = true; window.clearInterval(minuterie); document.removeEventListener('visibilitychange', auRetour); };
+    (async () => {
+      try {
+        const [{ onAuthStateChanged }, { auth }] = await Promise.all([import('firebase/auth'), import('@/lib/firebase')]);
+        if (!auth || arrete) return;
+        desabonner = onAuthStateChanged(auth, () => { verifier(); });
+        minuterie = window.setInterval(verifier, INTERVALLE_MS);
+        document.addEventListener('visibilitychange', auRetour);
+      } catch { /* Firebase indisponible : rien à surveiller */ }
+    })();
+    return () => {
+      arrete = true;
+      if (minuterie !== null) window.clearInterval(minuterie);
+      if (desabonner) desabonner();
+      document.removeEventListener('visibilitychange', auRetour);
+    };
   }, []);
 
   return null;
