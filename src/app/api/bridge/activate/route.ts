@@ -21,6 +21,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAdminAuth, getAdminDb } from '@/lib/firebase/admin';
 import { cleIndexEmail, COLLECTION_INDEX, enregistrerLiaison } from '@/lib/bridge/identityLink';
 import { activationDepuisJeton } from '@/lib/bridge/jetonActivation';
+import { enregistrerPreuve } from '@/lib/bridge/pilote';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -107,5 +108,13 @@ export async function POST(req: NextRequest) {
   }
 
   const customToken = await auth.createCustomToken(uid, { via: 'afroboost-activation' });
+  // PILOTE : ce compte vient d'être CRÉÉ par l'activation consentie, pour cette personne. C'est une preuve de
+  // possession (il n'existait pas avant, personne d'autre ne peut l'avoir). Non bloquant.
+  try {
+    await enregistrerPreuve(db, { uid, emailKey: cleIndexEmail(email), kind: 'activation' });
+  } catch (e) {
+    console.warn('[PILOTE] preuve de possession non écrite :', e);
+  }
+
   return NextResponse.json({ status: 'created', token: customToken }, { status: 200 });
 }

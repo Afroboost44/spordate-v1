@@ -17,7 +17,8 @@
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminAuth, getAdminDb } from '@/lib/firebase/admin';
-import { enregistrerLiaison } from '@/lib/bridge/identityLink';
+import { cleIndexEmail, enregistrerLiaison } from '@/lib/bridge/identityLink';
+import { enregistrerPreuve } from '@/lib/bridge/pilote';
 import { activationDepuisJeton } from '@/lib/bridge/jetonActivation';
 
 export const dynamic = 'force-dynamic';
@@ -80,6 +81,14 @@ export async function POST(req: NextRequest) {
   } catch (e) {
     console.warn('[F4] liaison (compte existant) non écrite :', e);
     return NextResponse.json({ error: 'link_failed' }, { status: 500 });
+  }
+
+  // PILOTE : la possession de CE compte vient d'être PROUVÉE (la personne s'y est connectée). C'est cette preuve —
+  // et non le lien, que le pont historique écrit aussi tout seul — que le pilote exigera. Non bloquant.
+  try {
+    await enregistrerPreuve(db, { uid: authUid, emailKey: cleIndexEmail(info.email), kind: 'link-existing' });
+  } catch (e) {
+    console.warn('[PILOTE] preuve de possession non écrite :', e);
   }
 
   return NextResponse.json({ status: 'linked' }, { status: 200 });

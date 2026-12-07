@@ -6,6 +6,7 @@ import { LanguageProvider } from "@/context/LanguageContext";
 import { AuthProvider } from "@/context/AuthContext";
 import ApiBasePathPatch from "@/components/ApiBasePathPatch";
 import BridgeAutoLogin from "@/components/BridgeAutoLogin"; // V387
+import PiloteAutoLogin from '@/components/PiloteAutoLogin';
 import PWARegister from "@/components/PWARegister";
 import { SanctionBanner } from "@/components/SanctionBanner";
 import AdminBroadcastModal from "@/components/AdminBroadcastModal";
@@ -253,6 +254,8 @@ html[data-pont-afroboost]::after {
         {/* V387 : APRES ApiBasePathPatch — l'echange passe par /api/bridge/verify,
             qui doit deja etre reecrit vers /rencontre/api/... */}
         <BridgeAutoLogin />
+        {/* Pilote Afroboost : n'agit que sur `?pt=` (jeton du pilote) ; le pont historique n'est pas touché. */}
+        <PiloteAutoLogin />
         <AuthProvider>
           <LanguageProvider>
             <ThemeProvider>

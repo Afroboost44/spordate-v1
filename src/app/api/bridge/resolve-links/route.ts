@@ -17,9 +17,10 @@
  * La route de LECTURE authentifiée que le module identityLink annonçait.
  */
 import { NextRequest, NextResponse } from 'next/server';
-import { getAdminDb } from '@/lib/firebase/admin';
+import { getAdminAuth, getAdminDb } from '@/lib/firebase/admin';
 import { cleIndexEmail, COLLECTION_INDEX } from '@/lib/bridge/identityLink';
 import { serveurAfroboostAutorise } from '@/lib/bridge/jetonResolution';
+import { COLLECTION_PREUVES, estComptePrivilegie } from '@/lib/bridge/pilote';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -68,7 +69,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   // Lecture de l'index inverse, e-mail par e-mail. `getAll` sur les clés SHA-256
   // évite N allers-retours. Une base injoignable ferme la porte (503), on ne
   // devine jamais un lien.
-  const resultats: Record<string, { lie: boolean; uid?: string }> = {};
+  // PILOTE : pour un compte lié, deux faits de plus — lus côté serveur, jamais déclarés par le navigateur :
+  //   `privilegie` : administrateur ou partenaire (rôle de `users/{uid}` + adresse de Firebase Authentication) ;
+  //   `prouve`     : la possession du compte a été prouvée (`link-existing` ou activation), pas seulement liée par le pont.
+  // Si le rôle ne peut pas être lu, `privilegie` est ABSENT : l'appelant doit alors refuser (« invérifiable »).
+  const resultats: Record<string, { lie: boolean; uid?: string; privilegie?: boolean; prouve?: boolean }> = {};
   if (emails.length > 0) {
     try {
       const refs = emails.map((e) => db.collection(COLLECTION_INDEX).doc(cleIndexEmail(e)));
@@ -78,6 +83,25 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         const uid = snap.exists ? String((snap.data() || {}).spordateUid || '').trim() : '';
         resultats[email] = uid ? { lie: true, uid } : { lie: false };
       });
+      const auth = await getAdminAuth();
+      await Promise.all(emails.map(async (email, i) => {
+        const r = resultats[email];
+        if (!r || !r.lie || !r.uid) return;
+        try {
+          const preuve = await db.collection(COLLECTION_PREUVES).doc(r.uid).get();
+          const pd = preuve.exists ? (preuve.data() || {}) : null;
+          r.prouve = !!pd && String(pd.spordateUid || '') === r.uid && String(pd.emailKey || '') === refs[i].id;
+        } catch {
+          r.prouve = false;                                     // preuve illisible : non prouvé
+        }
+        try {
+          const compte = await auth.getUser(r.uid);
+          const profil = await db.collection('users').doc(r.uid).get();
+          r.privilegie = estComptePrivilegie({ emailAuthentifie: compte?.email, role: profil.exists ? String((profil.data() || {}).role || '') : null });
+        } catch {
+          delete r.privilegie;                                  // invérifiable : le champ reste absent
+        }
+      }));
     } catch {
       return NextResponse.json({ error: 'unavailable' }, { status: 503 });
     }
