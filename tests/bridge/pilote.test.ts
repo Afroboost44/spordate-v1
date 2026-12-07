@@ -247,6 +247,42 @@ async function principal() {
     void nb; void COLLECTION_INDEX;
   }
 
+  section('I. compte DU PROPRIÉTAIRE (consigne 037)');
+  {
+    const { POST: proprietaire } = await import('../../src/app/api/bridge/pilot/owner/route');
+    const jp = (extra: Record<string, unknown> = {}, secret = SECRET_PILOTE) => {
+      const t = Math.floor(Date.now() / 1000);
+      return forger({ aud: 'spordate-pilote-proprietaire', iss: 'afroboost', iat: t, exp: t + 120, jti: `po_${++n}`, email: ADMIN, uid: 'uid-admin', sid: `sid_proprio_${n}`, ...extra }, secret);
+    };
+    const m = await monde();
+    delete process.env.SPORDATE_PILOT_OWNER_UID;
+    vrai('I1 sans identifiant du propriétaire configuré : 404, aucune session', (await proprietaire(requete({ t: jp() }))).status === 404 && m.auth.journal.filter((x: string) => x.startsWith('session:')).length === 0);
+    process.env.SPORDATE_PILOT_OWNER_UID = 'uid-admin';
+    const r = await proprietaire(requete({ t: jp({ sid: 'sid_proprio_ok' }) }));
+    const d = await r.json();
+    vrai('I2 le compte ADMINISTRATEUR du propriétaire s’ouvre, avec ses droits habituels (rien d’ajouté au jeton)',
+      r.status === 200 && d.token === 'custom_uid-admin' && d.privilegie === true && m.auth.journal.includes('session:uid-admin:{"via":"afroboost-pilote","pilotSid":"sid_proprio_ok"}'), JSON.stringify(d));
+    vrai('I3 aucun rôle modifié', (await m.db.collection('users').doc('uid-admin').get()).data().role === 'admin');
+    const autre = await proprietaire(requete({ t: jp({ email: 'partenaire@exemple.invalid', uid: 'uid-part' }) }));
+    vrai('I4 un AUTRE compte privilégié (partenaire) : refusé « compte_non_autorise »', autre.status === 403 && (await autre.json()).error === 'compte_non_autorise');
+    const ord = await proprietaire(requete({ t: jp({ email: 'awa@exemple.invalid', uid: 'uid-awa' }) }));
+    vrai('I5 un compte ordinaire par ce chemin : refusé aussi', ord.status === 403 && (await ord.json()).error === 'compte_non_autorise');
+    vrai('I6 bon identifiant, adresse d’un autre : refusé', (await proprietaire(requete({ t: jp({ email: 'awa@exemple.invalid' }) }))).status === 403);
+    await m.db.collection(COLLECTION_PREUVES).doc('uid-admin').set({ spordateUid: 'uid-admin', emailKey: 'autre', kind: 'link-existing', provedAt: new Date() });
+    const sansPreuve = await proprietaire(requete({ t: jp() }));
+    vrai('I7 possession non prouvée : refusé, même pour le propriétaire', sansPreuve.status === 403 && (await sansPreuve.json()).error === 'possession_non_prouvee');
+    await enregistrerPreuve(m.db, { uid: 'uid-admin', emailKey: cleIndexEmail(ADMIN), kind: 'link-existing' });
+    const t = jp();
+    vrai('I8 rejeu : 409', (await proprietaire(requete({ t }))).status === 200 && (await proprietaire(requete({ t }))).status === 409);
+    const refuses = await Promise.all([jp({}, SECRET_HISTORIQUE), jp({ aud: 'spordate-pilote' }), jp({ exp: Math.floor(Date.now() / 1000) + 3600 })].map((x) => proprietaire(requete({ t: x }))));
+    vrai('I9 secret historique, audience du mode ordinaire, jeton long : 401', refuses.every((x: any) => x.status === 401));
+    vrai('I10 un jeton PROPRIÉTAIRE au mode ordinaire : 401 ; au pont historique : 401', (await entrer(requete({ t: jp() }))).status === 401 && (await historique(requete({ t: jp() }))).status === 401);
+    m.jetonsId['id-proprio'] = { uid: 'uid-admin', pilotSid: 'sid_proprio_ok' };
+    const now = Math.floor(Date.now() / 1000);
+    const f = await (await fermer(requete({ t: forger({ aud: AUDIENCE_PILOTE_FERMER, iss: 'afroboost', iat: now, exp: now + 60, jti: `f_${++n}`, uid: 'uid-admin', sid: 'sid_proprio_ok' }, SECRET_PILOTE) }))).json();
+    vrai('I11 la session du propriétaire se ferme comme les autres (coopérative)', f.fermee === true && (await (await etat(requete({ idToken: 'id-proprio' }))).json()).open === false);
+  }
+
   console.log(`\n=== ${passes} PASS / ${echecs} FAIL ===`);
   if (echecs) process.exit(1);
 }

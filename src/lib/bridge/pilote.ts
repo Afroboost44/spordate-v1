@@ -27,6 +27,12 @@ import { isAdminEmail } from '@/lib/sports';
 export const EMETTEUR = 'afroboost';
 export const AUDIENCE_PILOTE = 'spordate-pilote';
 export const AUDIENCE_PILOTE_FERMER = 'spordate-pilote-fermer';
+/** Consigne 037 : l'ouverture du compte DU PROPRIÉTAIRE (configuré), même s'il est privilégié. */
+export const AUDIENCE_PILOTE_PROPRIETAIRE = 'spordate-pilote-proprietaire';
+
+export function proprietaireConfigure(): string {
+  return String(process.env.SPORDATE_PILOT_OWNER_UID || '').trim();
+}
 export const COLLECTION_PREUVES = 'bridge_identity_proofs';
 export const COLLECTION_SESSIONS_PILOTE = 'bridge_pilot_sessions';
 export const DUREE_JETON_MAX_S = 5 * 60;
@@ -132,4 +138,27 @@ export async function fermerSessionPilote(db: any, sid: string, uid: string, mai
     tx.set(ref, { ...d, status: 'closed', closedAt: maintenant || new Date() });
     return { connue: true, fermee: true };
   });
+}
+
+/**
+ * LA DÉCISION DU MODE PROPRIÉTAIRE, PURE. '' = la session peut être émise.
+ * Mêmes exigences que le mode ordinaire (compte existant, même adresse, liaison vers CET identifiant, possession
+ * prouvée, rôle lisible), SAUF le refus des comptes privilégiés — remplacé par : l'identifiant doit être EXACTEMENT
+ * celui du propriétaire configuré. Tout AUTRE compte, privilégié ou non, est refusé.
+ */
+export function deciderEntreeProprietaire(e: {
+  uidJeton: string; emailJeton: string; uidProprietaire: string;
+  compte: { uid: string; email: string } | null;
+  uidIndex: string; preuve: boolean; roleLu: boolean;
+}): RefusPilote | 'compte_non_autorise' {
+  const uid = String(e.uidJeton || '').trim();
+  const email = String(e.emailJeton || '').trim().toLowerCase();
+  if (!e.uidProprietaire || uid !== e.uidProprietaire) return 'compte_non_autorise';
+  if (!email || !e.compte) return 'compte_absent';
+  if (e.compte.uid !== uid || String(e.compte.email || '').trim().toLowerCase() !== email) return 'compte_different';
+  if (!e.uidIndex) return 'compte_absent';
+  if (e.uidIndex !== uid) return 'compte_different';
+  if (!e.roleLu) return 'compte_inverifiable';                  // ses droits doivent être RELUS avant d'ouvrir
+  if (!e.preuve) return 'possession_non_prouvee';
+  return '';
 }

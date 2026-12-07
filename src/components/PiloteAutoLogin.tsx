@@ -27,16 +27,21 @@ export default function PiloteAutoLogin() {
   useEffect(() => {
     let annule = false;
     const params = new URLSearchParams(window.location.search);
-    const jeton = params.get('pt');
+    // `pt` : compte ordinaire prouvé ; `po` : compte DU PROPRIÉTAIRE (consigne 037). Chacun a sa route ; aucun repli.
+    const jetonOrdinaire = params.get('pt');
+    const jetonProprietaire = params.get('po');
+    const jeton = jetonOrdinaire || jetonProprietaire;
     if (!jeton) return;
+    const route = jetonOrdinaire ? '/api/bridge/pilot/verify' : '/api/bridge/pilot/owner';
     try {
       const propre = new URL(window.location.href);
       propre.searchParams.delete('pt');
+      propre.searchParams.delete('po');
       window.history.replaceState({}, '', propre.pathname + propre.search + propre.hash);
     } catch { /* adresse exotique : on continue */ }
     (async () => {
       try {
-        const r = await fetch('/api/bridge/pilot/verify', {
+        const r = await fetch(route, {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: jeton }),
         });
         if (!r.ok || annule) return;                           // refus : rien d'autre n'est tenté
