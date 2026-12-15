@@ -1,17 +1,24 @@
 /**
- * API Seed — Pré-remplit Firestore avec Afroboost comme partenaire unique
- * Usage: GET /api/seed?secret=spordate2026
- * À appeler UNE seule fois en production, puis supprimer ou désactiver.
+ * API Seed — Pré-remplit Firestore avec Afroboost comme partenaire unique.
+ *
+ * 163 — SÉCURITÉ : route FERMÉE hors développement (404). En local seulement :
+ *   NODE_ENV=development + SEED_ROUTES_ENABLED=1 + SEED_SECRET (16 caractères min.)
+ *   puis GET /api/seed?secret=<SEED_SECRET>. Voir src/lib/security/peuplement.ts.
  */
 
 import { NextResponse } from 'next/server';
+import { routesPeuplementActives, secretPeuplementValide } from '@/lib/security/peuplement';
 
 export async function GET(request: Request) {
+  // 163 — fermée hors développement : 404 avant toute lecture.
+  if (!routesPeuplementActives()) {
+    return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  }
+
   const { searchParams } = new URL(request.url);
   const secret = searchParams.get('secret');
 
-  // Sécurité basique
-  if (secret !== 'spordate2026') {
+  if (!secretPeuplementValide(secret)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 

@@ -1,11 +1,15 @@
 /**
  * Seed Partner API — Creates a test partner account
  * Uses Firebase Admin for Firestore + Auth
- * Usage: POST /api/seed-partner?secret=spordate2026
+ *
+ * 163 — SÉCURITÉ : route FERMÉE hors développement (404). En local seulement :
+ *   NODE_ENV=development + SEED_ROUTES_ENABLED=1 + SEED_SECRET (16 caractères min.)
+ *   puis POST /api/seed-partner?secret=<SEED_SECRET>. Voir src/lib/security/peuplement.ts.
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import { parseServiceAccountKeyDefensive } from '@/lib/auth/verifyAuth';
+import { routesPeuplementActives, secretPeuplementValide } from '@/lib/security/peuplement';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,8 +35,13 @@ async function initAdmin() {
 }
 
 export async function POST(req: NextRequest) {
+  // 163 — fermée hors développement : 404 avant toute lecture.
+  if (!routesPeuplementActives()) {
+    return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  }
+
   const { searchParams } = new URL(req.url);
-  if (searchParams.get('secret') !== 'spordate2026') {
+  if (!secretPeuplementValide(searchParams.get('secret'))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 

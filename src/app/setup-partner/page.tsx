@@ -4,7 +4,7 @@
  * Page outil admin : créer un compte partenaire à la main.
  *
  * Sécurité (Fix sécurité 2026-05-26) :
- *   - Avant : secret URL en clair (?secret=spordate2026) + credentials test
+ *   - Avant : secret URL en clair (?secret=<mot de passe de peuplement, retiré en 163>) + credentials test
  *     hardcodés dans le code source → fuite GitHub + ouvert à tout connaisseur
  *     de l'URL. Bug critique.
  *   - Après : guard `useAuth()` strict — accessible UNIQUEMENT si user
