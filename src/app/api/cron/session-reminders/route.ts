@@ -164,7 +164,7 @@ async function processBatch(opts: ProcessBatchOptions): Promise<BatchResult> {
         const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://spordateur.com';
         const sessionLink = booking.sessionId
           ? `${baseUrl}/sessions/${booking.sessionId}`
-          : `${baseUrl}/dashboard`;
+          : `${baseUrl}/activities`; // 163 — page d'accueil réelle du membre (plus /dashboard)
         const sessionDateStr = formatSessionDateByLang(booking.sessionDate, userLang);
 
         if (!opts.dryRun) {

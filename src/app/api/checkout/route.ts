@@ -855,7 +855,9 @@ async function handleInviteAcceptMode(
 
     // Build Stripe checkout
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://spordateur.com';
-    const successUrl = `${baseUrl}/dashboard?status=success&inviteId=${inviteId}&session_id={CHECKOUT_SESSION_ID}`;
+    // 163 — retour après paiement : la page RÉELLE de la session (comme la réservation
+    // classique plus haut), et non plus /dashboard, maquette figée de faux profils.
+    const successUrl = `${baseUrl}/sessions/${invite.sessionId}?status=success&inviteId=${inviteId}&session_id={CHECKOUT_SESSION_ID}`;
     const cancelUrl = `${baseUrl}/invite/${inviteId}?status=cancel`;
 
     const tierLabel: Record<PricingTierKind, string> = {

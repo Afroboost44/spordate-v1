@@ -171,7 +171,7 @@ export async function POST(req: NextRequest) {
           const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://spordateur.com';
           const reviewLink = booking.activityId
             ? `${baseUrl}/activities/${booking.activityId}/review`
-            : `${baseUrl}/dashboard?action=review`;
+            : `${baseUrl}/activities`; // 163 — page d'accueil réelle du membre (plus /dashboard)
 
           if (!dryRun) {
             // Phase 9 SC3 c2/5 — push-first, email-fallback (Q3=B)

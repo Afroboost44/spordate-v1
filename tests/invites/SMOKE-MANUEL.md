@@ -36,7 +36,7 @@ les paths UI end-to-end qui ne sont pas couverts par tests automated (UI compone
    - Bob crédits +50 (chatCreditsBundle)
    - Notification A type='invite_accepted'
    - Notification B type='booking' confirmé
-10. **Stripe redirect success** → `/dashboard?status=success&inviteId=...`
+10. **Stripe redirect success** → `/sessions/<sessionId>?status=success&inviteId=...` (163 : plus /dashboard)
 11. **A reçoit notif** "B a accepté ton invitation"
 
 ## Flow refus — A invite B, B refuse

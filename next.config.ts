@@ -80,6 +80,15 @@ const nextConfig: NextConfig = {
   // .next chunks peuvent référencer 2 build IDs différents). En dev, Next.js
   // gère lui-même un ID via HMR — ce hook n'est appelé qu'au build prod.
   generateBuildId: async () => BUILD_ID,
+  // 163 — /dashboard était une maquette figée de faux profils. Redirection
+  // SERVEUR (307, sans JavaScript, sous-chemin /rencontre ajouté par Next.js)
+  // vers la page d'accueil réelle du membre. La page garde aussi un redirect()
+  // en secours. L'export statique (aperçu GitHub Pages) ne gère pas redirects().
+  ...(isExport ? {} : {
+    async redirects() {
+      return [{ source: '/dashboard', destination: '/activities', permanent: false }];
+    },
+  }),
   // Fix #209 (Hypothèse B — cache manifest Android Chrome agressif jusqu'à 7
   // jours) — on force des headers anti-cache stricts sur /manifest.webmanifest.
   // Sans ça, même quand Bassi désinstalle/réinstalle la PWA, Chrome Android
