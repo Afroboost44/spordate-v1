@@ -68,7 +68,7 @@ vrai('B8 la variante mobile d\'AdminMenuLink existe toujours', /Console admin/.t
 section('C — un seul menu par mode, jamais deux');
 vrai('C1 le Sheet historique ne s\'ouvre qu\'en mode autonome', /\$\{EN_MODE_INTEGRE \? 'hidden' : 'flex xl:hidden'\} items-center/.test(SRC));
 faux('C2 il n\'est plus code mort', /<div className="md:hidden flex items-center">/.test(SRC));
-vrai('C3 MenuIntegre reste le menu du mode integre', /\{EN_MODE_INTEGRE && isLoggedIn && <MenuIntegre \/>\}/.test(GROUPE));
+vrai('C3 MenuIntegre reste le menu du mode integre', /\{EN_MODE_INTEGRE && isLoggedIn && !avecPlus && <MenuIntegre \/>\}/.test(GROUPE));
 
 section('D — un nom long ne pousse plus le header');
 vrai('D1 le nom est borne en largeur', /max-w-\[10rem\] truncate/.test(GROUPE));

@@ -1,5 +1,6 @@
 "use client";
 
+import { ongletDemande } from '@/lib/plus/tiroirs';
 import React, { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -75,7 +76,9 @@ export default function AdminDashboard() {
   const [dailyRevenue, setDailyRevenue] = useState<DailyRevenue[]>([]);
 
   // ==================== DATA STATE ====================
-  const [activeTab, setActiveTab] = useState("overview");
+  const [activeTab, setActiveTab] = useState<string>(() => ongletDemande(
+    typeof window === 'undefined' ? '' : window.location.search,
+    ['overview', 'users', 'partners', 'payouts', 'transactions', 'errors', 'notifications', 'activities', 'ts-reviews', 'ts-reports', 'ts-sanctions', 'ts-appeals', 'ts-history'], 'overview'));
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);

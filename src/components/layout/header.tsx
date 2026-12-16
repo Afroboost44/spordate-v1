@@ -1,6 +1,5 @@
 "use client";
 
-import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
@@ -14,8 +13,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useAuth } from '@/context/AuthContext';
-import { db, isFirebaseConfigured } from '@/lib/firebase';
-import { collection, query, where, getDocs, limit } from 'firebase/firestore';
+import { usePartenaireActif } from '@/lib/partner/usePartenaireActif';
+import { tiroirsVisibles } from '@/lib/plus/tiroirs';
 import { useFeatureFlags } from '@/lib/site/useFeatureFlags';
 import { CreditsBadge } from '@/components/layout/CreditsBadge';
 import { AdminMenuLink } from '@/components/layout/AdminMenuLink';
@@ -66,29 +65,11 @@ export default function Header() {
   const { isLoggedIn, loading, logout, user, userProfile } = useAuth();
   // Phase 9.5 c21 — utilise discoveryMode 3-state (vs ancien boolean discoveryEnabled).
   // L'item nav 'Rencontres' apparaît si mode !== 'disabled' (préserve comportement c8).
-  const { discoveryMode } = useFeatureFlags();
+  const { discoveryMode, tiroirsPlus } = useFeatureFlags();
   const discoveryEnabled = discoveryMode !== 'disabled';
-  const [isPartner, setIsPartner] = useState(false);
-
-  // Check if current user is an active partner
-  useEffect(() => {
-    if (!isLoggedIn || !user?.email || !db || !isFirebaseConfigured) {
-      setIsPartner(false);
-      return;
-    }
-    const fbDb = db; // capture for async closure (already proven non-null by guard above)
-    const checkPartner = async () => {
-      try {
-        const q = query(collection(fbDb, 'partners'), where('email', '==', user.email), limit(1));
-        const snap = await getDocs(q);
-        if (!snap.empty) {
-          const data = snap.docs[0].data();
-          setIsPartner(data.isApproved === true && data.subscriptionStatus === 'active');
-        }
-      } catch { /* silently fail */ }
-    };
-    checkPartner();
-  }, [isLoggedIn, user?.email]);
+  const isPartner = usePartenaireActif(isLoggedIn ? user?.email : null);
+  // 184 — tiroirs allumés pour ce compte : l'icône du menu ouvre la page « Plus » (sur téléphone, c'est la barre du bas).
+  const avecPlus = tiroirsVisibles(tiroirsPlus, userProfile?.role);
 
   const navLinks = [
     { href: "/activities", label: t('nav_activities') || "Activités" },
@@ -209,7 +190,7 @@ export default function Header() {
             <div className="flex items-center gap-1">
               <CreditsBadge />
               <NotificationBadge />
-              {EN_MODE_INTEGRE && <MenuIntegre />}
+              {EN_MODE_INTEGRE && !avecPlus && <MenuIntegre />}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="icon" className="h-9 w-9">
@@ -286,7 +267,12 @@ export default function Header() {
         )}
 
         <div className="hidden items-center space-x-2 md:flex">
-            {EN_MODE_INTEGRE && isLoggedIn && <MenuIntegre />}
+            {EN_MODE_INTEGRE && isLoggedIn && !avecPlus && <MenuIntegre />}
+            {isLoggedIn && avecPlus && (
+              <Button variant="ghost" size="icon" asChild>
+                <Link href="/plus" aria-label="Plus" data-testid="ouvrir-plus"><Menu className="h-5 w-5" /></Link>
+              </Button>
+            )}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon">

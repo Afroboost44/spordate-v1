@@ -3,7 +3,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { EN_MODE_INTEGRE } from '@/lib/bridge/destination';
-import { Home, Dumbbell, MessageCircle, User } from 'lucide-react';
+import { Home, Dumbbell, MessageCircle, MoreHorizontal, User } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import { tiroirsVisibles } from '@/lib/plus/tiroirs';
 import { useFeatureFlags } from '@/lib/site/useFeatureFlags';
 import { SpordateurLogo } from '@/components/icons/SpordateurLogo';
 
@@ -23,11 +25,14 @@ const ACTIVITIES_ITEM: NavItem = { href: '/activities', icon: Dumbbell, label: '
 const DISCOVERY_ITEM: NavItem = { href: '/discovery', icon: SpordateurLogo, label: 'Rencontres' };
 const CHAT_ITEM: NavItem = { href: '/chat', icon: MessageCircle, label: 'Messages' };
 const PROFILE_ITEM: NavItem = { href: '/profile', icon: User, label: 'Profil' };
+const PLUS_ITEM: NavItem = { href: '/plus', icon: MoreHorizontal, label: 'Plus' };   // 184 : les tiroirs, si allumés
 
 export default function BottomNav() {
   const pathname = usePathname();
   // Phase 9.5 c21 — discoveryMode 3-state. Item Rencontres visible si mode !== 'disabled'.
-  const { discoveryMode } = useFeatureFlags();
+  const { discoveryMode, tiroirsPlus } = useFeatureFlags();
+  const { userProfile } = useAuth();
+  const avecPlus = tiroirsVisibles(tiroirsPlus, userProfile?.role);
   const discoveryEnabled = discoveryMode !== 'disabled';
 
   // Phase 9.5 c8 — Activités en premier (default landing post-login).
@@ -43,12 +48,14 @@ export default function BottomNav() {
     ? [
       ...(discoveryEnabled ? [DISCOVERY_ITEM] : []),
       CHAT_ITEM,
+      ...(avecPlus ? [PLUS_ITEM] : []),
     ]
     : [
       ACTIVITIES_ITEM,
       ...(discoveryEnabled ? [DISCOVERY_ITEM] : []),
       CHAT_ITEM,
       PROFILE_ITEM,
+      ...(avecPlus ? [PLUS_ITEM] : []),
     ];
 
   return (

@@ -1,5 +1,6 @@
 "use client";
 
+import { ongletDemande } from '@/lib/plus/tiroirs';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -89,7 +90,8 @@ export default function AdminManagePage() {
   const { user } = useAuth();
   const { toast } = useToast();
   const { t } = useLanguage();
-  const [tab, setTab] = useState<Tab>('cockpit');
+  const [tab, setTab] = useState<Tab>(() => ongletDemande(
+    typeof window === 'undefined' ? '' : window.location.search, ['cockpit', 'users', 'partners', 'credits', 'promos', 'tarifs', 'site', 'settings', 'errors'], 'cockpit'));
   const [loading, setLoading] = useState(true);
   const [users, setUsers] = useState<UserItem[]>([]);
   const [partners, setPartners] = useState<PartnerItem[]>([]);

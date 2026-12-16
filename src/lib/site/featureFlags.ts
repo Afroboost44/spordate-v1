@@ -16,6 +16,8 @@
  * @module
  */
 
+import { modeTiroirs, type ModeTiroirs } from '@/lib/plus/tiroirs';
+
 // =====================================================================
 // Types
 // =====================================================================
@@ -31,11 +33,14 @@ export interface FeatureFlags {
    * les consumers c8 (Header navigation, /discovery redirect) durant migration.
    */
   discoveryEnabled: boolean;
+  /** 184 — « Plus » en tiroirs : éteint (défaut), administrateur seul, ou tous. */
+  tiroirsPlus: ModeTiroirs;
 }
 
 export const DEFAULT_FLAGS: FeatureFlags = {
   discoveryMode: 'disabled',
   discoveryEnabled: false,
+  tiroirsPlus: 'eteint',
 };
 
 /**
@@ -63,6 +68,7 @@ export function normalizeFlags(raw: any): FeatureFlags {
   return {
     discoveryMode: mode,
     discoveryEnabled: mode !== 'disabled',
+    tiroirsPlus: modeTiroirs(raw.tiroirsPlus),
   };
 }
 
