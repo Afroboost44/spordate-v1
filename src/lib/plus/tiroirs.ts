@@ -84,6 +84,7 @@ export function tiroirsPour(c: Compte): Tiroir[] {
     ...(c.decouverte ? [o('rencontres', '/discovery', ['Rencontres', 'Dating', 'Dating'], ['Voir les profils.', 'See profiles.', 'Profile ansehen.'])] : []),
     o('messages', '/chat', ['Messages', 'Messages', 'Nachrichten'], ['Tes conversations.', 'Your conversations.', 'Deine Unterhaltungen.']),
     ...(pro || !c.formule ? [ACTIVITES] : []),
+    ...(!pro && !c.formule ? FORMULE : []),
   ];
   const tous: Tiroir[] = pro ? [
     g('acces', ['Mes accès', 'My access', 'Meine Zugänge'], 'grid', acces),
@@ -107,7 +108,7 @@ export function tiroirsPour(c: Compte): Tiroir[] {
     g('acces', ['Mes accès', 'My access', 'Meine Zugänge'], 'grid', acces),
     g('inviter', ['Inviter', 'Invite', 'Einladen'], 'send', [...INVITER, DEVENIR_PARTENAIRE]),
     g('reglages', ['Réglages', 'Settings', 'Einstellungen'], 'settings', REGLAGES),
-    g('compte', ['Compte', 'Account', 'Konto'], 'user', [COMPTE[0], ...(c.formule ? [] : FORMULE), ...COMPTE.slice(1), DECONNEXION]),
+    g('compte', ['Compte', 'Account', 'Konto'], 'user', [...COMPTE, DECONNEXION]),
   ];
   return tous.filter((t) => t.outils.length > 0);
 }

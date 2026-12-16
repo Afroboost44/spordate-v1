@@ -31,6 +31,7 @@ const COACH = ['Mes accès', 'Offres', 'Paiements', 'Réglages', 'Compte'];
 v('B1 membre', titres(compte()).join() === MEMBRE.join(), titres(compte()));
 v('B5 participant sans formule : quatre tiroirs, comme la maquette', titres(participant()).join() === ['Mes accès', 'Inviter', 'Réglages', 'Compte'].join(), titres(participant()));
 v('B6 sans formule : les mêmes outils que le membre, rangés ailleurs ; aucun perdu', outils(participant()).map((x) => x.id).sort().join() === outils(compte()).map((x) => x.id).sort().join());
+v('B9 sans formule : Premium et Crédits sont dans « Mes accès »', ['premium', 'credits'].every((id) => tiroirsPour(participant()).find((t) => t.id === 'acces')!.outils.some((x) => x.id === id)));
 v('B7 partenaire ou administrateur : la formule ne change rien', [{ partenaire: true }, { admin: true }].every((x) => JSON.stringify(tiroirsPour(compte(x))) === JSON.stringify(tiroirsPour(participant(x)))));
 v('B8 la page dit si la personne a Premium', /formule: !!userProfile\?\.isPremium/.test(src('app/plus/page.tsx')));
 v('B2 partenaire', titres(compte({ partenaire: true })).join() === COACH.join(), titres(compte({ partenaire: true })));
