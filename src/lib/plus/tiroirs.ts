@@ -3,7 +3,8 @@
  *
  * Ce module ne donne aucun droit et ne crée aucun écran : chaque page garde sa propre garde. Titres et ordre sont ceux
  * d'afroboost.com (`frontend/src/utils/tiroirsPlus.js`) : membre = Mes séances, Ma formule, Mes accès, Inviter, Réglages,
- * Compte ; partenaire ou administrateur = Mes accès, Offres, Paiements, Réglages, (Administration), Compte.
+ * Compte ; sans formule (pas de Premium) = Mes accès, Inviter, Réglages, Compte, avec les mêmes outils ;
+ * partenaire ou administrateur = Mes accès, Offres, Paiements, Réglages, (Administration), Compte.
  */
 export type Textes = readonly [fr: string, en: string, de: string];
 export type ModeTiroirs = 'eteint' | 'admin' | 'tous';
@@ -14,7 +15,8 @@ export type Outil = {
   href?: string; dehors?: boolean; action?: 'deconnexion';
 };
 export type Tiroir = { id: string; label: Textes; icone: Icone; outils: Outil[] };
-export type Compte = { partenaire: boolean; admin: boolean; decouverte: boolean; integre: boolean };
+/** `formule` : la personne a Premium. Change le rangement seulement, aucun droit. */
+export type Compte = { partenaire: boolean; admin: boolean; formule: boolean; decouverte: boolean; integre: boolean };
 
 /** Réglage `settings/features.tiroirsPlus`. Absent ou inconnu = éteint. */
 export function modeTiroirs(brut: unknown): ModeTiroirs {
@@ -81,7 +83,7 @@ export function tiroirsPour(c: Compte): Tiroir[] {
     ...(c.integre ? [{ id: 'afroboost', href: '/', dehors: true, label: ['Afroboost', 'Afroboost', 'Afroboost'] as Textes, aide: ['Revenir à ton espace Afroboost.', 'Back to your Afroboost space.', 'Zurück zu Afroboost.'] as Textes }] : []),
     ...(c.decouverte ? [o('rencontres', '/discovery', ['Rencontres', 'Dating', 'Dating'], ['Voir les profils.', 'See profiles.', 'Profile ansehen.'])] : []),
     o('messages', '/chat', ['Messages', 'Messages', 'Nachrichten'], ['Tes conversations.', 'Your conversations.', 'Deine Unterhaltungen.']),
-    ...(pro ? [ACTIVITES] : []),
+    ...(pro || !c.formule ? [ACTIVITES] : []),
   ];
   const tous: Tiroir[] = pro ? [
     g('acces', ['Mes accès', 'My access', 'Meine Zugänge'], 'grid', acces),
@@ -100,12 +102,12 @@ export function tiroirsPour(c: Compte): Tiroir[] {
     g('administration', ['Administration', 'Administration', 'Verwaltung'], 'shield', c.admin ? ADMINISTRATION : []),
     g('compte', ['Compte', 'Account', 'Konto'], 'user', [COMPTE[0], INVITER[0], INVITER[1], ...COMPTE.slice(1), ...(c.partenaire ? [] : [DEVENIR_PARTENAIRE]), DECONNEXION]),
   ] : [
-    g('seances', ['Mes séances', 'My sessions', 'Meine Kurse'], 'calendar', [ACTIVITES]),
-    g('formule', ['Ma formule', 'My plan', 'Mein Abo'], 'card', FORMULE),
+    g('seances', ['Mes séances', 'My sessions', 'Meine Kurse'], 'calendar', c.formule ? [ACTIVITES] : []),
+    g('formule', ['Ma formule', 'My plan', 'Mein Abo'], 'card', c.formule ? FORMULE : []),
     g('acces', ['Mes accès', 'My access', 'Meine Zugänge'], 'grid', acces),
     g('inviter', ['Inviter', 'Invite', 'Einladen'], 'send', [...INVITER, DEVENIR_PARTENAIRE]),
     g('reglages', ['Réglages', 'Settings', 'Einstellungen'], 'settings', REGLAGES),
-    g('compte', ['Compte', 'Account', 'Konto'], 'user', [...COMPTE, DECONNEXION]),
+    g('compte', ['Compte', 'Account', 'Konto'], 'user', [COMPTE[0], ...(c.formule ? [] : FORMULE), ...COMPTE.slice(1), DECONNEXION]),
   ];
   return tous.filter((t) => t.outils.length > 0);
 }

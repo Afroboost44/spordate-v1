@@ -13,7 +13,8 @@ import { modeTiroirs, ongletDemande, tiroirsPour, tiroirsVisibles, type Compte, 
 let ok = 0, ko = 0;
 const v = (nom: string, c: boolean, d: unknown = '') => { if (c) { ok++; console.log(`PASS  ${nom}`); } else { ko++; console.log(`FAIL  ${nom} — ${JSON.stringify(d)}`); } };
 const src = (p: string) => readFileSync(join(__dirname, '..', '..', 'src', p), 'utf8');
-const compte = (x: Partial<Compte> = {}): Compte => ({ partenaire: false, admin: false, decouverte: true, integre: true, ...x });
+const compte = (x: Partial<Compte> = {}): Compte => ({ partenaire: false, admin: false, formule: true, decouverte: true, integre: true, ...x });
+const participant = (x: Partial<Compte> = {}) => compte({ formule: false, ...x });
 const titres = (c: Compte) => tiroirsPour(c).map((t) => t.label[0]);
 const outils = (c: Compte): Outil[] => tiroirsPour(c).flatMap((t) => t.outils);
 
@@ -28,6 +29,10 @@ v('A4 un visiteur non connecté ne voit jamais « Plus »', !vu('tous', false) &
 const MEMBRE = ['Mes séances', 'Ma formule', 'Mes accès', 'Inviter', 'Réglages', 'Compte'];
 const COACH = ['Mes accès', 'Offres', 'Paiements', 'Réglages', 'Compte'];
 v('B1 membre', titres(compte()).join() === MEMBRE.join(), titres(compte()));
+v('B5 participant sans formule : quatre tiroirs, comme la maquette', titres(participant()).join() === ['Mes accès', 'Inviter', 'Réglages', 'Compte'].join(), titres(participant()));
+v('B6 sans formule : les mêmes outils que le membre, rangés ailleurs ; aucun perdu', outils(participant()).map((x) => x.id).sort().join() === outils(compte()).map((x) => x.id).sort().join());
+v('B7 partenaire ou administrateur : la formule ne change rien', [{ partenaire: true }, { admin: true }].every((x) => JSON.stringify(tiroirsPour(compte(x))) === JSON.stringify(tiroirsPour(participant(x)))));
+v('B8 la page dit si la personne a Premium', /formule: !!userProfile\?\.isPremium/.test(src('app/plus/page.tsx')));
 v('B2 partenaire', titres(compte({ partenaire: true })).join() === COACH.join(), titres(compte({ partenaire: true })));
 v('B3 partenaire et administrateur : Administration juste avant Compte', titres(compte({ partenaire: true, admin: true })).join() === [...COACH.slice(0, 4), 'Administration', 'Compte'].join());
 v('B4 administrateur sans offre : pas de tiroir vide', !titres(compte({ admin: true })).includes('Offres') && tiroirsPour(compte({ admin: true })).every((t) => t.outils.length > 0));
@@ -38,7 +43,7 @@ v('C2 un partenaire ne voit aucun outil d’administration', !outils(compte({ pa
 v('C3 découverte fermée : pas de lien « Rencontres »', !outils(compte({ decouverte: false })).some((x) => x.href === '/discovery'));
 v('C4 hors d’Afroboost : pas de lien « Afroboost »', outils(compte()).some((x) => x.dehors) && !outils(compte({ integre: false })).some((x) => x.dehors));
 const AVANT = ['/activities', '/discovery', '/premium', '/chat', '/profile', '/notifications'];
-for (const [nom, c] of [['membre', compte()], ['partenaire', compte({ partenaire: true })], ['administrateur', compte({ admin: true })]] as const) {
+for (const [nom, c] of [['membre', compte()], ['participant', participant()], ['partenaire', compte({ partenaire: true })], ['administrateur', compte({ admin: true })]] as const) {
   const liens = outils(c).map((x) => x.href);
   v(`C5 ${nom} : tout le menu d’avant est là, et la déconnexion`, AVANT.every((h) => liens.includes(h)) && outils(c).filter((x) => x.action === 'deconnexion').length === 1, AVANT.filter((h) => !liens.includes(h)));
   v(`C6 ${nom} : aucun outil en double`, new Set(outils(c).map((x) => x.id)).size === outils(c).length);

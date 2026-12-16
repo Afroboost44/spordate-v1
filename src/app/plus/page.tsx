@@ -23,7 +23,7 @@ export default function PlusPage() {
   useEffect(() => { if (pret && !visible) router.replace('/profile'); }, [pret, visible, router]);
   if (!pret || !visible) return null;
 
-  const tiroirs = tiroirsPour({ partenaire, admin: userProfile?.role === 'admin', decouverte: discoveryEnabled, integre: EN_MODE_INTEGRE });
+  const tiroirs = tiroirsPour({ partenaire, admin: userProfile?.role === 'admin', formule: !!userProfile?.isPremium, decouverte: discoveryEnabled, integre: EN_MODE_INTEGRE });
   return (
     <div className="mx-auto max-w-xl px-4 pb-10">
       <h1 className="border-b border-white/10 py-5 text-center text-2xl font-light">{language === 'en' ? 'More' : language === 'de' ? 'Mehr' : 'Plus'}</h1>
