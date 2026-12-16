@@ -31,8 +31,8 @@ export default function BottomNav() {
   const pathname = usePathname();
   // Phase 9.5 c21 — discoveryMode 3-state. Item Rencontres visible si mode !== 'disabled'.
   const { discoveryMode, tiroirsPlus } = useFeatureFlags();
-  const { userProfile } = useAuth();
-  const avecPlus = tiroirsVisibles(tiroirsPlus, userProfile?.role);
+  const { isLoggedIn, userProfile } = useAuth();
+  const avecPlus = tiroirsVisibles(tiroirsPlus, { connecte: isLoggedIn, role: userProfile?.role });
   const discoveryEnabled = discoveryMode !== 'disabled';
 
   // Phase 9.5 c8 — Activités en premier (default landing post-login).

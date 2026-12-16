@@ -21,9 +21,9 @@ export function modeTiroirs(brut: unknown): ModeTiroirs {
   return brut === 'admin' || brut === 'tous' ? brut : 'eteint';
 }
 
-/** Éteint pour tous, puis l'administrateur seul, puis tout le monde. */
-export function tiroirsVisibles(mode: ModeTiroirs, role: string | null | undefined): boolean {
-  return mode === 'tous' || (mode === 'admin' && role === 'admin');
+/** Éteint pour tous, puis l'administrateur seul, puis toute personne connectée. Jamais un visiteur. */
+export function tiroirsVisibles(mode: ModeTiroirs, compte: { connecte: boolean; role?: string | null }): boolean {
+  return compte.connecte && (mode === 'tous' || (mode === 'admin' && compte.role === 'admin'));
 }
 
 export function dansLaLangue(textes: Textes, langue: string): string {

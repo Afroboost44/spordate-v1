@@ -20,7 +20,9 @@ const outils = (c: Compte): Outil[] => tiroirsPour(c).flatMap((t) => t.outils);
 // A — l'interrupteur
 v('A1 absent, inconnu ou « true » = éteint', [undefined, null, true, 'oui', 'ADMIN'].every((x) => modeTiroirs(x) === 'eteint') && DEFAULT_FLAGS.tiroirsPlus === 'eteint');
 v('A2 les réglages en ligne (sans ce champ) restent lus comme avant, tiroirs éteints', JSON.stringify(normalizeFlags({ discoveryMode: 'open-to-all' })) === JSON.stringify({ discoveryMode: 'open-to-all', discoveryEnabled: true, tiroirsPlus: 'eteint' }));
-v('A3 éteint : personne ; « admin » : l’administrateur seul ; « tous » : tous', !tiroirsVisibles('eteint', 'admin') && tiroirsVisibles('admin', 'admin') && !tiroirsVisibles('admin', 'partner') && !tiroirsVisibles('admin', undefined) && tiroirsVisibles('tous', 'user'));
+const vu = (mode: Parameters<typeof tiroirsVisibles>[0], connecte: boolean, role?: string) => tiroirsVisibles(mode, { connecte, role });
+v('A3 éteint : personne ; « admin » : l’administrateur seul ; « tous » : toute personne connectée', !vu('eteint', true, 'admin') && vu('admin', true, 'admin') && !vu('admin', true, 'partner') && !vu('admin', true) && vu('tous', true, 'user') && vu('tous', true));
+v('A4 un visiteur non connecté ne voit jamais « Plus »', !vu('tous', false) && !vu('admin', false) && !vu('admin', false, 'admin'));
 
 // B — mêmes titres, même ordre qu'afroboost.com
 const MEMBRE = ['Mes séances', 'Ma formule', 'Mes accès', 'Inviter', 'Réglages', 'Compte'];
@@ -67,6 +69,7 @@ v('E4 icônes au trait, couleur de la marque par le thème, aucun hexadécimal n
 const barre = src('components/layout/bottom-nav.tsx'), entete = src('components/layout/header.tsx');
 v('F1 barre du bas : « Plus » seulement si allumé, dans les deux modes', (barre.match(/\.\.\.\(avecPlus \? \[PLUS_ITEM\] : \[\]\)/g) || []).length === 2);
 v('F2 en-tête : l’ancien menu reste quand c’est éteint, jamais les deux ensemble', (entete.match(/!avecPlus && <MenuIntegre \/>/g) || []).length === 2 && /isLoggedIn && avecPlus && \(/.test(entete));
+v('F4 barre du bas, en-tête et page disent si la personne est connectée', [barre, entete].every((t) => /tiroirsVisibles\(tiroirsPlus, \{ connecte: isLoggedIn, role: userProfile\?\.role \}\)/.test(t)) && /tiroirsVisibles\(tiroirsPlus, \{ connecte: !!user, role: userProfile\?\.role \}\)/.test(src('app/plus/page.tsx')));
 v('F3 page « Plus » éteinte : renvoi au profil', /if \(pret && !visible\) router\.replace\('\/profile'\)/.test(src('app/plus/page.tsx')) && /AuthGuard/.test(src('app/plus/layout.tsx')));
 
 console.log(`\n${ok} PASS · ${ko} FAIL`);

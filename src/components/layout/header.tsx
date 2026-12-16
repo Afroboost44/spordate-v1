@@ -69,7 +69,7 @@ export default function Header() {
   const discoveryEnabled = discoveryMode !== 'disabled';
   const isPartner = usePartenaireActif(isLoggedIn ? user?.email : null);
   // 184 — tiroirs allumés pour ce compte : l'icône du menu ouvre la page « Plus » (sur téléphone, c'est la barre du bas).
-  const avecPlus = tiroirsVisibles(tiroirsPlus, userProfile?.role);
+  const avecPlus = tiroirsVisibles(tiroirsPlus, { connecte: isLoggedIn, role: userProfile?.role });
 
   const navLinks = [
     { href: "/activities", label: t('nav_activities') || "Activités" },

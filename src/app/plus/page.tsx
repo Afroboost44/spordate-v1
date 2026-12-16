@@ -17,7 +17,7 @@ export default function PlusPage() {
   const { user, userProfile, loading: compteEnCours, logout } = useAuth();
   const { tiroirsPlus, discoveryEnabled, loading: reglagesEnCours } = useFeatureFlags();
   const partenaire = usePartenaireActif(user?.email);
-  const visible = tiroirsVisibles(tiroirsPlus, userProfile?.role);
+  const visible = tiroirsVisibles(tiroirsPlus, { connecte: !!user, role: userProfile?.role });
   const pret = !compteEnCours && !reglagesEnCours && !!userProfile;
 
   useEffect(() => { if (pret && !visible) router.replace('/profile'); }, [pret, visible, router]);
