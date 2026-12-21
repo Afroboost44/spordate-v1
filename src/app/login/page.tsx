@@ -8,6 +8,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Eye, EyeOff } from 'lucide-react';
+import { EN_MODE_INTEGRE } from '@/lib/bridge/destination';
+import { urlCompteAfroboost } from '@/lib/design218/navigation';
 import { SpordateurLogo } from "@/components/SpordateurLogo";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
@@ -18,6 +20,7 @@ import { getUser } from "@/services/firestore";
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const lienAfroboost = urlCompteAfroboost(EN_MODE_INTEGRE, '/activities');
   const { login, loginWithGoogle, resetPassword, isLoggedIn, loading: authLoading, error, clearError } = useAuth();
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -122,25 +125,25 @@ export default function LoginPage() {
 
   if (authLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[calc(100vh-12rem)]">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-accent"></div>
+      <div className="d218 flex items-center justify-center min-h-[calc(100vh-12rem)]">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[color:var(--sv-papier)]"></div>
       </div>
     );
   }
 
   return (
-    <div className="flex items-center justify-center min-h-[calc(100vh-12rem)] p-4">
-      <Card className="mx-auto max-w-sm w-full bg-card border-border/20 shadow-lg shadow-accent/10">
+    <div className="d218 flex items-center justify-center min-h-[calc(100vh-12rem)] p-4">
+      <Card className="mx-auto max-w-sm w-full d218-carte">
         {showResetForm ? (
           /* ---- Forgot Password Form ---- */
           <form onSubmit={handleResetPassword}>
             <CardHeader className="items-center text-center">
               <Link href="/" className="flex items-center justify-center space-x-2 mb-4">
-                {/* Accent feature — SVG inline qui suit text-accent (admin Couleur principale). */}
-                <SpordateurLogo className="h-10 w-10 text-accent" />
-                <span className="font-bold text-2xl">Spordateur</span>
+                {/* Accent feature — SVG inline qui suit text-[color:var(--sv-papier)] (admin Couleur principale). */}
+                <SpordateurLogo className="h-10 w-10 text-[color:var(--sv-papier)]" />
+                <span className="d218-titre-2">Rencontre</span>
               </Link>
-              <CardTitle className="text-2xl font-bold">Mot de passe oublié</CardTitle>
+              <CardTitle className="d218-titre !text-[34px]">Mot de passe oublié</CardTitle>
               <CardDescription>
                 Entrez votre email pour recevoir un lien de réinitialisation.
               </CardDescription>
@@ -160,7 +163,7 @@ export default function LoginPage() {
                 </div>
                 <Button
                   type="submit"
-                  className="w-full bg-accent text-white font-semibold"
+                  className="d218-pilule w-full"
                   disabled={loading}
                 >
                   {loading ? (
@@ -188,22 +191,29 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit}>
             <CardHeader className="items-center text-center">
               <Link href="/" className="flex items-center justify-center space-x-2 mb-4">
-                {/* Accent feature — SVG inline qui suit text-accent (admin Couleur principale). */}
-                <SpordateurLogo className="h-10 w-10 text-accent" />
-                <span className="font-bold text-2xl">Spordateur</span>
+                {/* Accent feature — SVG inline qui suit text-[color:var(--sv-papier)] (admin Couleur principale). */}
+                <SpordateurLogo className="h-10 w-10 text-[color:var(--sv-papier)]" />
+                <span className="d218-titre-2">Rencontre</span>
               </Link>
-              <CardTitle className="text-2xl font-bold">Connexion</CardTitle>
+              <CardTitle className="d218-titre !text-[34px]">Connexion</CardTitle>
               <CardDescription>
                 Entrez votre email pour vous connecter à votre compte
               </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="grid gap-4">
+                {/* 218 — « Continuer avec mon compte Afroboost » en premier (maquette re-5) : passe par
+                le pont existant /api/spordate/enter d'afroboost.com. Seulement en mode intégré. */}
+                {lienAfroboost && (
+                <a href={lienAfroboost} className="d218-pilule w-full" data-testid="continuer-afroboost">
+                Continuer avec mon compte Afroboost
+                </a>
+                )}
                 {/* Google Sign-In Button */}
                 <Button
                   type="button"
                   variant="outline"
-                  className="w-full flex items-center justify-center gap-3 border-border/40 hover:bg-accent/5"
+                  className="d218-pilule-2 w-full gap-3"
                   onClick={handleGoogleLogin}
                   disabled={loading}
                 >
@@ -221,7 +231,7 @@ export default function LoginPage() {
                     <Separator className="w-full bg-border/20" />
                   </div>
                   <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-card px-2 text-muted-foreground">ou par email</span>
+                    <span className="bg-[color:var(--sv-carte)] px-2 text-[color:var(--sv-gris)]">ou par email</span>
                   </div>
                 </div>
 
@@ -268,7 +278,7 @@ export default function LoginPage() {
                 </div>
                 <Button
                   type="submit"
-                  className="w-full bg-accent text-white font-semibold"
+                  className="d218-pilule w-full"
                   disabled={loading}
                 >
                   {loading ? (
@@ -283,7 +293,7 @@ export default function LoginPage() {
               </div>
               <div className="mt-4 text-center text-sm">
                 Pas de compte ?{" "}
-                <Link href="/signup" className="underline text-accent/80 hover:text-accent">
+                <Link href="/signup" className="d218-lien">
                   Créer un profil
                 </Link>
               </div>

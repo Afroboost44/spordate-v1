@@ -134,7 +134,7 @@ export default function PartnerRegisterPage() {
 
   // ── NAV ──
   const Nav = () => (
-    <nav className="sticky top-0 z-50 border-b border-white/5 backdrop-blur-xl bg-black/90">
+    <nav className="sticky top-0 z-50 d218-entete">
       <div className="container mx-auto px-6 h-16 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <button onClick={() => router.back()} className="text-white/40 hover:text-white/70 transition mr-2">
@@ -142,11 +142,11 @@ export default function PartnerRegisterPage() {
           </button>
           <Link href="/" className="flex items-center gap-2">
             {/* Accent feature — SVG inline (admin Couleur principale). */}
-            <SpordateurLogo className="h-8 w-8 text-accent" />
-            <span className="text-lg font-light tracking-widest uppercase">Spordateur</span>
+            <SpordateurLogo className="h-8 w-8 text-[color:var(--sv-papier)]" />
+            <span className="text-lg">Rencontre</span>
           </Link>
         </div>
-        <Link href="/partner/login" className="text-sm text-accent hover:text-accent/80 transition font-light">
+        <Link href="/partner/login" className="text-sm d218-lien">
           {t('partner_register_already_partner')}
         </Link>
       </div>
@@ -156,12 +156,12 @@ export default function PartnerRegisterPage() {
   // ── STEP 3: DONE ──
   if (step === 'done') {
     return (
-      <div className="min-h-screen bg-black text-white">
+      <div className="d218 min-h-screen">
         <Nav />
         <div className="flex items-center justify-center min-h-[85vh] px-4">
           <div className="max-w-md w-full text-center space-y-8">
-            <div className="w-20 h-20 rounded-full bg-green-500/10 border border-green-500/20 flex items-center justify-center mx-auto">
-              <ShieldCheck className="h-10 w-10 text-green-400" />
+            <div className="w-20 h-20 rounded-full border border-[color:var(--sv-filet-fort)] flex items-center justify-center mx-auto">
+              <ShieldCheck className="h-10 w-10 text-[color:var(--sv-papier)]" />
             </div>
             <div className="space-y-3">
               <h1 className="text-3xl font-extralight tracking-tight">
@@ -176,7 +176,7 @@ export default function PartnerRegisterPage() {
 
             <div className="bg-white/5 border border-white/10 rounded-2xl p-6 text-left space-y-3">
               <div className="flex items-center gap-3">
-                <div className={`h-2.5 w-2.5 rounded-full ${usedPromo ? 'bg-green-400' : 'bg-yellow-400'}`} />
+                <div className={`h-2.5 w-2.5 rounded-full ${usedPromo ? 'bg-[color:var(--sv-papier)]' : 'bg-[color:var(--sv-gris)]'}`} />
                 <span className="text-sm text-white/60 font-light">
                   {usedPromo ? t('partner_register_step_payment_free') : t('partner_register_step_payment_subscription')}
                 </span>
@@ -203,13 +203,13 @@ export default function PartnerRegisterPage() {
   // ── STEP 2: PAYMENT ──
   if (step === 'payment') {
     return (
-      <div className="min-h-screen bg-black text-white">
+      <div className="d218 min-h-screen">
         <Nav />
         <div className="flex items-center justify-center min-h-[85vh] px-4">
           <div className="max-w-md w-full space-y-8">
             <div className="text-center space-y-3">
-              <div className="w-16 h-16 rounded-2xl bg-accent/10 border border-accent/20 flex items-center justify-center mx-auto">
-                <CreditCard className="h-8 w-8 text-accent" />
+              <div className="w-16 h-16 rounded-2xl border border-[color:var(--sv-filet-fort)] flex items-center justify-center mx-auto">
+                <CreditCard className="h-8 w-8 text-[color:var(--sv-papier)]" />
               </div>
               <h1 className="text-3xl font-extralight tracking-tight">{t('partner_register_subscription_title')}</h1>
               <p className="text-white/50 font-light">{t('partner_register_subscription_desc')}</p>
@@ -217,7 +217,7 @@ export default function PartnerRegisterPage() {
 
             {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
 
-            <div className="bg-accent/10 border border-accent/20 rounded-3xl p-8 text-center space-y-6">
+            <div className="d218-carte p-8 text-center space-y-6">
               <div>
                 <p className="text-5xl font-extralight text-white">49 <span className="text-xl text-white/40">{t('partner_register_chf_month')}</span></p>
                 <p className="text-xs text-white/30 mt-2 font-light">{t('partner_register_cancel_anytime')}</p>
@@ -230,7 +230,7 @@ export default function PartnerRegisterPage() {
                   t('partner_register_feature_visibility'),
                 ].map(f => (
                   <div key={f} className="flex items-center gap-3">
-                    <CheckCircle className="h-4 w-4 text-accent flex-shrink-0" />
+                    <CheckCircle className="h-4 w-4 text-[color:var(--sv-papier)] flex-shrink-0" />
                     <span className="text-sm text-white/60 font-light">{f}</span>
                   </div>
                 ))}
@@ -240,7 +240,7 @@ export default function PartnerRegisterPage() {
             <Button
               onClick={handlePayment}
               disabled={isLoading}
-              className="w-full bg-accent hover:bg-accent/80 text-white font-semibold h-14 text-base rounded-full"
+              className="d218-pilule w-full"
             >
               {isLoading ? <Loader2 className="animate-spin mr-2" /> : <CreditCard className="mr-2 h-5 w-5" />}
               {t('partner_register_pay_activate')}
@@ -253,19 +253,19 @@ export default function PartnerRegisterPage() {
 
   // ── STEP 1: FORM ──
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="d218 min-h-screen">
       <Nav />
 
       {/* Hero */}
       <section className="relative py-16 md:py-20">
-        <div className="absolute inset-0 bg-gradient-to-b from-accent/5 via-transparent to-transparent" />
+        <div className="hidden" />
         <div className="relative container mx-auto px-6 text-center space-y-4">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-accent/30 bg-accent/5">
-            <Building className="h-4 w-4 text-accent" />
-            <span className="text-sm text-accent font-light">{t('partner_register_partner_space')}</span>
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[color:var(--sv-filet-fort)]">
+            <Building className="h-4 w-4 text-[color:var(--sv-papier)]" />
+            <span className="text-sm text-[color:var(--sv-papier)] font-light">{t('partner_register_partner_space')}</span>
           </div>
           <h1 className="text-3xl md:text-5xl font-extralight tracking-tight leading-tight">
-            {t('partner_register_hero_join')} <span className="text-accent">Spordateur.</span>
+            {t('partner_register_hero_join')} <span className="d218-ital">Rencontre.</span>
           </h1>
           <p className="text-white/50 font-light max-w-md mx-auto">
             {t('partner_register_hero_subtitle')}
@@ -280,24 +280,24 @@ export default function PartnerRegisterPage() {
             {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
 
             <div className="bg-white/5 border border-white/10 rounded-2xl p-6 space-y-5">
-              <h3 className="text-sm text-accent uppercase tracking-[0.2em] font-light">{t('partner_register_studio_info')}</h3>
+              <h3 className="d218-sur">{t('partner_register_studio_info')}</h3>
 
               <div>
                 <Label className="text-white/40 text-xs font-light">{t('partner_register_club_name_label')}</Label>
                 <Input placeholder={t('partner_register_club_name_placeholder')} required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})}
-                  className="bg-black/50 text-white border-white/10 focus:border-accent/50 mt-1.5 h-12 rounded-xl" />
+                  className="bg-black/50 text-white border-white/10 focus:border-[color:var(--sv-filet-fort)] mt-1.5 h-12 rounded-xl" />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label className="text-white/40 text-xs font-light">{t('partner_register_ide_number_label')} <span className="text-white/20">{t('partner_register_optional')}</span></Label>
                   <Input placeholder="CHE-123.456.789" value={formData.ide} onChange={e => setFormData({...formData, ide: e.target.value})}
-                    className="bg-black/50 text-white border-white/10 focus:border-accent/50 mt-1.5 h-12 rounded-xl" />
+                    className="bg-black/50 text-white border-white/10 focus:border-[color:var(--sv-filet-fort)] mt-1.5 h-12 rounded-xl" />
                 </div>
                 <div>
                   <Label className="text-white/40 text-xs font-light">{t('partner_register_type_label')}</Label>
                   <select value={formData.type} onChange={e => setFormData({...formData, type: e.target.value as any})}
-                    className="w-full h-12 mt-1.5 bg-black/50 text-white border border-white/10 rounded-xl px-3 text-sm focus:border-accent/50 outline-none">
+                    className="w-full h-12 mt-1.5 bg-black/50 text-white border border-white/10 rounded-xl px-3 text-sm focus:border-[color:var(--sv-filet-fort)] outline-none">
                     <option value="studio">{t('partner_register_type_studio')}</option>
                     <option value="gym">{t('partner_register_type_gym')}</option>
                     <option value="outdoor">{t('partner_register_type_outdoor')}</option>
@@ -314,47 +314,47 @@ export default function PartnerRegisterPage() {
             </div>
 
             <div className="bg-white/5 border border-white/10 rounded-2xl p-6 space-y-5">
-              <h3 className="text-sm text-accent uppercase tracking-[0.2em] font-light">{t('partner_register_contact')}</h3>
+              <h3 className="d218-sur">{t('partner_register_contact')}</h3>
 
               <div>
                 <Label className="text-white/40 text-xs font-light">{t('partner_register_email_pro_label')}</Label>
                 <Input type="email" placeholder={t('partner_register_email_placeholder')} required value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})}
-                  className="bg-black/50 text-white border-white/10 focus:border-accent/50 mt-1.5 h-12 rounded-xl" />
+                  className="bg-black/50 text-white border-white/10 focus:border-[color:var(--sv-filet-fort)] mt-1.5 h-12 rounded-xl" />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label className="text-white/40 text-xs font-light">{t('partner_register_phone_label')}</Label>
                   <Input placeholder="+41 22 ..." value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})}
-                    className="bg-black/50 text-white border-white/10 focus:border-accent/50 mt-1.5 h-12 rounded-xl" />
+                    className="bg-black/50 text-white border-white/10 focus:border-[color:var(--sv-filet-fort)] mt-1.5 h-12 rounded-xl" />
                 </div>
                 <div>
                   <Label className="text-white/40 text-xs font-light">{t('partner_register_city_label')}</Label>
                   <Input placeholder={t('partner_register_city_placeholder')} value={formData.city} onChange={e => setFormData({...formData, city: e.target.value})}
-                    className="bg-black/50 text-white border-white/10 focus:border-accent/50 mt-1.5 h-12 rounded-xl" />
+                    className="bg-black/50 text-white border-white/10 focus:border-[color:var(--sv-filet-fort)] mt-1.5 h-12 rounded-xl" />
                 </div>
               </div>
 
               <div>
                 <Label className="text-white/40 text-xs font-light">{t('partner_register_address_label')}</Label>
                 <Input placeholder={t('partner_register_address_placeholder')} value={formData.address} onChange={e => setFormData({...formData, address: e.target.value})}
-                  className="bg-black/50 text-white border-white/10 focus:border-accent/50 mt-1.5 h-12 rounded-xl" />
+                  className="bg-black/50 text-white border-white/10 focus:border-[color:var(--sv-filet-fort)] mt-1.5 h-12 rounded-xl" />
               </div>
             </div>
 
             <div className="bg-white/5 border border-white/10 rounded-2xl p-6 space-y-5">
-              <h3 className="text-sm text-accent uppercase tracking-[0.2em] font-light">{t('partner_register_access')}</h3>
+              <h3 className="d218-sur">{t('partner_register_access')}</h3>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label className="text-white/40 text-xs font-light">{t('partner_register_password_label')}</Label>
                   <Input type="password" placeholder={t('partner_register_password_placeholder')} required value={formData.password} onChange={e => setFormData({...formData, password: e.target.value})}
-                    className="bg-black/50 text-white border-white/10 focus:border-accent/50 mt-1.5 h-12 rounded-xl" />
+                    className="bg-black/50 text-white border-white/10 focus:border-[color:var(--sv-filet-fort)] mt-1.5 h-12 rounded-xl" />
                 </div>
                 <div>
                   <Label className="text-white/40 text-xs font-light">{t('partner_register_confirm_label')}</Label>
                   <Input type="password" placeholder={t('partner_register_confirm_placeholder')} required value={formData.confirm} onChange={e => setFormData({...formData, confirm: e.target.value})}
-                    className="bg-black/50 text-white border-white/10 focus:border-accent/50 mt-1.5 h-12 rounded-xl" />
+                    className="bg-black/50 text-white border-white/10 focus:border-[color:var(--sv-filet-fort)] mt-1.5 h-12 rounded-xl" />
                 </div>
               </div>
 
@@ -369,23 +369,23 @@ export default function PartnerRegisterPage() {
                     value={formData.promoCode}
                     onChange={e => { setFormData({...formData, promoCode: e.target.value}); setPromoValid(null); }}
                     onBlur={() => checkPromoCode(formData.promoCode)}
-                    className={`bg-black/50 text-white border-white/10 focus:border-accent/50 h-12 rounded-xl pr-10 uppercase ${
-                      promoValid === true ? 'border-green-500/50' : promoValid === false ? 'border-red-500/50' : ''
+                    className={`bg-black/50 text-white border-white/10 focus:border-[color:var(--sv-filet-fort)] h-12 rounded-xl pr-10 uppercase ${
+                      promoValid === true ? 'border-[color:var(--sv-papier)]' : promoValid === false ? 'border-red-500/50' : ''
                     }`}
                   />
                   <div className="absolute right-3 top-1/2 -translate-y-1/2">
                     {promoChecking && <Loader2 className="h-4 w-4 text-white/30 animate-spin" />}
-                    {promoValid === true && <CheckCircle className="h-4 w-4 text-green-400" />}
+                    {promoValid === true && <CheckCircle className="h-4 w-4 text-[color:var(--sv-papier)]" />}
                     {promoValid === false && <span className="text-red-400 text-xs">✗</span>}
                   </div>
                 </div>
-                {promoValid === true && <p className="text-xs text-green-400 mt-1.5 font-light">{t('partner_register_promo_valid')}</p>}
+                {promoValid === true && <p className="text-xs text-[color:var(--sv-papier)] mt-1.5 font-light">{t('partner_register_promo_valid')}</p>}
                 {promoValid === false && formData.promoCode.trim() !== '' && <p className="text-xs text-red-400 mt-1.5 font-light">{t('partner_register_promo_invalid')}</p>}
               </div>
             </div>
 
             <Button type="submit" disabled={isLoading}
-              className="w-full bg-accent hover:bg-accent/80 text-white font-semibold h-14 text-base rounded-full">
+              className="d218-pilule w-full">
               {isLoading ? <Loader2 className="animate-spin mr-2" /> : null}
               {formData.promoCode && promoValid === true
                 ? t('partner_register_create_account_free')
@@ -393,7 +393,7 @@ export default function PartnerRegisterPage() {
             </Button>
 
             <p className="text-center text-sm text-white/30 font-light">
-              {t('partner_register_already_partner_question')} <Link href="/partner/login" className="text-accent hover:underline">{t('partner_register_sign_in')}</Link>
+              {t('partner_register_already_partner_question')} <Link href="/partner/login" className="d218-lien">{t('partner_register_sign_in')}</Link>
             </p>
           </form>
         </div>

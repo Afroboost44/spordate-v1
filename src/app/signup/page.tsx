@@ -5,6 +5,8 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { EN_MODE_INTEGRE } from '@/lib/bridge/destination';
+import { urlCompteAfroboost } from '@/lib/design218/navigation';
 import { SpordateurLogo } from "@/components/SpordateurLogo";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,6 +20,7 @@ import { saveReferralCode } from "@/lib/referral/refStorage";
 export default function SignupPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const lienAfroboost = urlCompteAfroboost(EN_MODE_INTEGRE, '/activities');
   const { signup, loginWithGoogle, isLoggedIn, loading: authLoading, error, clearError } = useAuth();
   const [loading, setLoading] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
@@ -131,34 +134,41 @@ export default function SignupPage() {
 
   if (authLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[calc(100vh-12rem)]">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-accent"></div>
+      <div className="d218 flex items-center justify-center min-h-[calc(100vh-12rem)]">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[color:var(--sv-papier)]"></div>
       </div>
     );
   }
 
   return (
-    <div className="flex items-center justify-center min-h-[calc(100vh-12rem)] p-4">
-       <Card className="mx-auto max-w-sm w-full bg-card border-border/20 shadow-lg shadow-accent/10">
+    <div className="d218 flex items-center justify-center min-h-[calc(100vh-12rem)] p-4">
+       <Card className="mx-auto max-w-sm w-full d218-carte">
         <form onSubmit={handleSubmit}>
           <CardHeader className="items-center text-center">
               <Link href="/" className="flex items-center justify-center space-x-2 mb-4">
-                  {/* Accent feature — SVG inline qui suit text-accent (admin Couleur principale). */}
-                  <SpordateurLogo className="h-10 w-10 text-accent" />
-                  <span className="font-bold text-2xl">Spordateur</span>
+                  {/* Accent feature — SVG inline qui suit text-[color:var(--sv-papier)] (admin Couleur principale). */}
+                  <SpordateurLogo className="h-10 w-10 text-[color:var(--sv-papier)]" />
+                  <span className="d218-titre-2">Rencontre</span>
               </Link>
-            <CardTitle className="text-2xl font-bold">Inscription</CardTitle>
+            <CardTitle className="d218-titre !text-[34px]">Inscription</CardTitle>
             <CardDescription>
               Créez votre compte pour commencer.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid gap-4">
+              {/* 218 — « Continuer avec mon compte Afroboost » en premier (maquette re-5) : passe par
+              le pont existant /api/spordate/enter d'afroboost.com. Seulement en mode intégré. */}
+              {lienAfroboost && (
+              <a href={lienAfroboost} className="d218-pilule w-full" data-testid="continuer-afroboost">
+              Continuer avec mon compte Afroboost
+              </a>
+              )}
               {/* Google Sign-Up Button */}
               <Button
                 type="button"
                 variant="outline"
-                className="w-full flex items-center justify-center gap-3 border-border/40 hover:bg-accent/5"
+                className="d218-pilule-2 w-full gap-3"
                 onClick={handleGoogleSignup}
                 disabled={loading}
               >
@@ -176,7 +186,7 @@ export default function SignupPage() {
                   <Separator className="w-full bg-border/20" />
                 </div>
                 <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-card px-2 text-muted-foreground">ou par email</span>
+                  <span className="bg-[color:var(--sv-carte)] px-2 text-[color:var(--sv-gris)]">ou par email</span>
                 </div>
               </div>
 
@@ -244,7 +254,7 @@ export default function SignupPage() {
                   className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-foreground/80"
                 >
                   J'ai lu et j'accepte les{" "}
-                  <Link href="/terms" className="underline text-accent/80 hover:text-accent" target="_blank" rel="noopener noreferrer">
+                  <Link href="/terms" className="d218-lien" target="_blank" rel="noopener noreferrer">
                     Conditions Générales d'Utilisation
                   </Link>
                   .
@@ -253,7 +263,7 @@ export default function SignupPage() {
 
               <Button
                 type="submit"
-                className="w-full bg-accent text-white font-semibold"
+                className="d218-pilule w-full"
                 disabled={loading}
               >
                 {loading ? (
@@ -268,7 +278,7 @@ export default function SignupPage() {
             </div>
             <div className="mt-4 text-center text-sm">
               Déjà inscrit ?{" "}
-              <Link href="/login" className="underline text-accent/80 hover:text-accent">
+              <Link href="/login" className="d218-lien">
                 Se connecter
               </Link>
             </div>

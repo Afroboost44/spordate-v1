@@ -242,7 +242,7 @@ export default function PartnerLoginPage() {
 
   // ── NAV ──
   const Nav = () => (
-    <nav className="sticky top-0 z-50 border-b border-white/5 backdrop-blur-xl bg-black/90">
+    <nav className="sticky top-0 z-50 d218-entete">
       <div className="container mx-auto px-6 h-16 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <button onClick={() => router.back()} className="text-white/40 hover:text-white/70 transition mr-2">
@@ -250,11 +250,11 @@ export default function PartnerLoginPage() {
           </button>
           <Link href="/" className="flex items-center gap-2">
             {/* Accent feature — SVG inline (admin Couleur principale). */}
-            <SpordateurLogo className="h-8 w-8 text-accent" />
-            <span className="text-lg font-light tracking-widest uppercase">Spordateur</span>
+            <SpordateurLogo className="h-8 w-8 text-[color:var(--sv-papier)]" />
+            <span className="text-lg">Rencontre</span>
           </Link>
         </div>
-        <Link href="/partner/register" className="text-sm text-accent hover:text-accent/80 transition font-light">
+        <Link href="/partner/register" className="text-sm d218-lien">
           {t('partner_login_become_partner')}
         </Link>
       </div>
@@ -264,7 +264,7 @@ export default function PartnerLoginPage() {
   // ── STATUS SCREENS ──
   if (view === 'status') {
     return (
-      <div className="min-h-screen bg-black text-white">
+      <div className="d218 min-h-screen">
         <Nav />
         <div className="flex items-center justify-center min-h-[85vh] px-4">
           <div className="max-w-md w-full text-center space-y-6">
@@ -275,7 +275,7 @@ export default function PartnerLoginPage() {
                 </div>
                 <h1 className="text-2xl font-extralight tracking-tight">{t('partner_login_no_partner_title')}</h1>
                 <p className="text-white/50 font-light">{t('partner_login_no_partner_desc')}</p>
-                <Button asChild className="bg-accent hover:bg-accent/80 text-white font-semibold h-12 rounded-full px-8">
+                <Button asChild className="d218-pilule">
                   <Link href="/partner/register">{t('partner_login_become_partner')}</Link>
                 </Button>
               </>
@@ -290,11 +290,11 @@ export default function PartnerLoginPage() {
                 <p className="text-white/50 font-light">
                   {t('partner_login_needs_payment_welcome')} <strong className="text-white">{partnerName}</strong>. {t('partner_login_needs_payment_activate')}
                 </p>
-                <div className="bg-accent/5 border border-accent/20 rounded-2xl p-6">
+                <div className="d218-carte p-6">
                   <p className="text-4xl font-extralight text-white">49 <span className="text-lg text-white/40">{t('partner_login_chf_month')}</span></p>
                 </div>
                 {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
-                <Button onClick={handlePayNow} disabled={isLoading} className="w-full bg-accent hover:bg-accent/80 text-white font-semibold h-14 rounded-full">
+                <Button onClick={handlePayNow} disabled={isLoading} className="d218-pilule w-full">
                   {isLoading ? <Loader2 className="animate-spin mr-2" /> : <CreditCard className="mr-2 h-4 w-4" />}
                   {t('partner_login_pay_subscription')}
                 </Button>
@@ -303,21 +303,21 @@ export default function PartnerLoginPage() {
 
             {partnerStatus === 'pending_approval' && (
               <>
-                <div className="w-20 h-20 rounded-full bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mx-auto">
-                  <AlertTriangle className="h-10 w-10 text-amber-400" />
+                <div className="w-20 h-20 rounded-full border border-[color:var(--sv-filet-fort)] flex items-center justify-center mx-auto">
+                  <AlertTriangle className="h-10 w-10 text-[color:var(--sv-papier)]" />
                 </div>
-                <h1 className="text-2xl font-extralight tracking-tight text-amber-400">{t('partner_login_pending_title')}</h1>
+                <h1 className="text-2xl font-extralight tracking-tight text-[color:var(--sv-papier)]">{t('partner_login_pending_title')}</h1>
                 <p className="text-white/50 font-light">
                   {t('partner_login_pending_desc_1')} <strong className="text-white">{partnerName}</strong> {t('partner_login_pending_desc_2')}
                 </p>
                 <div className="bg-white/5 border border-white/10 rounded-2xl p-6 text-left space-y-3">
                   <div className="flex items-center gap-3">
-                    <CheckCircle className="h-4 w-4 text-green-400" />
-                    <span className="text-sm text-green-400 font-light">{t('partner_login_subscription_paid')}</span>
+                    <CheckCircle className="h-4 w-4 text-[color:var(--sv-papier)]" />
+                    <span className="text-sm text-[color:var(--sv-papier)] font-light">{t('partner_login_subscription_paid')}</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <div className="h-4 w-4 rounded-full border-2 border-amber-400 animate-pulse" />
-                    <span className="text-sm text-amber-400 font-light">{t('partner_login_admin_validation_in_progress')}</span>
+                    <div className="h-4 w-4 rounded-full border-2 border-[color:var(--sv-papier)] animate-pulse" />
+                    <span className="text-sm text-[color:var(--sv-papier)] font-light">{t('partner_login_admin_validation_in_progress')}</span>
                   </div>
                 </div>
                 <Button onClick={() => router.push('/')} className="bg-white/5 hover:bg-white/10 border border-white/10 text-white font-light rounded-full px-8 h-12">
@@ -334,7 +334,7 @@ export default function PartnerLoginPage() {
                 <h1 className="text-2xl font-extralight tracking-tight text-red-400">{t('partner_login_cancelled_title')}</h1>
                 <p className="text-white/50 font-light">{t('partner_login_cancelled_desc')}</p>
                 {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
-                <Button onClick={handlePayNow} disabled={isLoading} className="w-full bg-accent hover:bg-accent/80 text-white font-semibold h-14 rounded-full">
+                <Button onClick={handlePayNow} disabled={isLoading} className="d218-pilule w-full">
                   {isLoading ? <Loader2 className="animate-spin mr-2" /> : <CreditCard className="mr-2 h-4 w-4" />}
                   {t('partner_login_renew_subscription')}
                 </Button>
@@ -362,7 +362,7 @@ export default function PartnerLoginPage() {
   // ── FORGOT PASSWORD ──
   if (view === 'forgot') {
     return (
-      <div className="min-h-screen bg-black text-white">
+      <div className="d218 min-h-screen">
         <Nav />
         <div className="flex items-center justify-center min-h-[85vh] px-4">
           <div className="max-w-md w-full space-y-8">
@@ -373,10 +373,10 @@ export default function PartnerLoginPage() {
 
             {resetSent ? (
               <div className="text-center space-y-6">
-                <div className="w-16 h-16 rounded-full bg-green-500/10 border border-green-500/20 flex items-center justify-center mx-auto">
-                  <CheckCircle className="h-8 w-8 text-green-400" />
+                <div className="w-16 h-16 rounded-full border border-[color:var(--sv-filet-fort)] flex items-center justify-center mx-auto">
+                  <CheckCircle className="h-8 w-8 text-[color:var(--sv-papier)]" />
                 </div>
-                <p className="text-green-400 font-light">{t('partner_login_reset_sent_prefix')} <strong>{email}</strong>.</p>
+                <p className="text-[color:var(--sv-papier)] font-light">{t('partner_login_reset_sent_prefix')} <strong>{email}</strong>.</p>
                 <Button onClick={() => { setView('login'); setResetSent(false); }} className="bg-white/5 hover:bg-white/10 border border-white/10 text-white font-light rounded-full px-8 h-12">
                   {t('partner_login_back_to_login')}
                 </Button>
@@ -384,8 +384,8 @@ export default function PartnerLoginPage() {
             ) : (
               <form onSubmit={handleForgotPassword} className="space-y-4">
                 <Input type="email" placeholder={t('partner_login_email_pro_placeholder')} value={email} onChange={e => setEmail(e.target.value)} required
-                  className="bg-black/50 border-white/10 text-white h-12 rounded-xl focus:border-accent/50" />
-                <Button disabled={isLoading} type="submit" className="w-full bg-accent hover:bg-accent/80 text-white font-semibold h-12 rounded-full">
+                  className="bg-black/50 border-white/10 text-white h-12 rounded-xl focus:border-[color:var(--sv-filet-fort)]" />
+                <Button disabled={isLoading} type="submit" className="d218-pilule w-full">
                   {isLoading ? <Loader2 className="animate-spin mr-2" /> : null} {t('partner_login_send_link')}
                 </Button>
                 <button type="button" onClick={() => setView('login')} className="w-full text-sm text-white/30 hover:text-white/50 font-light py-2">
@@ -401,14 +401,14 @@ export default function PartnerLoginPage() {
 
   // ── LOGIN FORM ──
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="d218 min-h-screen">
       <Nav />
 
       <div className="flex items-center justify-center min-h-[85vh] px-4">
         <div className="max-w-md w-full space-y-8">
           <div className="text-center space-y-4">
-            <div className="w-16 h-16 rounded-2xl bg-accent/10 border border-accent/20 flex items-center justify-center mx-auto">
-              <Building className="h-8 w-8 text-accent" />
+            <div className="w-16 h-16 rounded-2xl border border-[color:var(--sv-filet-fort)] flex items-center justify-center mx-auto">
+              <Building className="h-8 w-8 text-[color:var(--sv-papier)]" />
             </div>
             <h1 className="text-3xl font-extralight tracking-tight">{t('partner_login_partner_space')}</h1>
           </div>
@@ -420,18 +420,18 @@ export default function PartnerLoginPage() {
               <div>
                 <Label className="text-white/40 text-xs font-light">{t('partner_login_email_label')}</Label>
                 <Input type="email" value={email} onChange={e => setEmail(e.target.value)} required
-                  className="bg-black/50 border-white/10 text-white h-12 rounded-xl mt-1.5 focus:border-accent/50" />
+                  className="bg-black/50 border-white/10 text-white h-12 rounded-xl mt-1.5 focus:border-[color:var(--sv-filet-fort)]" />
               </div>
               <div>
                 <div className="flex justify-between items-center">
                   <Label className="text-white/40 text-xs font-light">{t('partner_login_password_label')}</Label>
-                  <button type="button" onClick={() => setView('forgot')} className="text-xs text-accent hover:underline font-light">
+                  <button type="button" onClick={() => setView('forgot')} className="text-xs d218-lien">
                     {t('partner_login_forgot_password')}
                   </button>
                 </div>
                 <div className="relative mt-1.5">
                   <Input type={showPassword ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} required
-                    className="bg-black/50 border-white/10 text-white h-12 rounded-xl pr-12 focus:border-accent/50" />
+                    className="bg-black/50 border-white/10 text-white h-12 rounded-xl pr-12 focus:border-[color:var(--sv-filet-fort)]" />
                   <button type="button" onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60 transition">
                     {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
@@ -440,7 +440,7 @@ export default function PartnerLoginPage() {
               </div>
             </div>
 
-            <Button disabled={isLoading} type="submit" className="w-full bg-accent hover:bg-accent/80 text-white font-semibold h-14 text-base rounded-full">
+            <Button disabled={isLoading} type="submit" className="d218-pilule w-full">
               {isLoading ? <Loader2 className="animate-spin mr-2" /> : <Lock className="mr-2 h-4 w-4" />}
               {t('partner_login_sign_in')}
             </Button>
@@ -470,7 +470,7 @@ export default function PartnerLoginPage() {
           </Button>
 
           <p className="text-center text-sm text-white/30 font-light">
-            {t('partner_login_not_partner_yet')} <Link href="/partner/register" className="text-accent hover:underline">{t('partner_login_apply_here')}</Link>
+            {t('partner_login_not_partner_yet')} <Link href="/partner/register" className="d218-lien">{t('partner_login_apply_here')}</Link>
           </p>
         </div>
       </div>
