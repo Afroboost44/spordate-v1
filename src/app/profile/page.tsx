@@ -42,6 +42,10 @@ import { DANCE_ACTIVITIES, DANCE_LEVELS } from "@/types/firestore";
 import type { DanceCategory, DanceLevel } from "@/types/firestore";
 import BackButton from '@/components/BackButton';
 import { useLanguage } from '@/context/LanguageContext';
+import { MenuPoints } from '@/components/design218/MenuPoints';
+import { Icone218 } from '@/components/design218/Icone218';
+import { ACTIONS_POINTS, type ActionPoints } from '@/lib/design218/navigation';
+import { RELATIONSHIP_GOALS_LABELS } from '@/lib/profile/extras';
 
 // Sports disponibles
 const AVAILABLE_SPORTS = [
@@ -50,15 +54,15 @@ const AVAILABLE_SPORTS = [
 ];
 
 // Styles de danse (from DANCE_ACTIVITIES)
-const DANCE_STYLES: { id: DanceCategory; label: string; emoji: string }[] = [
-  { id: 'afroboost', label: 'Afroboost', emoji: '🔥' },
-  { id: 'zumba', label: 'Zumba', emoji: '💃' },
-  { id: 'afro_dance', label: 'Afro Dance', emoji: '🥁' },
-  { id: 'dance_fitness', label: 'Dance Fitness', emoji: '⚡' },
-  { id: 'salsa', label: 'Salsa', emoji: '🌶️' },
-  { id: 'bachata', label: 'Bachata', emoji: '🎶' },
-  { id: 'hiphop', label: 'Hip-Hop', emoji: '🎤' },
-  { id: 'dance_workout', label: 'Dance Workout', emoji: '💪' },
+const DANCE_STYLES: { id: DanceCategory; label: string }[] = [
+  { id: 'afroboost', label: 'Afroboost' },
+  { id: 'zumba', label: 'Zumba' },
+  { id: 'afro_dance', label: 'Afro Dance' },
+  { id: 'dance_fitness', label: 'Dance Fitness' },
+  { id: 'salsa', label: 'Salsa' },
+  { id: 'bachata', label: 'Bachata' },
+  { id: 'hiphop', label: 'Hip-Hop' },
+  { id: 'dance_workout', label: 'Dance Workout' },
 ];
 
 const SWISS_CITIES = [
@@ -67,10 +71,10 @@ const SWISS_CITIES = [
   "Fribourg", "Neuchâtel", "Sion", "Yverdon", "Montreux",
 ];
 
-const DANCE_LEVEL_OPTIONS: { id: DanceLevel; label: string; emoji: string }[] = [
-  { id: 'debutant', label: 'Débutant', emoji: '🌱' },
-  { id: 'intermediaire', label: 'Intermédiaire', emoji: '⭐' },
-  { id: 'avance', label: 'Avancé', emoji: '🏆' },
+const DANCE_LEVEL_OPTIONS: { id: DanceLevel; label: string }[] = [
+  { id: 'debutant', label: 'Débutant' },
+  { id: 'intermediaire', label: 'Intermédiaire' },
+  { id: 'avance', label: 'Avancé' },
 ];
 
 export default function ProfilePage() {
@@ -98,6 +102,7 @@ export default function ProfilePage() {
   const [profileExtras, setProfileExtras] = useState<NonNullable<UserProfile['profileExtras']>>({});
   // BUG #78 — Modal aperçu profil public (live preview depuis les states courants).
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [edition, setEdition] = useState(false); // 218 — édition repliée par défaut (maquette re-3)
   // BUG #86 — Autosave : indique l'état de sauvegarde auto en bas de page.
   const [autoSaveState, setAutoSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
@@ -546,113 +551,114 @@ export default function ProfilePage() {
     );
   }
 
+  // 218 — résumé du profil en 4 lignes (maquette re-3), lu dans l'état du formulaire.
+  const labelDanse = (id: string) => DANCE_STYLES.find((d) => d.id === id)?.label || id;
+  const resume: { cle: string; valeur: string }[] = [
+    { cle: 'Sports', valeur: selectedSports.join(', ') },
+    { cle: 'Danses', valeur: selectedDances.map(labelDanse).join(', ') },
+    { cle: 'Niveau', valeur: DANCE_LEVEL_OPTIONS.find((l) => l.id === danceLevel)?.label || '' },
+    { cle: 'Je cherche', valeur: profileExtras?.relationshipGoals ? (RELATIONSHIP_GOALS_LABELS[profileExtras.relationshipGoals] || '') : '' },
+  ];
+  // « ⋯ » : les pages secondaires du profil (+ la console admin pour un admin, comme l'ancienne icône).
+  const actionsPoints: ActionPoints[] = [
+    ...(userProfile?.role === 'admin' ? [{ id: 'admin', label: 'Tableau de bord admin', icone: 'bouclier' as const, href: '/admin/manage' }] : []),
+    ...ACTIONS_POINTS.profil,
+  ];
+
   return (
-    <div className="min-h-screen bg-black text-white p-4 md:p-8 pb-24">
-      <div className="max-w-4xl mx-auto space-y-10">
+    <div className="d218 min-h-screen px-5 pt-7 pb-24 md:p-8">
+      <div className="max-w-3xl mx-auto space-y-8">
+        <MenuPoints actions={actionsPoints} />
 
-        {/* BUG #80 — Icônes top-right (préférences matching + paramètres) façon
-            Hinge top-right (sliders + settings cog).
-            BUG #81 — Si user est admin, ajout d'une 3ème icône Shield qui
-            pointe vers /admin/manage. Visible mobile + desktop (avant l'admin
-            ne pouvait accéder au dashboard que via le menu hamburger du Header
-            global, peu pratique depuis /profile). */}
-        <div className="flex items-center justify-end gap-2 pt-4 -mb-2">
-          {userProfile?.role === 'admin' && (
-            <Link
-              href="/admin/manage"
-              aria-label="Tableau de bord admin"
-              title="Tableau de bord admin"
-              className="p-2 rounded-full border border-accent/30 bg-accent/10 text-accent hover:bg-accent/20 transition-colors"
-            >
-              <Shield className="h-4 w-4" />
-            </Link>
-          )}
-          <Link
-            href="/preferences"
-            aria-label={t('profile_matching_prefs_aria')}
-            className="p-2 rounded-full border border-white/10 text-white/60 hover:text-accent hover:border-accent/30 transition-colors"
-          >
-            <SlidersHorizontal className="h-4 w-4" />
-          </Link>
-          <Link
-            href="/settings"
-            aria-label={t('profile_settings_aria')}
-            className="p-2 rounded-full border border-white/10 text-white/60 hover:text-accent hover:border-accent/30 transition-colors"
-          >
-            <Settings className="h-4 w-4" />
-          </Link>
-        </div>
-
-        {/* BUG #77 — HEADER ÉPURÉ STYLE HINGE : avatar grand centré + nom + tabs.
-            Avant : H1 "Mon Profil" + 9 sections empilées (chargé). Maintenant :
-            header centré minimaliste + 3 tabs thématiques pour aérer le contenu. */}
-        <div className="flex flex-col items-center gap-3 pt-6 pb-2">
-          {/* BUG #105 — Wrapper avatar pour pouvoir superposer le badge "Vérifié"
-              en bas à droite. Avant : badge invisible sur /profile (alors qu'il
-              s'affichait bien sur /profile/[uid] et /discovery). */}
-          <div className="relative">
-            <Avatar className="h-24 w-24 sm:h-28 sm:w-28 ring-2 ring-white/10">
+        {/* 218 — en-tête du profil (maquette re-3) : photo, nom serif, selfie vérifié · ville. */}
+        <div className="flex items-center gap-5">
+          <div className="relative shrink-0">
+            <Avatar className="h-24 w-24 border border-[color:var(--sv-filet-fort)]">
               <AvatarImage src={photos[0] || ''} className="object-cover" />
-              <AvatarFallback className="bg-zinc-900 text-white/40 text-2xl font-light">
-                {displayName.charAt(0).toUpperCase() || '?'}
+              <AvatarFallback className="bg-[color:var(--sv-carte)] text-[color:var(--sv-gris)]">
+                <Icone218 nom="camera" taille={24} />
               </AvatarFallback>
             </Avatar>
-            {userProfile?.selfieVerificationStatus === 'verified' && (
-              <div
-                className="absolute -bottom-1 -right-1 bg-black rounded-full p-0.5 ring-2 ring-black"
-                title={t('profile_verified_aria')}
-                aria-label={t('profile_verified_aria')}
-              >
-                <BadgeCheck className="h-7 w-7 text-accent" />
-              </div>
-            )}
           </div>
-          <h1 className="text-xl sm:text-2xl font-light tracking-wide text-white flex items-center gap-2">
-            {displayName || 'Mon Profil'}
-            {userProfile?.selfieVerificationStatus === 'verified' && (
-              <BadgeCheck
-                className="h-5 w-5 text-accent flex-shrink-0"
-                aria-label={t('profile_verified_aria')}
-              />
-            )}
-          </h1>
-          {!profileComplete && (
-            <div className="px-3 py-1.5 bg-accent/10 border border-accent/30 rounded-full">
-              <p className="text-[11px] text-accent font-light">
-                Complète ton profil pour apparaître dans les matchs
-              </p>
-            </div>
-          )}
+          <div className="min-w-0">
+            <h1 className="d218-titre !text-[34px] md:!text-[44px] truncate">{displayName || 'Mon Profil'}</h1>
+            <p className="d218-petit flex items-center gap-1.5 mt-1">
+              <Icone218 nom="bouclier" taille={18} />
+              <span>
+                {userProfile?.selfieVerificationStatus === 'verified' ? t('profile_verified_aria') : 'Selfie non vérifié'}
+                {city ? ` · ${city}` : ''}
+              </span>
+            </p>
+          </div>
+        </div>
 
-          {/* BUG #78 — Bouton "Aperçu de mon profil" : icône Crown premium-look,
-              ouvre la Dialog ProfilePreviewModal qui montre le rendu public live
-              (depuis les states courants, pas besoin de sauvegarder avant). */}
-          <button
-            type="button"
-            onClick={() => setPreviewOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-accent/40 bg-gradient-to-r from-accent/10 via-accent/5 to-accent/10 text-accent hover:bg-accent/20 transition-colors text-sm font-medium"
-          >
-            <Crown className="h-4 w-4" aria-hidden="true" />
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="button" onClick={() => setEdition((e) => !e)} className="d218-pilule-2" aria-expanded={edition} data-testid="modifier-profil">
+            {edition ? 'Fermer l’édition' : 'Modifier mon profil'}
+          </button>
+          <button type="button" onClick={() => setPreviewOpen(true)} className="d218-pilule-2">
             {t('profile_preview_button')}
           </button>
         </div>
+        {!profileComplete && (
+          <p className="d218-petit">
+            Complète ton profil pour apparaître dans les matchs
+          </p>
+        )}
 
-        {/* BUG #77 — Tabs Hinge-style : "Mon profil" / "Parrainage" / "Confidentialité". */}
         <Tabs defaultValue="profile" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 bg-zinc-900/60 border border-white/5 mb-8">
-            <TabsTrigger value="profile" className="text-xs sm:text-sm data-[state=active]:bg-accent/10 data-[state=active]:text-accent">
+          <TabsList className="grid w-full grid-cols-3 h-12 rounded-full bg-transparent border border-[color:var(--sv-filet-fort)] p-1 mb-6">
+            <TabsTrigger value="profile" className="rounded-full text-xs sm:text-sm text-[color:var(--sv-gris)] data-[state=active]:bg-[color:var(--sv-papier)] data-[state=active]:text-[color:var(--sv-encre)]">
               {t('profile_tab_profile')}
             </TabsTrigger>
-            <TabsTrigger value="referral" className="text-xs sm:text-sm data-[state=active]:bg-accent/10 data-[state=active]:text-accent">
+            <TabsTrigger value="referral" className="rounded-full text-xs sm:text-sm text-[color:var(--sv-gris)] data-[state=active]:bg-[color:var(--sv-papier)] data-[state=active]:text-[color:var(--sv-encre)]">
               {t('profile_tab_referral')}
             </TabsTrigger>
-            <TabsTrigger value="privacy" className="text-xs sm:text-sm data-[state=active]:bg-accent/10 data-[state=active]:text-accent">
+            <TabsTrigger value="privacy" className="rounded-full text-xs sm:text-sm text-[color:var(--sv-gris)] data-[state=active]:bg-[color:var(--sv-papier)] data-[state=active]:text-[color:var(--sv-encre)]">
               {t('profile_tab_privacy')}
             </TabsTrigger>
           </TabsList>
 
-          {/* ===== TAB 1 : MON PROFIL (photos + infos + sports + danses + extras + prompts) ===== */}
           <TabsContent value="profile" className="space-y-6 mt-0">
+
+        {/* 218 — résumé en 4 lignes (maquette re-3) */}
+        <div className="d218-carte px-5 py-1">
+          {resume.map((l) => (
+            <div key={l.cle} className="d218-ligne">
+              <span className="d218-petit">{l.cle}</span>
+              <span className="text-right text-[15px] truncate">{l.valeur || '—'}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* BUG #71 — SECTION INFOS PERSO + LIFESTYLE (taille, profession, religion,
+            type de relation, alcool/tabac/etc.). Tout optionnel.
+            BUG #82 — Wrappé dans Accordion : replié par défaut pour réduire la
+            charge visuelle. L'utilisateur clique pour déplier et remplir. */}
+        <Accordion type="single" collapsible className="d218-carte">
+          <AccordionItem value="plus-sur-toi" className="border-0">
+            <AccordionTrigger className="px-6 py-4 hover:no-underline hover:bg-white/5 rounded-xl">
+              <div className="flex items-center gap-2 flex-1 text-left">
+                <UserCircle className="h-5 w-5" />
+                <div>
+                  <p className="text-sm font-medium text-white">Plus sur moi</p>
+                  <p className="text-xs text-white/40 font-light mt-0.5">
+                    {t('profile_more_about_you_subtitle')}
+                  </p>
+                </div>
+              </div>
+            </AccordionTrigger>
+            <AccordionContent className="px-6 pb-6">
+              <ProfileExtrasEditor
+                value={profileExtras}
+                onChange={setProfileExtras}
+                disabled={isSaving}
+              />
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+
+
 
         {/* BUG #85 — Bannière "Vérifie ton profil" pour nouveaux utilisateurs
             (status not_started). Auto-hide si déjà verified/pending/rejected
@@ -662,15 +668,19 @@ export default function ProfilePage() {
         {/* BUG #80 — Card Premium + quick actions Boost / Découvrir en haut */}
         <ProfilePremiumCard isPremium={!!userProfile?.isPremium} />
 
+        {/* 218 — l'édition complète, repliée tant qu'on n'a pas touché « Modifier mon profil » */}
+        {edition && (
+          <div className="space-y-6" data-testid="edition-profil">
+
         {/* Médias du profil — drag-and-drop (photos + accroches audio/vidéo).
             Remplace l'ancienne grille Photos + les Cards Accroche : l'ordre est
             réordonnable et persisté (profileBlocksOrder). Les recorders
             audio/vidéo (montés plus bas) restent inchangés ; ils sont ouverts
             via les mini-cards / CTAs de l'arranger. */}
-        <Card className="bg-[#1A1A1A] border-white/5 hover:border-accent/20 transition-colors">
+        <Card className="d218-carte">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Camera className="h-5 w-5 text-accent" />
+              <Camera className="h-5 w-5" />
               {t('arranger_title')}
             </CardTitle>
             <p className="text-xs text-gray-500">{t('arranger_subtitle')}</p>
@@ -702,7 +712,7 @@ export default function ProfilePage() {
 
 
         {/* SECTION INFOS */}
-        <Card className="bg-[#1A1A1A] border-white/5 hover:border-accent/20 transition-colors">
+        <Card className="d218-carte">
           <CardHeader><CardTitle>{t('profile_about_section_title')}</CardTitle></CardHeader>
           <CardContent className="space-y-6">
             <div className="space-y-2">
@@ -754,8 +764,8 @@ export default function ProfilePage() {
                     onClick={() => setGender(g.id)}
                     className={`cursor-pointer px-4 py-2 text-sm border ${
                       gender === g.id
-                        ? 'bg-accent/10 border-accent text-accent'
-                        : 'bg-black/40 border-white/10 text-white/40 hover:border-white/20'
+                        ? 'bg-[color:var(--sv-papier)] border-[color:var(--sv-papier)] text-[color:var(--sv-encre)]'
+                        : 'bg-transparent border-[color:var(--sv-filet-fort)] text-[color:var(--sv-gris)] hover:border-[color:var(--sv-papier)]'
                     }`}
                   >
                     {g.label}
@@ -767,7 +777,7 @@ export default function ProfilePage() {
         </Card>
 
         {/* SECTION SPORTS */}
-        <Card className="bg-[#1A1A1A] border-white/5 hover:border-accent/20 transition-colors">
+        <Card className="d218-carte">
           <CardHeader>
             <CardTitle>{t('profile_sports_section_title')}</CardTitle>
             <p className="text-xs text-gray-500">{t('profile_sports_subtitle')}</p>
@@ -780,8 +790,8 @@ export default function ProfilePage() {
                   onClick={() => toggleSport(sport)}
                   className={`cursor-pointer px-4 py-2 text-sm border transition-all ${
                     selectedSports.includes(sport)
-                      ? 'bg-cyan-900/30 border-cyan-500 text-cyan-400 scale-105'
-                      : 'bg-black/40 border-gray-700 text-gray-400 hover:border-gray-500'
+                      ? 'bg-[color:var(--sv-papier)] border-[color:var(--sv-papier)] text-[color:var(--sv-encre)]'
+                      : 'bg-transparent border-[color:var(--sv-filet-fort)] text-[color:var(--sv-gris)] hover:border-[color:var(--sv-papier)]'
                   }`}
                 >
                   {selectedSports.includes(sport) && <CheckCircle className="h-3 w-3 mr-1" />}
@@ -793,7 +803,7 @@ export default function ProfilePage() {
         </Card>
 
         {/* SECTION DANSE */}
-        <Card className="bg-[#1A1A1A] border-white/5 hover:border-accent/20 transition-colors">
+        <Card className="d218-carte">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 font-light tracking-wide">{t('profile_dances_section_title')}</CardTitle>
             <p className="text-xs text-gray-500">{t('profile_dances_subtitle')}</p>
@@ -806,11 +816,10 @@ export default function ProfilePage() {
                   onClick={() => toggleDance(dance.id)}
                   className={`cursor-pointer px-4 py-2 text-sm border transition-all ${
                     selectedDances.includes(dance.id)
-                      ? 'bg-accent/10 border-accent text-accent scale-105'
-                      : 'bg-black/40 border-white/10 text-white/40 hover:border-white/20'
+                      ? 'bg-[color:var(--sv-papier)] border-[color:var(--sv-papier)] text-[color:var(--sv-encre)]'
+                      : 'bg-transparent border-[color:var(--sv-filet-fort)] text-[color:var(--sv-gris)] hover:border-[color:var(--sv-papier)]'
                   }`}
                 >
-                  <span className="mr-1">{dance.emoji}</span>
                   {dance.label}
                 </Badge>
               ))}
@@ -829,11 +838,10 @@ export default function ProfilePage() {
                       onClick={() => setDanceLevel(danceLevel === lvl.id ? '' : lvl.id)}
                       className={`cursor-pointer px-2 py-2 text-xs border transition-all flex items-center justify-center gap-1 min-w-0 ${
                         danceLevel === lvl.id
-                          ? 'bg-accent/10 border-accent text-accent'
-                          : 'bg-black/40 border-white/10 text-white/40 hover:border-white/20'
+                          ? 'bg-[color:var(--sv-papier)] border-[color:var(--sv-papier)] text-[color:var(--sv-encre)]'
+                          : 'bg-transparent border-[color:var(--sv-filet-fort)] text-[color:var(--sv-gris)] hover:border-[color:var(--sv-papier)]'
                       }`}
                     >
-                      <span className="flex-shrink-0">{lvl.emoji}</span>
                       <span className="truncate">{lvl.label}</span>
                     </Badge>
                   ))}
@@ -843,40 +851,14 @@ export default function ProfilePage() {
           </CardContent>
         </Card>
 
-        {/* BUG #71 — SECTION INFOS PERSO + LIFESTYLE (taille, profession, religion,
-            type de relation, alcool/tabac/etc.). Tout optionnel.
-            BUG #82 — Wrappé dans Accordion : replié par défaut pour réduire la
-            charge visuelle. L'utilisateur clique pour déplier et remplir. */}
-        <Accordion type="single" collapsible className="bg-[#1A1A1A] border border-white/5 rounded-xl">
-          <AccordionItem value="plus-sur-toi" className="border-0">
-            <AccordionTrigger className="px-6 py-4 hover:no-underline hover:bg-white/5 rounded-xl">
-              <div className="flex items-center gap-2 flex-1 text-left">
-                <UserCircle className="h-5 w-5 text-accent" />
-                <div>
-                  <p className="text-sm font-medium text-white">{t('profile_more_about_you')}</p>
-                  <p className="text-xs text-white/40 font-light mt-0.5">
-                    {t('profile_more_about_you_subtitle')}
-                  </p>
-                </div>
-              </div>
-            </AccordionTrigger>
-            <AccordionContent className="px-6 pb-6">
-              <ProfileExtrasEditor
-                value={profileExtras}
-                onChange={setProfileExtras}
-                disabled={isSaving}
-              />
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
 
         {/* BUG #70 — SECTION 3 RÉPONSES PROFIL (style Hinge prompts).
             Affiche les 3 prompts répondus (lecture seule ici) + CTA vers
             /onboard/prompts qui réutilise le picker complet pour modifier. */}
-        <Card className="bg-[#1A1A1A] border-white/5 hover:border-accent/20 transition-colors">
+        <Card className="d218-carte">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <MessageSquareQuote className="h-5 w-5 text-accent" />
+              <MessageSquareQuote className="h-5 w-5" />
               {t('profile_3_prompts_title')}
             </CardTitle>
             <p className="text-xs text-white/40 font-light mt-1">
@@ -903,7 +885,7 @@ export default function ProfilePage() {
                   type="button"
                   onClick={handleEditPrompts}
                   disabled={navigatingToPrompts || isSaving}
-                  className="self-start inline-flex items-center gap-2 mt-2 px-4 py-2 rounded-full border border-accent/40 text-accent hover:bg-accent/10 text-sm font-light transition-colors disabled:opacity-50"
+                  className="self-start d218-pilule-2 mt-2 disabled:opacity-50"
                 >
                   {navigatingToPrompts ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -915,8 +897,8 @@ export default function ProfilePage() {
               </div>
             ) : (
               <div className="flex flex-col items-center gap-3 py-6 text-center">
-                <div className="w-12 h-12 rounded-full bg-accent/10 border border-accent/30 flex items-center justify-center">
-                  <Sparkles className="h-5 w-5 text-accent" />
+                <div className="w-12 h-12 rounded-full border border-[color:var(--sv-filet-fort)] flex items-center justify-center">
+                  <Sparkles className="h-5 w-5" />
                 </div>
                 <p className="text-sm text-white/70 font-light">
                   Tu n&apos;as pas encore choisi tes 3 questions profil.
@@ -925,7 +907,7 @@ export default function ProfilePage() {
                   type="button"
                   onClick={handleEditPrompts}
                   disabled={navigatingToPrompts || isSaving}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-accent text-white hover:bg-accent/90 text-sm font-medium transition-colors disabled:opacity-50"
+                  className="d218-pilule disabled:opacity-50"
                 >
                   {navigatingToPrompts ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -939,16 +921,18 @@ export default function ProfilePage() {
           </CardContent>
         </Card>
 
+          </div>
+        )}
           </TabsContent>
 
           {/* ===== TAB 2 : PARRAINAGE (referral + créateur) ===== */}
           <TabsContent value="referral" className="space-y-6 mt-0">
 
         {/* SECTION PARRAINAGE & CRÉDITS */}
-        <Card className="bg-[#1A1A1A] border-white/5 hover:border-accent/20 transition-colors">
+        <Card className="d218-carte">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Gift className="h-5 w-5 text-accent" />
+              <Gift className="h-5 w-5" />
               Parrainage & Crédits
             </CardTitle>
             <p className="text-xs text-gray-500">{t('profile_invite_credits_title')}</p>
@@ -957,7 +941,7 @@ export default function ProfilePage() {
             {/* Crédits */}
             <div className="flex items-center justify-between p-4 bg-black/40 rounded-xl border border-white/5">
               <div className="flex items-center gap-3">
-                <CreditCard className="h-5 w-5 text-accent" />
+                <CreditCard className="h-5 w-5" />
                 <span className="text-sm text-white/70">{t('profile_my_credits')}</span>
               </div>
               <span className="text-2xl font-light text-white">{userProfile?.credits ?? 0}</span>
@@ -975,7 +959,7 @@ export default function ProfilePage() {
                 <Button
                   variant="outline"
                   size="icon"
-                  className="h-12 w-12 border-accent/30 text-accent hover:bg-accent/10"
+                  className="h-12 w-12 rounded-full bg-transparent border-[color:var(--sv-filet-fort)] text-[color:var(--sv-papier)] hover:bg-white/5"
                   onClick={() => {
                     if (userProfile?.referralCode) {
                       navigator.clipboard.writeText(userProfile.referralCode);
@@ -1002,7 +986,7 @@ export default function ProfilePage() {
                 <Button
                   variant="outline"
                   size="icon"
-                  className="h-12 w-12 border-accent/30 text-accent hover:bg-accent/10"
+                  className="h-12 w-12 rounded-full bg-transparent border-[color:var(--sv-filet-fort)] text-[color:var(--sv-papier)] hover:bg-white/5"
                   onClick={() => {
                     if (userProfile?.referralCode) {
                       navigator.clipboard.writeText(`https://spordateur.com/signup?ref=${userProfile.referralCode}`);
@@ -1017,36 +1001,36 @@ export default function ProfilePage() {
                     url={`https://spordateur.com/signup?ref=${userProfile.referralCode}`}
                     label="Lien d'invitation"
                     code={userProfile.referralCode}
-                    className="h-12 w-12 inline-flex items-center justify-center rounded-md border border-accent/30 text-accent hover:bg-accent/10 transition active:scale-95"
+                    className="h-12 w-12 inline-flex items-center justify-center rounded-full border border-[color:var(--sv-filet-fort)] text-[color:var(--sv-papier)] hover:bg-white/5 transition active:scale-95"
                   />
                 )}
               </div>
             </div>
 
             {/* Explication */}
-            <div className="p-4 bg-accent/5 border border-accent/10 rounded-xl">
+            <div className="p-4 border border-[color:var(--sv-filet)] rounded-xl">
               <p className="text-xs text-white/50 leading-relaxed">
-                Quand un ami s'inscrit avec ton lien et achète des crédits, tu reçois automatiquement <span className="text-accent font-medium">{t('profile_one_free_credit')}</span> par achat.
+                Quand un ami s'inscrit avec ton lien et achète des crédits, tu reçois automatiquement <span className="font-medium text-[color:var(--sv-papier)]">{t('profile_one_free_credit')}</span> par achat.
               </p>
             </div>
           </CardContent>
         </Card>
 
         {/* SECTION DEVENIR CRÉATEUR */}
-        <Card className="bg-gradient-to-br from-accent/5 to-[#E91E63]/5 border-accent/20 hover:border-accent/40 transition-colors">
+        <Card className="d218-carte">
           <CardContent className="p-6 flex flex-col md:flex-row items-center gap-4">
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-2">
-                <TrendingUp className="h-5 w-5 text-accent" />
+                <TrendingUp className="h-5 w-5" />
                 <h3 className="text-base font-medium text-white">{t('profile_become_creator')}</h3>
               </div>
               <p className="text-xs text-white/40 leading-relaxed">
-                Partage ton lien sur TikTok, Instagram ou avec tes amis. Gagne <span className="text-accent">10% de commission</span> sur chaque achat généré.
+                Partage ton lien sur TikTok, Instagram ou avec tes amis. Gagne <span className="text-[color:var(--sv-papier)]">10% de commission</span> sur chaque achat généré.
               </p>
             </div>
             <Link
               href="/creator/dashboard"
-              className="w-full md:w-auto h-12 px-6 bg-white/5 backdrop-blur-xl border border-accent rounded-full text-white font-light text-sm tracking-wider uppercase flex items-center justify-center gap-2 hover:bg-accent/10 transition-all"
+              className="d218-pilule-2 w-full md:w-auto"
             >
               Mon dashboard
               <ArrowRight className="h-4 w-4" />
@@ -1066,7 +1050,7 @@ export default function ProfilePage() {
         <Card className="bg-white/5 border-white/10">
           <CardHeader>
             <CardTitle className="text-base font-medium text-white flex items-center gap-2">
-              <Shield className="h-4 w-4 text-accent" />
+              <Shield className="h-4 w-4" />
               Confidentialité
             </CardTitle>
           </CardHeader>
@@ -1079,7 +1063,7 @@ export default function ProfilePage() {
                 <p className="text-xs text-white/40 mt-1 leading-relaxed">
                   Activées par défaut. Recevoir au maximum 1 suggestion d&apos;activité toutes les 72 h
                   dans les chats post-session, générée par Google Gemini Flash. Désactivable à tout moment.{' '}
-                  <Link href="/privacy" className="text-accent hover:underline">
+                  <Link href="/privacy" className="d218-lien">
                     En savoir plus
                   </Link>
                   .
@@ -1090,7 +1074,7 @@ export default function ProfilePage() {
                 checked={aiSuggestionsOptIn}
                 onCheckedChange={handleAiOptInToggle}
                 disabled={isAiOptInSaving}
-                className="mt-1 data-[state=checked]:bg-accent flex-shrink-0"
+                className="mt-1 data-[state=checked]:bg-[color:var(--sv-papier)] flex-shrink-0"
               />
             </div>
 
@@ -1139,7 +1123,7 @@ export default function ProfilePage() {
           <Button
             onClick={handleSave}
             disabled={isSaving}
-            className="w-auto bg-accent hover:bg-accent/90 text-white font-medium h-11 px-8 rounded-full text-sm"
+            className="d218-pilule"
           >
             {isSaving ? <Loader2 className="animate-spin mr-2 h-4 w-4" /> : <Save className="mr-2 h-4 w-4" />}
             {t('profile_save_button')}
