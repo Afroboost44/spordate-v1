@@ -21,9 +21,11 @@ import { EN_MODE_INTEGRE } from '@/lib/bridge/destination';
 import { useAuth } from '@/context/AuthContext';
 import { ongletsBarre } from '@/lib/design218/navigation';
 import { Icone218 } from '@/components/design218/Icone218';
+import { useLanguage } from '@/context/LanguageContext';
 
 export default function BottomNav() {
   const { isLoggedIn } = useAuth();
+  const { t } = useLanguage();
   const onglets = ongletsBarre({
     integre: EN_MODE_INTEGRE,
     origine: process.env.NEXT_PUBLIC_AFROBOOST_ORIGIN,
@@ -33,13 +35,13 @@ export default function BottomNav() {
   return (
     <>
       <div className="d218-barre-espace" aria-hidden="true" />
-      <nav className="d218-barre" aria-label="Sites Afroboost" data-testid="barre-218">
+      <nav className="d218-barre" aria-label={t('d218_barre_aria')} data-testid="barre-218">
         {onglets.map((o) => {
           const courant = o.id === 'rencontre';
           const contenu = (
             <>
               <Icone218 nom={o.icone} taille={22} />
-              <span className="truncate max-w-full px-1">{o.label}</span>
+              <span className="truncate max-w-full px-1">{t(o.cle)}</span>
             </>
           );
           return o.dehors ? (

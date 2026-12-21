@@ -17,8 +17,10 @@ import Link from 'next/link';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Icone218 } from '@/components/design218/Icone218';
 import type { ActionPoints } from '@/lib/design218/navigation';
+import { useLanguage } from '@/context/LanguageContext';
 
 export function MenuPoints({ actions, dansLaPage = false }: { actions: ActionPoints[]; dansLaPage?: boolean }) {
+  const { t } = useLanguage();
   const [cibles, setCibles] = useState<HTMLElement[]>([]);
   useEffect(() => {
     if (dansLaPage) return;
@@ -38,7 +40,7 @@ export function MenuPoints({ actions, dansLaPage = false }: { actions: ActionPoi
   const menu = (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button type="button" className="d218-rond" aria-label="Plus d’actions" data-testid="ouvrir-points">
+        <button type="button" className="d218-rond" aria-label={t('d218_points_aria')} data-testid="ouvrir-points">
           <Icone218 nom="pts" />
         </button>
       </DropdownMenuTrigger>
@@ -47,11 +49,11 @@ export function MenuPoints({ actions, dansLaPage = false }: { actions: ActionPoi
           <DropdownMenuItem key={a.id} asChild>
             {a.href.startsWith('#') ? (
               <a href={a.href} data-testid={`points-${a.id}`} className="flex items-center cursor-pointer">
-                <Icone218 nom={a.icone} /><span>{a.label}</span>
+                <Icone218 nom={a.icone} /><span>{a.cle ? t(a.cle) : a.label}</span>
               </a>
             ) : (
               <Link href={a.href} data-testid={`points-${a.id}`} className="flex items-center cursor-pointer">
-                <Icone218 nom={a.icone} /><span>{a.label}</span>
+                <Icone218 nom={a.icone} /><span>{a.cle ? t(a.cle) : a.label}</span>
               </Link>
             )}
           </DropdownMenuItem>

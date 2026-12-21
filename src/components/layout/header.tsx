@@ -33,8 +33,10 @@ const NOM_VISIBLE = 'Rencontre';
 
 /** 218 — icône de chat : les Messages, qui vivaient dans l'ancienne barre du bas. */
 function LienMessages() {
+  const { t } = useLanguage();
+  const libelle = t('nav_messages');
   return (
-    <Link href="/chat" className="d218-rond" aria-label="Messages" title="Messages" data-testid="entete-messages">
+    <Link href="/chat" className="d218-rond" aria-label={libelle} title={libelle} data-testid="entete-messages">
       <Icone218 nom="chat" />
     </Link>
   );

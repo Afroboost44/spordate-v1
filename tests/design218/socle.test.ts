@@ -52,7 +52,7 @@ v('D7 les pages d’afroboost.com s’ouvrent par un lien ordinaire, pas le rout
 // E — l'en-tête : « Rencontre », chat, emplacement « ⋯ », menu ; rien de retiré
 const entete = src('components/layout/header.tsx');
 v('E1 libellé visible « Rencontre » (jamais « Spordateur » ni « Rencontres » en titre)', /'Rencontre'/.test(entete) && !/\? 'Rencontres' : 'Spordateur'/.test(entete));
-v('E2 icône de chat vers les messages', /href="\/chat"[\s\S]{0,200}aria-label="Messages"/.test(entete));
+v('E2 icône de chat vers les messages', /href="\/chat"[\s\S]{0,200}aria-label=\{libelle\}/.test(entete) && /t\('nav_messages'\)/.test(entete));
 v('E3 emplacement des « ⋯ » dans les deux variantes de l’en-tête', (entete.match(/data-entete-points="(mobile|ordi)"/g) || []).length === 2);
 v('E4 sur téléphone le menu existe aussi en mode autonome (la barre ne porte plus Activités/Profil)', /\{!avecPlus && <MenuIntegre \/>\}/.test(entete));
 v('E5 sur téléphone, « Plus » (tiroirs 184) passe dans l’en-tête', /data-testid="ouvrir-plus-mobile"/.test(entete));
@@ -60,7 +60,7 @@ v('E6 le menu porte toujours Activités, Rencontres, Messages, Profil, Premium, 
 
 // F — le menu « ⋯ » : composant unique, accessible, SVG seulement
 const menu = src('components/design218/MenuPoints.tsx');
-v('F1 bouton « ⋯ » accessible (libellé, zone 44 px)', /aria-label="Plus d’actions"/.test(menu) && /d218-rond/.test(menu) && /data-testid="ouvrir-points"/.test(menu));
+v('F1 bouton « ⋯ » accessible (libellé, zone 44 px)', /aria-label=\{t\('d218_points_aria'\)\}/.test(menu) && /d218-rond/.test(menu) && /data-testid="ouvrir-points"/.test(menu));
 v('F2 réutilise le menu déroulant existant (aucun nouveau menu)', /@\/components\/ui\/dropdown-menu/.test(menu));
 v('F3 se place dans l’en-tête quand il existe', /querySelectorAll<HTMLElement>\('\[data-entete-points\]'\)/.test(menu) && /createPortal/.test(menu));
 const icones = src('components/design218/Icone218.tsx');

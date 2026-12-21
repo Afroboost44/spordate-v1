@@ -13,7 +13,7 @@ const RB = readFileSync(join(__dirname, '..', '..', 'src', 'components', 'activi
 
 v('A1 page sous la classe du nouveau design', /<div className="d218 container/.test(PAGE));
 v('A2 titre « Activités » en serif', /<h1 className="d218-titre">\s*Activités\s*<\/h1>/.test(PAGE));
-v('A3 recherche avec libellé « Rechercher » et champ du nouveau design', /Rechercher<\/label>/.test(PAGE) && /className="d218-champ/.test(PAGE));
+v('A3 recherche avec libellé « Rechercher » et champ du nouveau design', /\{t\('d218_activites_rechercher'\)\}<\/label>/.test(PAGE) && /className="d218-champ/.test(PAGE));
 v('A4 « ⋯ » : préférences, inviter, aide', /<MenuPoints actions=\{ACTIONS_POINTS\.activites\} \/>/.test(PAGE));
 v('A5 carte du nouveau design (plus d’ombre rose ni de saut au survol)', /d218-carte/.test(CARTE) && !/shadow-accent|hover:-translate-y-2/.test(CARTE));
 v('A6 « Réserver » en pilule fine pleine largeur', /<ReserveButtonListing[\s\S]{0,900}className="d218-pilule-2 w-full"/.test(CARTE));

@@ -11,8 +11,8 @@ const RENDU = S.slice(S.indexOf('  return (\n    <div className="d218'));
 
 v('A1 page sous la classe du nouveau design', RENDU.length > 0);
 v('A2 nom en serif, ligne « selfie vérifié · ville » avec icône SVG', /<h1 className="d218-titre[^"]*"/.test(RENDU) && /<Icone218 nom="bouclier"/.test(RENDU));
-v('A3 « Modifier mon profil » (pilule fine) ouvre l’édition', /onClick=\{\(\) => setEdition\(\(e\) => !e\)\}/.test(RENDU) && /Modifier mon profil/.test(RENDU));
-v('A4 résumé en 4 lignes : Sports, Danses, Niveau, Je cherche', ['Sports', 'Danses', 'Niveau', 'Je cherche'].every((x) => S.includes(`{ cle: '${x}'`)) && /<span className="d218-petit">\{l\.cle\}<\/span>/.test(RENDU));
+v('A3 « Modifier mon profil » (pilule fine) ouvre l’édition', /onClick=\{\(\) => setEdition\(\(e\) => !e\)\}/.test(RENDU) && /t\('d218_profil_modifier'\)/.test(RENDU));
+v('A4 résumé en 4 lignes : Sports, Danses, Niveau, Je cherche', ['sports', 'danses', 'niveau', 'je_cherche'].every((x) => S.includes(`{ cle: t('d218_profil_${x}')`)) && /<span className="d218-petit">\{l\.cle\}<\/span>/.test(RENDU));
 v('A5 l’édition est repliée par défaut', /useState\(false\);\s*\/\/ 218 — édition repliée/.test(S) && /\{edition && \(/.test(RENDU));
 v('A6 « Plus sur moi » replié (accordéon)', /<Accordion type="single" collapsible/.test(RENDU) && /t\('profile_more_about_you'\)/.test(RENDU));
 v('A7 « ⋯ » du profil (+ admin si admin)', /<MenuPoints actions=\{actionsPoints\} \/>/.test(RENDU) && /href: '\/admin\/manage'/.test(S));

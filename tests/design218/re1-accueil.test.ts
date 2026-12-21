@@ -15,7 +15,7 @@ v('A2 titre principal en serif fin', /<h1 className="d218-titre/.test(RENDU));
 v('A3 plus aucun bouton rose plein (bg-accent, couleur admin en fond, néon)', !/bg-accent|backgroundColor: site\.primaryColor|neon-glow|neon-text/.test(RENDU));
 v('A4 plus de menu en MAJUSCULES espacées dans l’en-tête', !/tracking-widest uppercase text-white">Spordateur/.test(RENDU));
 v('A5 « Commencer » (pilule papier) et « Se connecter » (pilule fine) côte à côte', /className="d218-pilule"[^>]*>\s*<Link href="\/signup">\{site\.ctaText\}/.test(RENDU.replace(/asChild /g, '')) || /<Link href="\/signup" className="d218-pilule"[^>]*>\{site\.ctaText\}<\/Link>/.test(RENDU));
-v('A6 « Se connecter » visible dans le héros', /<Link href="\/login" className="d218-pilule-2"[^>]*>Se connecter<\/Link>/.test(RENDU));
+v('A6 « Se connecter » visible dans le héros', /<Link href="\/login" className="d218-pilule-2"[^>]*>\{t\('d218_accueil_se_connecter'\)\}<\/Link>/.test(RENDU));
 v('A7 ligne de confiance avec icône bouclier (SVG)', /<Icone218 nom="bouclier"/.test(RENDU));
 v('A8 nom visible « Rencontre », jamais « Spordateur »', !/>Spordateur</.test(RENDU) && /Rencontre/.test(RENDU));
 v('A9 photos en noir et blanc gardées (grille de 4 dans le héros)', /grayscale/.test(RENDU) && /site\.heroImage/.test(RENDU));

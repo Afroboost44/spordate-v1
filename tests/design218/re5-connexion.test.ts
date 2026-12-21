@@ -26,7 +26,7 @@ for (const [nom, S] of Object.entries(PAGES)) {
 }
 for (const nom of ['login', 'signup']) {
   const S = PAGES[nom];
-  v(`B1 ${nom} : « Continuer avec mon compte Afroboost » via le pont existant, en premier`, /urlCompteAfroboost\(EN_MODE_INTEGRE/.test(S) && /Continuer avec mon compte Afroboost/.test(S) && S.indexOf('Continuer avec mon compte Afroboost') < S.lastIndexOf('Continuer avec Google'));
+  v(`B1 ${nom} : « Continuer avec mon compte Afroboost » via le pont existant, en DEUXIÈME (sous l'envoi du formulaire), sous-titre coachs`, /urlCompteAfroboost\(EN_MODE_INTEGRE/.test(S) && S.indexOf("t('d218_compte_afroboost')") > S.indexOf('type="submit"', S.indexOf('onSubmit={handleSubmit}')) && /t\('d218_compte_afroboost_sous_titre'\)/.test(S) && S.indexOf("t('d218_compte_afroboost')") > S.lastIndexOf('Continuer avec Google'));
   v(`B2 ${nom} : Google et e-mail gardés`, /handleGoogle(Login|Signup)/.test(S) && /type="email"/.test(S));
 }
 v('B3 login : mot de passe oublié, afficher le mot de passe, lien inscription, accès admin', /setShowResetForm\(true\)/.test(PAGES.login) && /setShowPassword/.test(PAGES.login) && /href="\/signup"/.test(PAGES.login) && /href="\/admin\/revenue"/.test(PAGES.login));
@@ -34,6 +34,6 @@ v('B4 signup : CGU et lien connexion gardés', /href="\/terms"/.test(PAGES.signu
 v('B5 partenaire : connexion, inscription, en attente, mot de passe oublié gardés', /handleLogin/.test(PAGES['partner/login']) && /href="\/partner\/register"/.test(PAGES['partner/login']) && /handleSubmit/.test(PAGES['partner/register']));
 v('B6 admin : connexion Google gardée', /signInWithPopup|handleGoogle|handleLogin/.test(PAGES['admin/login']));
 const NF = join(A, 'invite', '[id]', 'not-found.tsx');
-v('C1 invitation introuvable : page en français dans le cadre', existsSync(NF) && /Invitation introuvable/.test(readFileSync(NF, 'utf8')) && /className="d218 /.test(readFileSync(NF, 'utf8')));
+v('C1 invitation introuvable : page en français dans le cadre', existsSync(NF) && /t\('d218_invitation_introuvable'\)/.test(readFileSync(NF, 'utf8')) && /className="d218 /.test(readFileSync(NF, 'utf8')));
 console.log(`\n${ok} PASS · ${ko} FAIL`);
 process.exit(ko ? 1 : 0);

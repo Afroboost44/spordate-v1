@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Building, Eye, EyeOff } from 'lucide-react';
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from '@/context/LanguageContext';
 import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/context/AuthContext";
 import { saveReferralCode } from "@/lib/referral/refStorage";
@@ -20,6 +21,7 @@ import { saveReferralCode } from "@/lib/referral/refStorage";
 export default function SignupPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const lienAfroboost = urlCompteAfroboost(EN_MODE_INTEGRE, '/activities');
   const { signup, loginWithGoogle, isLoggedIn, loading: authLoading, error, clearError } = useAuth();
   const [loading, setLoading] = useState(false);
@@ -157,13 +159,6 @@ export default function SignupPage() {
           </CardHeader>
           <CardContent>
             <div className="grid gap-4">
-              {/* 218 — « Continuer avec mon compte Afroboost » en premier (maquette re-5) : passe par
-              le pont existant /api/spordate/enter d'afroboost.com. Seulement en mode intégré. */}
-              {lienAfroboost && (
-              <a href={lienAfroboost} className="d218-pilule w-full" data-testid="continuer-afroboost">
-              Continuer avec mon compte Afroboost
-              </a>
-              )}
               {/* Google Sign-Up Button */}
               <Button
                 type="button"
@@ -275,6 +270,17 @@ export default function SignupPage() {
                   "Je m'inscris"
                 )}
               </Button>
+              {/* 218 — « Continuer avec mon compte Afroboost » en DEUXIÈME position, sous la connexion
+                  normale (décision du 21/12). Pont existant /api/spordate/enter d'afroboost.com : il ne
+                  reconnaît que les coachs aujourd'hui, d'où le sous-titre. Mode intégré seulement. */}
+              {lienAfroboost && (
+                <div className="grid gap-1.5 pt-1">
+                  <a href={lienAfroboost} className="d218-pilule-2 w-full" data-testid="continuer-afroboost">
+                    {t('d218_compte_afroboost')}
+                  </a>
+                  <p className="d218-petit text-center">{t('d218_compte_afroboost_sous_titre')}</p>
+                </div>
+              )}
             </div>
             <div className="mt-4 text-center text-sm">
               Déjà inscrit ?{" "}

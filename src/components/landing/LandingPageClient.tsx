@@ -197,11 +197,11 @@ export default function LandingPageClient({ initialSite }: LandingPageClientProp
             <p className="d218-sous text-[17px] leading-relaxed max-w-lg">{site.heroSubtitle}</p>
             <div className="flex flex-wrap gap-3 pt-1">
               <Link href="/signup" className="d218-pilule" data-testid="accueil-commencer">{site.ctaText}</Link>
-              <Link href="/login" className="d218-pilule-2" data-testid="accueil-se-connecter">Se connecter</Link>
+              <Link href="/login" className="d218-pilule-2" data-testid="accueil-se-connecter">{t('d218_accueil_se_connecter')}</Link>
             </div>
             <p className="d218-petit flex items-center gap-2">
               <Icone218 nom="bouclier" />
-              <span>Selfie vérifié, blocage et signalement en un geste.</span>
+              <span>{t('d218_accueil_securite')}</span>
             </p>
             <a href="#method" className="d218-lien text-sm inline-flex items-center gap-1">
               {t('landing_how_it_works')} <Icone218 nom="fleche" taille={16} />

@@ -968,7 +968,7 @@ export default function ActivitiesPage() {
       <div className="mb-6">
         <h1 className="d218-titre">Activités</h1>
         <p className="d218-sous mt-2">
-          Les cours de nos partenaires. Réserve ta séance et vis l&apos;expérience.
+          {t('d218_activites_sous_titre')}
         </p>
       </div>
 
@@ -977,7 +977,7 @@ export default function ActivitiesPage() {
           dans la base, l'utilisateur voit déjà toutes les activités de
           cette ville par défaut (filtre vide). */}
       <div className="max-w-md mb-8">
-        <label htmlFor="recherche-activites" className="d218-petit block mb-1.5">Rechercher</label>
+        <label htmlFor="recherche-activites" className="d218-petit block mb-1.5">{t('d218_activites_rechercher')}</label>
         <div className="relative">
           <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[color:var(--sv-gris)]"><Icone218 nom="lieu" taille={18} /></span>
           <input

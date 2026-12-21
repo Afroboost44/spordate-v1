@@ -11,7 +11,7 @@ export type NomIcone =
   | 'maison' | 'video' | 'chat' | 'casque' | 'coeur' | 'menu' | 'pts' | 'reglages' | 'partager' | 'aide'
   | 'bouclier' | 'personne' | 'cle' | 'camera' | 'lieu' | 'recherche' | 'fleche' | 'retour' | 'cloche' | 'cal';
 
-export type Onglet = { id: 'accueil' | 'publications' | 'chat' | 'live' | 'rencontre'; label: string; icone: NomIcone; href: string; dehors: boolean };
+export type Onglet = { id: 'accueil' | 'publications' | 'chat' | 'live' | 'rencontre'; label: string; cle: string; icone: NomIcone; href: string; dehors: boolean };
 
 /** L'adresse d'afroboost.com. En mode intégré, c'est le même site : chemins relatifs. */
 export function origineAfroboost(integre: boolean, origine?: string | null): string {
@@ -31,15 +31,15 @@ export function origineAfroboost(integre: boolean, origine?: string | null): str
 export function ongletsBarre(ctx: { integre: boolean; origine?: string | null; connecte: boolean }): Onglet[] {
   const o = origineAfroboost(ctx.integre, ctx.origine);
   return [
-    { id: 'accueil', label: 'Accueil', icone: 'maison', href: `${o}/`, dehors: true },
-    { id: 'publications', label: 'Publications', icone: 'video', href: `${o}/#mur-publications`, dehors: true },
-    { id: 'chat', label: 'Chat', icone: 'chat', href: `${o}/?chat=1`, dehors: true },
-    { id: 'live', label: 'Live', icone: 'casque', href: `${o}/live`, dehors: true },
-    { id: 'rencontre', label: 'Rencontre', icone: 'coeur', href: ctx.connecte ? '/activities' : '/', dehors: false },
+    { id: 'accueil', cle: 'd218_barre_accueil', label: 'Accueil', icone: 'maison', href: `${o}/`, dehors: true },
+    { id: 'publications', cle: 'd218_barre_publications', label: 'Publications', icone: 'video', href: `${o}/#mur-publications`, dehors: true },
+    { id: 'chat', cle: 'd218_barre_chat', label: 'Chat', icone: 'chat', href: `${o}/?chat=1`, dehors: true },
+    { id: 'live', cle: 'd218_barre_live', label: 'Live', icone: 'casque', href: `${o}/live`, dehors: true },
+    { id: 'rencontre', cle: 'd218_barre_rencontre', label: 'Rencontre', icone: 'coeur', href: ctx.connecte ? '/activities' : '/', dehors: false },
   ];
 }
 
-export type ActionPoints = { id: string; label: string; icone: NomIcone; href: string };
+export type ActionPoints = { id: string; label: string; cle?: string; icone: NomIcone; href: string };
 
 /**
  * Le contenu des menus « ⋯ » (maquettes re-2 et re-3). Des PAGES EXISTANTES, rangées derrière une
@@ -47,23 +47,23 @@ export type ActionPoints = { id: string; label: string; icone: NomIcone; href: s
  */
 export const ACTIONS_POINTS: Record<'accueil' | 'activites' | 'profil', ActionPoints[]> = {
   accueil: [
-    { id: 'methode', label: 'Comment ça marche', icone: 'aide', href: '#method' },
-    { id: 'activites', label: 'Les activités', icone: 'cal', href: '#activities' },
-    { id: 'temoignages', label: 'Témoignages', icone: 'chat', href: '#stories' },
-    { id: 'partenaires', label: 'Devenir partenaire', icone: 'lieu', href: '/partners' },
+    { id: 'methode', cle: 'd218_pt_methode', label: 'Comment ça marche', icone: 'aide', href: '#method' },
+    { id: 'activites', cle: 'd218_pt_activites', label: 'Les activités', icone: 'cal', href: '#activities' },
+    { id: 'temoignages', cle: 'd218_pt_temoignages', label: 'Témoignages', icone: 'chat', href: '#stories' },
+    { id: 'partenaires', cle: 'd218_pt_partenaires', label: 'Devenir partenaire', icone: 'lieu', href: '/partners' },
   ],
   activites: [
-    { id: 'preferences', label: 'Préférences', icone: 'reglages', href: '/preferences' },
-    { id: 'inviter', label: "Inviter quelqu'un", icone: 'partager', href: '/share' },
-    { id: 'aide', label: 'Aide', icone: 'aide', href: '/help' },
+    { id: 'preferences', cle: 'd218_pt_preferences', label: 'Préférences', icone: 'reglages', href: '/preferences' },
+    { id: 'inviter', cle: 'd218_pt_inviter', label: "Inviter quelqu'un", icone: 'partager', href: '/share' },
+    { id: 'aide', cle: 'd218_pt_aide', label: 'Aide', icone: 'aide', href: '/help' },
   ],
   profil: [
-    { id: 'selfie', label: 'Vérifier mon selfie', icone: 'bouclier', href: '/profile/verify-selfie' },
-    { id: 'bloques', label: 'Personnes bloquées', icone: 'personne', href: '/profile/blocks' },
-    { id: 'contacts', label: 'Contacts de confiance', icone: 'personne', href: '/profile/contacts' },
-    { id: 'preferences', label: 'Préférences de rencontre', icone: 'reglages', href: '/preferences' },
-    { id: 'reglages', label: 'Réglages', icone: 'reglages', href: '/settings' },
-    { id: 'supprimer', label: 'Supprimer mon compte', icone: 'cle', href: '/profile/delete' },
+    { id: 'selfie', cle: 'd218_pt_selfie', label: 'Vérifier mon selfie', icone: 'bouclier', href: '/profile/verify-selfie' },
+    { id: 'bloques', cle: 'd218_pt_bloques', label: 'Personnes bloquées', icone: 'personne', href: '/profile/blocks' },
+    { id: 'contacts', cle: 'd218_pt_contacts', label: 'Contacts de confiance', icone: 'personne', href: '/profile/contacts' },
+    { id: 'preferences', cle: 'd218_pt_preferences_rencontre', label: 'Préférences de rencontre', icone: 'reglages', href: '/preferences' },
+    { id: 'reglages', cle: 'd218_pt_reglages', label: 'Réglages', icone: 'reglages', href: '/settings' },
+    { id: 'supprimer', cle: 'd218_pt_supprimer', label: 'Supprimer mon compte', icone: 'cle', href: '/profile/delete' },
   ],
 };
 

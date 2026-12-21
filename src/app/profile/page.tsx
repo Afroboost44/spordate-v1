@@ -554,14 +554,14 @@ export default function ProfilePage() {
   // 218 — résumé du profil en 4 lignes (maquette re-3), lu dans l'état du formulaire.
   const labelDanse = (id: string) => DANCE_STYLES.find((d) => d.id === id)?.label || id;
   const resume: { cle: string; valeur: string }[] = [
-    { cle: 'Sports', valeur: selectedSports.join(', ') },
-    { cle: 'Danses', valeur: selectedDances.map(labelDanse).join(', ') },
-    { cle: 'Niveau', valeur: DANCE_LEVEL_OPTIONS.find((l) => l.id === danceLevel)?.label || '' },
-    { cle: 'Je cherche', valeur: profileExtras?.relationshipGoals ? (RELATIONSHIP_GOALS_LABELS[profileExtras.relationshipGoals] || '') : '' },
+    { cle: t('d218_profil_sports'), valeur: selectedSports.join(', ') },
+    { cle: t('d218_profil_danses'), valeur: selectedDances.map(labelDanse).join(', ') },
+    { cle: t('d218_profil_niveau'), valeur: DANCE_LEVEL_OPTIONS.find((l) => l.id === danceLevel)?.label || '' },
+    { cle: t('d218_profil_je_cherche'), valeur: profileExtras?.relationshipGoals ? (RELATIONSHIP_GOALS_LABELS[profileExtras.relationshipGoals] || '') : '' },
   ];
   // « ⋯ » : les pages secondaires du profil (+ la console admin pour un admin, comme l'ancienne icône).
   const actionsPoints: ActionPoints[] = [
-    ...(userProfile?.role === 'admin' ? [{ id: 'admin', label: 'Tableau de bord admin', icone: 'bouclier' as const, href: '/admin/manage' }] : []),
+    ...(userProfile?.role === 'admin' ? [{ id: 'admin', cle: 'd218_pt_admin', label: 'Tableau de bord admin', icone: 'bouclier' as const, href: '/admin/manage' }] : []),
     ...ACTIONS_POINTS.profil,
   ];
 
@@ -585,7 +585,7 @@ export default function ProfilePage() {
             <p className="d218-petit flex items-center gap-1.5 mt-1">
               <Icone218 nom="bouclier" taille={18} />
               <span>
-                {userProfile?.selfieVerificationStatus === 'verified' ? t('profile_verified_aria') : 'Selfie non vérifié'}
+                {userProfile?.selfieVerificationStatus === 'verified' ? t('profile_verified_aria') : t('d218_profil_selfie_non_verifie')}
                 {city ? ` · ${city}` : ''}
               </span>
             </p>
@@ -594,16 +594,14 @@ export default function ProfilePage() {
 
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" onClick={() => setEdition((e) => !e)} className="d218-pilule-2" aria-expanded={edition} data-testid="modifier-profil">
-            {edition ? 'Fermer l’édition' : 'Modifier mon profil'}
+            {edition ? t('d218_profil_fermer_edition') : t('d218_profil_modifier')}
           </button>
           <button type="button" onClick={() => setPreviewOpen(true)} className="d218-pilule-2">
             {t('profile_preview_button')}
           </button>
         </div>
         {!profileComplete && (
-          <p className="d218-petit">
-            Complète ton profil pour apparaître dans les matchs
-          </p>
+          <p className="d218-petit">{t('d218_profil_completer')}</p>
         )}
 
         <Tabs defaultValue="profile" className="w-full">
