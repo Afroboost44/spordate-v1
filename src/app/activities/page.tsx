@@ -986,7 +986,7 @@ export default function ActivitiesPage() {
             value={citySearch}
             onChange={(e) => setCitySearch(e.target.value)}
             placeholder="Rechercher par ville ou pays…"
-            className="d218-champ pl-11 pr-11"
+            className="d218-champ !pl-11 !pr-11"
             aria-label={t('activities_filter_aria')}
           />
           {citySearch && (
