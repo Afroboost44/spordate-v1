@@ -169,6 +169,25 @@ export default function Header() {
             </Link>
           )}
           {isLoggedIn && <AdminMenuLink variant="mobile" />}
+          {/* 218 — sur téléphone, la cloche et la langue vivent ici (l'en-tête débordait à 360 px). */}
+          <div className="md:hidden px-4 py-3 flex items-center justify-between gap-2 border-t border-[color:var(--sv-filet)] mt-1">
+            {isLoggedIn ? <NotificationBadge /> : <span />}
+            <div className="flex items-center gap-1" role="group" aria-label="Langue">
+              <Languages className="h-4 w-4 text-[color:var(--sv-gris)]" aria-hidden="true" />
+              {(['fr', 'en', 'de'] as const).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setLanguage(code)}
+                  aria-pressed={language === code}
+                  data-testid={`menu-langue-${code}`}
+                  className={`px-2.5 py-1 rounded-full text-xs uppercase border ${language === code ? 'border-[color:var(--sv-papier)] text-[color:var(--sv-papier)]' : 'border-transparent text-[color:var(--sv-gris)]'}`}
+                >
+                  {code}
+                </button>
+              ))}
+            </div>
+          </div>
           {isLoggedIn && (
             <button
               type="button"
@@ -203,12 +222,13 @@ export default function Header() {
                 className="flex items-center gap-1.5 min-w-0"
               >
                 <SLogo className="h-5 w-5" />
-                <span className="text-base font-semibold truncate">{NOM_VISIBLE}</span>
+                {/* 218 — sous 400 px, le carré du logo suffit (mesure à 360 px : l'en-tête débordait). */}
+                <span className="hidden min-[400px]:inline text-base font-semibold truncate">{NOM_VISIBLE}</span>
               </Link>
             </div>
             <div className="flex items-center gap-0.5">
               <CreditsBadge />
-              <NotificationBadge />
+              {/* 218 — téléphone : la cloche et la langue sont rangées dans le menu (mesure à 360 px). */}
               <LienMessages />
               <span data-entete-points="mobile" className="contents" />
               {/* 218 — la barre du bas est devenue la barre commune : le menu (ou « Plus » si
@@ -219,18 +239,6 @@ export default function Header() {
                   <Icone218 nom="menu" />
                 </Link>
               )}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-9 w-9">
-                    <Languages className="h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => setLanguage('fr')}>Français</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setLanguage('en')}>English</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setLanguage('de')}>Deutsch</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
             </div>
           </div>
         </header>

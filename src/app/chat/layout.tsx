@@ -12,7 +12,8 @@ export default function ChatLayout({
     <AuthGuard>
       <Header />
       <RechargeBanner />
-      <main className="pb-20 md:pb-0">{children}</main>
+      {/* 218 — pas de marge basse ici : l'espaceur de la barre commune (BottomNav) la fournit. */}
+      <main>{children}</main>
       <BottomNav />
     </AuthGuard>
   );

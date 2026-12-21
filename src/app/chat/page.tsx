@@ -1527,7 +1527,8 @@ function ChatPageContent() {
   };
 
   return (
-    <div className="h-[calc(100vh-4rem)] bg-black flex">
+    <div className="h-[calc(100dvh-4rem-var(--d218-barre-h))] bg-black flex">
+      {/* 218 — la barre du bas commune est fixe : sa hauteur est retirée pour que la zone de saisie reste visible. */}
       {/* Sidebar - Conversation List */}
       <div
         className={cn(

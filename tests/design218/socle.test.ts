@@ -66,5 +66,14 @@ v('F3 se place dans l’en-tête quand il existe', /querySelectorAll<HTMLElement
 const icones = src('components/design218/Icone218.tsx');
 v('F4 icônes au trait, sans émoji ni couleur en dur', /stroke="currentColor"/.test(icones) && !EMOJI.test(icones) && !/#[0-9a-f]{6}/i.test(icones));
 
+// G — mesures du 21/12 (captures 360 et 1280)
+{
+  const css = readFileSync(join(__dirname, '..', '..', 'src', 'app', 'globals.css'), 'utf8');
+  const chat = readFileSync(join(__dirname, '..', '..', 'src', 'app', 'chat', 'page.tsx'), 'utf8');
+  const h = readFileSync(join(__dirname, '..', '..', 'src', 'components', 'layout', 'header.tsx'), 'utf8');
+  v('G1 /chat retire la hauteur de la barre (zone de saisie visible)', /--d218-barre-h:/.test(css) && /h-\[calc\(100dvh-4rem-var\(--d218-barre-h\)\)\]/.test(chat));
+  const ligne = h.slice(h.indexOf('<CreditsBadge />'), h.indexOf('data-entete-points="mobile"'));
+  v('G2 téléphone : cloche et langue rangées dans le menu, nom masqué sous 400 px', !/NotificationBadge/.test(ligne) && /menu-langue-\$\{code\}/.test(h) && /hidden min-\[400px\]:inline/.test(h));
+}
 console.log(`\n${ok} PASS · ${ko} FAIL`);
 process.exit(ko ? 1 : 0);

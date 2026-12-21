@@ -39,5 +39,10 @@ const sansT = [
   ['app/invite/[id]/not-found.tsx', />Invitation introuvable</],
 ] as const;
 for (const [f, re] of sansT) v(`T6 ${f} : plus de texte nouveau écrit en dur`, !re.test(lire(f)));
+const VISIBLES = ['premium_brand_label', 'profile_card_premium_upgrade_title', 'profile_card_premium_active_title', 'payment_pack_vip_feat_1', 'payment_pack_starter_feat_1', 'payment_pack_pro_feat_1', 'payment_pack_confort_feat_1', 'payment_method_credits', 'partner_register_feature_visibility'];
+for (const lang of ['fr', 'en', 'de'] as const) {
+  const fautifs = VISIBLES.filter((k) => /Spordateur|\p{Extended_Pictographic}/u.test(defaultTranslations[lang][k] ?? ''));
+  v(`T7 ${lang} : pages du lot sans « Spordateur » ni émoji (Premium, Crédits, carte Premium du profil, inscription partenaire)`, fautifs.length === 0, fautifs);
+}
 console.log(`\n${ok} PASS · ${ko} FAIL`);
 process.exit(ko ? 1 : 0);
