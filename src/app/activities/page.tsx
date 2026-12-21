@@ -3,9 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Loader2, MapPin, ChevronLeft, ChevronRight, Play, Video, Volume2, VolumeX, Info, Maximize2, X } from "lucide-react";
+import { Loader2, ChevronLeft, ChevronRight, Play, Video, Volume2, VolumeX, Info, Maximize2, X } from "lucide-react";
 import AdaptiveFullscreenVideo from '@/components/media/AdaptiveFullscreenVideo';
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -598,7 +596,7 @@ function ActivityCardComponent({
           </button>
           {/* Phase 9.5 c16 BUG F — badge "Déjà réservée" si user a un booking actif */}
           {existingBookingId && (
-            <div className="absolute top-3 right-3 inline-flex items-center gap-1.5 bg-accent text-white text-xs px-3 py-1 rounded-full font-medium shadow-lg">
+            <div className="absolute top-3 right-3 inline-flex items-center gap-1.5 bg-[color:var(--sv-papier)] text-[color:var(--sv-encre)] text-xs px-3 py-1 rounded-full font-medium">
               <CheckCircle className="h-3.5 w-3.5" />
               Déjà réservée
             </div>

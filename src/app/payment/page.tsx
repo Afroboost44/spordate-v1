@@ -295,7 +295,6 @@ export default function PaymentPage() {
         {showConfetti && <Confetti width={width} height={height} colors={['#F4F2EE', '#A19E98']} />}
         <div className="max-w-sm w-full text-center space-y-6">
           <div className="relative inline-block">
-            <div className="hidden" />
             <CheckCircle className="h-20 w-20 text-[color:var(--sv-papier)] relative z-10" />
           </div>
 

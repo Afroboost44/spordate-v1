@@ -193,7 +193,6 @@ export default function PremiumPage() {
           <CardHeader className="text-center pb-2 pt-8">
             <div className="flex justify-center mb-6">
               <div className="relative">
-                <div className="hidden" />
                 <Crown className="h-24 w-24 text-[color:var(--sv-papier)] relative z-10" />
               </div>
             </div>
@@ -245,8 +244,6 @@ export default function PremiumPage() {
 
       {/* Hero */}
       <div className="relative overflow-hidden">
-        <div className="hidden" />
-        <div className="hidden" />
 
         <div className="relative container mx-auto max-w-5xl px-4 pt-16 pb-12">
           <div className="text-center space-y-6">

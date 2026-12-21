@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import {
-  Camera, MapPin, Save, Loader2, Plus, X, CheckCircle, Gift, Copy, CreditCard, TrendingUp, ArrowRight, LogOut, Shield, MessageSquareQuote, Sparkles, UserCircle, Crown, Settings, SlidersHorizontal, BadgeCheck, AudioLines, Video
+  Camera, MapPin, Save, Loader2, Plus, X, CheckCircle, Gift, Copy, CreditCard, TrendingUp, ArrowRight, LogOut, Shield, MessageSquareQuote, Sparkles, UserCircle, AudioLines, Video
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -641,7 +641,7 @@ export default function ProfilePage() {
               <div className="flex items-center gap-2 flex-1 text-left">
                 <UserCircle className="h-5 w-5" />
                 <div>
-                  <p className="text-sm font-medium text-white">Plus sur moi</p>
+                  <p className="text-sm font-medium">{t('profile_more_about_you')}</p>
                   <p className="text-xs text-white/40 font-light mt-0.5">
                     {t('profile_more_about_you_subtitle')}
                   </p>

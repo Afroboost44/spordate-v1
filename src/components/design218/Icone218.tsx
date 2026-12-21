@@ -2,9 +2,10 @@
  * 218 — icônes au trait du nouveau design (mêmes tracés que les maquettes 218). SVG seulement,
  * couleur héritée (currentColor) : jamais d'émoji, jamais de couleur en dur.
  */
+import type { ReactElement } from 'react';
 import type { NomIcone } from '@/lib/design218/navigation';
 
-const TRACES: Record<NomIcone, JSX.Element> = {
+const TRACES: Record<NomIcone, ReactElement> = {
   maison: <><path d="M4 11l8-7 8 7v9H4z" /><path d="M10 20v-5h4v5" /></>,
   video: <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M10 9.5v5l4.5-2.5z" /></>,
   chat: <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />,
