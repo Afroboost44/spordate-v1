@@ -20,8 +20,10 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { ArrowRight } from 'lucide-react';
+import BottomNav from '@/components/layout/bottom-nav';
+import { MenuPoints } from '@/components/design218/MenuPoints';
+import { Icone218 } from '@/components/design218/Icone218';
+import { ACTIONS_POINTS } from '@/lib/design218/navigation';
 import { saveReferralCode } from '@/lib/referral/refStorage';
 import { PartnerContactDialog } from '@/components/landing/PartnerContactDialog';
 import { useLanguage } from '@/context/LanguageContext';
@@ -31,7 +33,12 @@ import { useLanguage } from '@/context/LanguageContext';
 import { SpordateurLogo } from '@/components/SpordateurLogo';
 
 function SLogo({ className = "h-8 w-8" }: { className?: string }) {
-  return <SpordateurLogo className={`${className} text-accent`} />;
+  // 218 — logo dans un carré au filet, couleur papier (maquette re-1).
+  return (
+    <span className="inline-grid place-items-center w-[34px] h-[34px] rounded-[10px] border border-[color:var(--sv-filet)] shrink-0">
+      <SpordateurLogo className={className} ariaLabel="Rencontre" />
+    </span>
+  );
 }
 
 // ─── DATA ───────────────────────────────────────────────
@@ -161,152 +168,138 @@ export default function LandingPageClient({ initialSite }: LandingPageClientProp
   }, []);
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="d218 min-h-screen">
 
-      {/* ── NAV ── */}
-      <nav className="sticky top-0 z-50 border-b border-white/5 backdrop-blur-xl bg-black/90">
-        <div className="container mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5">
-            <SLogo className="h-8 w-8" />
-            <span className="text-lg font-light tracking-widest uppercase text-white">Spordateur</span>
+      {/* ── EN-TÊTE (218) : logo « Rencontre » + « ⋯ » (ancres, devenir partenaire). Les liens
+          Méthode / Activités / Témoignages / Rejoindre de l'ancien menu en MAJUSCULES vivent
+          dans le « ⋯ » et dans la page ; « Rejoindre » = « Commencer » du héros. ── */}
+      <nav className="d218-entete sticky top-0 z-50" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
+        <div className="container mx-auto px-4 md:px-6 h-[60px] flex items-center justify-between gap-3">
+          <Link href="/" className="flex items-center gap-2.5 min-w-0">
+            <SLogo className="h-5 w-5" />
+            <span className="text-[17px] font-semibold">Rencontre</span>
           </Link>
-          <div className="hidden md:flex items-center gap-8">
-            <a href="#method" className="text-sm font-light text-white/50 hover:text-white transition tracking-wide uppercase">{t('landing_method')}</a>
-            <a href="#activities" className="text-sm font-light text-white/50 hover:text-white transition tracking-wide uppercase">{t('nav_activities')}</a>
-            <a href="#stories" className="text-sm font-light text-white/50 hover:text-white transition tracking-wide uppercase">{t('landing_testimonials')}</a>
-            {/* Bug fix Bassi 28/05 — Bouton REJOINDRE (header) : rounded-none
-                → rounded-full pour matcher visuellement le CTA "Commencer"
-                (rounded-full ligne 204). Cohérence UX premium. */}
-            <Button asChild className="bg-accent hover:bg-accent/80 text-white text-sm font-normal tracking-wide uppercase px-6 h-10 rounded-full">
-              <Link href="/signup">{t('landing_join')}</Link>
-            </Button>
-          </div>
-          <div className="md:hidden">
-            <Button asChild size="sm" className="bg-accent hover:bg-accent/80 text-white text-xs font-normal tracking-wide uppercase rounded-full">
-              <Link href="/signup">{t('landing_join')}</Link>
-            </Button>
+          <div className="flex items-center gap-1">
+            <Link href="/signup" className="d218-pilule-2 hidden md:inline-flex !min-h-[40px]">{t('landing_join')}</Link>
+            <MenuPoints actions={ACTIONS_POINTS.accueil} dansLaPage />
           </div>
         </div>
       </nav>
 
-      {/* ── HERO ── */}
-      <section className="relative min-h-[80vh] flex items-center">
-        <div className="absolute inset-0 z-0">
-          <img src={site.heroImage} alt="Dance" style={{position:"absolute",inset:0,width:"100%",height:"100%"}} className="absolute inset-0 w-full h-full object-cover opacity-30" />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black" />
-        </div>
-        <div className="relative z-10 container mx-auto px-4 md:px-6 py-16 md:py-24">
-          <div className="max-w-3xl space-y-8">
-            <p className="text-sm font-light tracking-[0.3em] uppercase text-accent">Sport &middot; Danse &middot; Rencontres</p>
-            <h1 className="text-4xl md:text-7xl font-extralight leading-[0.95] tracking-tight text-white">
-              {site.heroTitle1}<br />{site.heroTitle2}<br />
-              <span style={{ color: site.primaryColor }} className="neon-text">{site.heroTitle3}</span>
+      {/* ── HÉROS (maquette re-1) : textes et images réglés par l'admin, inchangés ── */}
+      <section className="container mx-auto px-5 md:px-6 pt-8 md:pt-12 pb-12">
+        <div className="grid gap-8 md:grid-cols-2 md:gap-12 md:items-center">
+          <div className="space-y-6">
+            <p className="d218-sur">Afroboost Rencontre</p>
+            <h1 className="d218-titre">
+              {site.heroTitle1} {site.heroTitle2} <span className="d218-ital">{site.heroTitle3}</span>
             </h1>
-            <p className="text-base md:text-lg font-light text-white/60 max-w-lg leading-relaxed">{site.heroSubtitle}</p>
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
-              <Button asChild className="text-white font-semibold text-base tracking-wide px-10 h-14 rounded-full neon-glow" style={{ backgroundColor: site.primaryColor }}>
-                <Link href="/signup">{site.ctaText}</Link>
-              </Button>
-              <Button asChild variant="outline" className="border-white/20 text-white/70 hover:text-white hover:bg-white/5 font-light text-sm tracking-wide uppercase px-8 h-14 rounded-full">
-                <Link href="#method">{t('landing_how_it_works')} <ArrowRight className="ml-2 h-4 w-4" /></Link>
-              </Button>
+            <p className="d218-sous text-[17px] leading-relaxed max-w-lg">{site.heroSubtitle}</p>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Link href="/signup" className="d218-pilule" data-testid="accueil-commencer">{site.ctaText}</Link>
+              <Link href="/login" className="d218-pilule-2" data-testid="accueil-se-connecter">Se connecter</Link>
             </div>
+            <p className="d218-petit flex items-center gap-2">
+              <Icone218 nom="bouclier" />
+              <span>Selfie vérifié, blocage et signalement en un geste.</span>
+            </p>
+            <a href="#method" className="d218-lien text-sm inline-flex items-center gap-1">
+              {t('landing_how_it_works')} <Icone218 nom="fleche" taille={16} />
+            </a>
+          </div>
+          <div className="grid grid-cols-2 gap-3 md:gap-4">
+            {[site.heroImage, site.step1Image, site.step2Image, site.step3Image].map((src, i) => (
+              <div key={i} className="d218-carte relative aspect-[4/5] overflow-hidden">
+                <img src={src} alt="" className="absolute inset-0 w-full h-full object-cover grayscale opacity-80" />
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ── METHOD ── */}
-      <section id="method" className="py-16 md:py-24">
-        <div className="container mx-auto px-4 md:px-6">
-          <div className="max-w-xl mb-12">
-            <p className="text-sm font-light tracking-[0.3em] uppercase text-accent mb-3">{t('landing_method')}</p>
-            <h2 className="text-3xl md:text-5xl font-extralight tracking-tight">{t('landing_three_steps_title')}<br />{t('landing_three_steps_subtitle')}</h2>
+      {/* ── MÉTHODE ── */}
+      <section id="method" className="py-14 md:py-20 border-t border-[color:var(--sv-filet)]">
+        <div className="container mx-auto px-5 md:px-6">
+          <div className="max-w-xl mb-10">
+            <p className="d218-sur mb-3">{t('landing_method')}</p>
+            <h2 className="d218-titre-2">{t('landing_three_steps_title')} {t('landing_three_steps_subtitle')}</h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-white/5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {[
               { num: '01', title: site.step1Title, desc: site.step1Desc, image: site.step1Image },
               { num: '02', title: site.step2Title, desc: site.step2Desc, image: site.step2Image },
               { num: '03', title: site.step3Title, desc: site.step3Desc, image: site.step3Image },
             ].map((step) => (
-              <div key={step.num} className="bg-black p-6 md:p-10 group">
-                <div className="relative h-48 md:h-56 mb-6 overflow-hidden">
-                  <img src={step.image} alt={step.title} style={{position:"absolute",inset:0,width:"100%",height:"100%"}} className="absolute inset-0 w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" />
-                  <div className="absolute inset-0 bg-black/30 group-hover:bg-transparent transition-all duration-700" />
+              <div key={step.num} className="d218-carte overflow-hidden">
+                <div className="relative h-44 md:h-52">
+                  <img src={step.image} alt={step.title} className="absolute inset-0 w-full h-full object-cover grayscale" />
                 </div>
-                <span className="text-4xl font-extralight text-white/10 block mb-4">{step.num}</span>
-                <h3 className="text-lg font-normal tracking-wide text-white mb-3">{step.title}</h3>
-                <p className="text-sm font-light text-white/40 leading-relaxed">{step.desc}</p>
+                <div className="p-5">
+                  <span className="d218-chiffre !text-[28px] block mb-3 opacity-40">{step.num}</span>
+                  <h3 className="text-base font-semibold mb-2">{step.title}</h3>
+                  <p className="d218-petit leading-relaxed">{step.desc}</p>
+                </div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── ACTIVITIES GRID ── */}
-      <section id="activities" className="py-16 md:py-24">
-        <div className="container mx-auto px-4 md:px-6">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between mb-12 gap-4">
+      {/* ── ACTIVITÉS ── */}
+      <section id="activities" className="py-14 md:py-20">
+        <div className="container mx-auto px-5 md:px-6">
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between mb-10 gap-4">
             <div>
-              <p className="text-sm font-light tracking-[0.3em] uppercase text-accent mb-3">{t('nav_activities')}</p>
-              <h2 className="text-3xl md:text-5xl font-extralight tracking-tight">{site.sectionTitle}</h2>
+              <p className="d218-sur mb-3">{t('nav_activities')}</p>
+              <h2 className="d218-titre-2">{site.sectionTitle}</h2>
             </div>
-            <p className="text-sm font-light text-white/40 max-w-sm leading-relaxed">{t('landing_section_subtitle_activities')}</p>
+            <p className="d218-petit max-w-sm leading-relaxed">{t('landing_section_subtitle_activities')}</p>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-white/5">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
             {FEATURED_ACTIVITIES.map((activity) => (
-              <div key={activity.id} className="relative bg-[#0A0A0A] group cursor-pointer overflow-hidden" onMouseEnter={() => setHoveredActivity(activity.id)} onMouseLeave={() => setHoveredActivity(null)}>
-                <div className="relative h-44 md:h-64 overflow-hidden">
-                  <img src={activity.image} alt={activity.name} style={{position:"absolute",inset:0,width:"100%",height:"100%"}} className="absolute inset-0 w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700" />
-                  <div className="absolute inset-0 bg-black/50 group-hover:bg-black/20 transition-all duration-500" />
+              <div key={activity.id} className="d218-carte relative overflow-hidden" onMouseEnter={() => setHoveredActivity(activity.id)} onMouseLeave={() => setHoveredActivity(null)}>
+                <div className="relative h-40 md:h-56 overflow-hidden">
+                  <img src={activity.image} alt={activity.name} className={`absolute inset-0 w-full h-full object-cover grayscale transition-transform duration-700 ${hoveredActivity === activity.id ? 'scale-105' : ''}`} />
                 </div>
-                <div className="p-4 md:p-6">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-xs md:text-sm font-normal tracking-wide uppercase text-white">{activity.name}</h3>
-                    <span className={`text-[10px] tracking-widest uppercase font-light ${activity.type === 'dance' ? 'text-accent' : 'text-white/30'}`}>{activity.type === 'dance' ? t('landing_activity_type_dance') : t('landing_activity_type_sport')}</span>
-                  </div>
+                <div className="p-4 flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-semibold truncate">{activity.name}</h3>
+                  <span className="d218-petit !text-[11px] shrink-0">{activity.type === 'dance' ? t('landing_activity_type_dance') : t('landing_activity_type_sport')}</span>
                 </div>
-                <div className={`absolute inset-0 border transition-all duration-500 pointer-events-none ${hoveredActivity === activity.id ? 'border-accent/50' : 'border-transparent'}`} />
               </div>
             ))}
           </div>
-          {/* Level matching */}
-          <div className="mt-12 border border-white/5 p-6 md:p-10 flex flex-col md:flex-row items-center gap-8">
+          <div className="d218-carte mt-8 p-6 md:p-8 flex flex-col md:flex-row items-center gap-6">
             <div className="flex-1">
-              <h3 className="text-xl font-light tracking-wide mb-3">{t('landing_level_matching_title')}</h3>
-              <p className="text-sm font-light text-white/40 leading-relaxed max-w-md">{t('landing_level_matching_desc')}</p>
+              <h3 className="d218-titre-2 !text-[22px] mb-2">{t('landing_level_matching_title')}</h3>
+              <p className="d218-petit leading-relaxed max-w-md">{t('landing_level_matching_desc')}</p>
             </div>
-            <div className="flex gap-6">
+            <div className="flex gap-3">
               {[t('landing_level_beginner'), t('landing_level_intermediate'), t('landing_level_advanced')].map((level) => (
-                <div key={level} className="text-center group cursor-pointer">
-                  <div className="h-14 w-14 border border-white/10 group-hover:border-accent transition-colors duration-300 flex items-center justify-center mb-2">
-                    <span className="text-xs font-light text-white/30 group-hover:text-accent transition-colors uppercase">{level.charAt(0)}</span>
-                  </div>
-                  <span className="text-[10px] font-light text-white/30 tracking-wide uppercase">{level}</span>
-                </div>
+                <span key={level} className="d218-pilule-2 !min-h-[40px] !px-4 text-sm">{level}</span>
               ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── TESTIMONIALS ── */}
-      <section id="stories" className="py-16 md:py-24 border-t border-white/5">
-        <div className="container mx-auto px-4 md:px-6">
-          <div className="max-w-xl mb-12">
-            <p className="text-sm font-light tracking-[0.3em] uppercase text-accent mb-3">{t('landing_testimonials')}</p>
-            <h2 className="text-3xl md:text-5xl font-extralight tracking-tight">{site.testimonialsTitle}</h2>
+      {/* ── TÉMOIGNAGES ── */}
+      <section id="stories" className="py-14 md:py-20 border-t border-[color:var(--sv-filet)]">
+        <div className="container mx-auto px-5 md:px-6">
+          <div className="max-w-xl mb-10">
+            <p className="d218-sur mb-3">{t('landing_testimonials')}</p>
+            <h2 className="d218-titre-2">{site.testimonialsTitle}</h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-white/5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {TESTIMONIALS.map((testimonial, idx) => (
-              <div key={idx} className="bg-black p-6 md:p-10 group">
-                <p className="text-base font-light text-white/70 leading-relaxed mb-8 italic">&ldquo;{testimonial.text}&rdquo;</p>
-                <div className="flex items-center gap-4">
-                  <div className="h-11 w-11 rounded-full overflow-hidden grayscale group-hover:grayscale-0 transition-all duration-500">
+              <div key={idx} className="d218-carte p-6 md:p-8">
+                <p className="d218-ital text-[18px] leading-relaxed mb-6">&ldquo;{testimonial.text}&rdquo;</p>
+                <div className="flex items-center gap-3">
+                  <div className="h-11 w-11 rounded-full overflow-hidden grayscale">
                     <img src={testimonial.image} alt={testimonial.name} className="w-full h-full object-cover" />
                   </div>
                   <div>
-                    <p className="text-sm font-normal text-white">{testimonial.name}</p>
-                    <p className="text-xs font-light text-white/30">{testimonial.location} &middot; {testimonial.activity}</p>
+                    <p className="text-sm font-semibold">{testimonial.name}</p>
+                    <p className="d218-petit !text-xs">{testimonial.location} &middot; {testimonial.activity}</p>
                   </div>
                 </div>
               </div>
@@ -315,119 +308,106 @@ export default function LandingPageClient({ initialSite }: LandingPageClientProp
         </div>
       </section>
 
-      {/* ── SWISS COVERAGE ── */}
-      <section className="py-16 md:py-24">
-        <div className="container mx-auto px-4 md:px-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+      {/* ── SUISSE ── */}
+      <section className="py-14 md:py-20">
+        <div className="container mx-auto px-5 md:px-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
             <div>
-              <p className="text-sm font-light tracking-[0.3em] uppercase text-accent mb-3">{t('landing_coverage')}</p>
-              <h2 className="text-3xl md:text-4xl font-extralight tracking-tight mb-6">{site.swissTitle}</h2>
-              <p className="text-sm font-light text-white/40 leading-relaxed mb-8">{site.swissSubtitle}</p>
-              <div className="grid grid-cols-2 gap-3">
+              <p className="d218-sur mb-3">{t('landing_coverage')}</p>
+              <h2 className="d218-titre-2 mb-4">{site.swissTitle}</h2>
+              <p className="d218-petit leading-relaxed mb-6">{site.swissSubtitle}</p>
+              <div className="grid grid-cols-2 gap-x-6">
                 {SWISS_CITIES.map((city) => (
-                  <div key={city} className="flex items-center gap-3 py-2 border-b border-white/5">
-                    <div className="h-1.5 w-1.5" style={{ backgroundColor: site.primaryColor }} />
-                    <span className="text-sm font-light text-white/60">{city}</span>
+                  <div key={city} className="d218-ligne !min-h-[44px]">
+                    <span className="flex items-center gap-2 text-sm"><Icone218 nom="lieu" taille={16} />{city}</span>
                   </div>
                 ))}
               </div>
             </div>
-            <div className="relative h-72 md:h-[420px] overflow-hidden">
-              <img src={site.swissImage} alt="Switzerland" style={{position:"absolute",inset:0,width:"100%",height:"100%"}} className="absolute inset-0 w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent" />
+            <div className="d218-carte relative h-72 md:h-[420px] overflow-hidden">
+              <img src={site.swissImage} alt="Suisse" className="absolute inset-0 w-full h-full object-cover grayscale" />
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── PARTNER CTA ── */}
-      <section className="py-16 md:py-24 border-t border-white/5">
-        <div className="container mx-auto px-4 md:px-6 text-center max-w-3xl">
-          <p className="text-sm font-light tracking-[0.3em] uppercase text-accent mb-4">{t('landing_partners')}</p>
-          <h2 className="text-2xl md:text-4xl font-extralight tracking-tight mb-6">{site.partnerTitle}</h2>
-          <p className="text-sm font-light text-white/40 leading-relaxed mb-10 max-w-lg mx-auto">{site.partnerSubtitle}</p>
+      {/* ── PARTENAIRES ── */}
+      <section className="py-14 md:py-20 border-t border-[color:var(--sv-filet)]">
+        <div className="container mx-auto px-5 md:px-6 text-center max-w-3xl">
+          <p className="d218-sur mb-3">{t('landing_partners')}</p>
+          <h2 className="d218-titre-2 mb-4">{site.partnerTitle}</h2>
+          <p className="d218-petit leading-relaxed mb-8 max-w-lg mx-auto">{site.partnerSubtitle}</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Button asChild className="text-white font-normal text-sm tracking-wide uppercase px-8 h-12 rounded-none neon-glow" style={{ backgroundColor: site.primaryColor }}>
-              <Link href="/partners">{site.partnerCta1}</Link>
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setContactOpen(true)}
-              className="border-white/20 text-white/70 hover:text-white hover:bg-white/5 font-light text-sm tracking-wide uppercase px-8 h-12 rounded-none"
-            >
+            <Link href="/partners" className="d218-pilule">{site.partnerCta1}</Link>
+            <button type="button" onClick={() => setContactOpen(true)} className="d218-pilule-2">
               {site.partnerCta2}
-            </Button>
+            </button>
           </div>
         </div>
       </section>
 
-      {/* ── FINAL CTA ── */}
-      <section className="relative py-16 md:py-24 overflow-hidden">
-        <div className="absolute inset-0">
-          <img src="https://images.unsplash.com/photo-1524594152303-9fd13543fe6e?w=1920&h=800&fit=crop" alt="Dance" style={{position:"absolute",inset:0,width:"100%",height:"100%"}} className="absolute inset-0 w-full h-full object-cover opacity-15" />
-          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-black" />
-        </div>
-        <div className="relative z-10 container mx-auto px-4 md:px-6 text-center">
-          <h2 className="text-3xl md:text-6xl font-extralight tracking-tight mb-6">{site.ctaFinalTitle}</h2>
-          <p className="text-base font-light text-white/50 mb-10 max-w-md mx-auto">{site.ctaFinalSubtitle}</p>
-          <Button asChild className="text-white font-normal text-sm tracking-widest uppercase px-12 h-14 rounded-none neon-glow" style={{ backgroundColor: site.primaryColor }}>
-            <Link href="/signup">{site.ctaFinalButton}</Link>
-          </Button>
+      {/* ── APPEL FINAL ── */}
+      <section className="py-14 md:py-20 border-t border-[color:var(--sv-filet)]">
+        <div className="container mx-auto px-5 md:px-6 text-center">
+          <h2 className="d218-titre mb-4">{site.ctaFinalTitle}</h2>
+          <p className="d218-sous mb-8 max-w-md mx-auto">{site.ctaFinalSubtitle}</p>
+          <Link href="/signup" className="d218-pilule">{site.ctaFinalButton}</Link>
         </div>
       </section>
 
-      {/* ── FOOTER ── */}
-      <footer className="border-t border-white/5 py-12">
-        <div className="container mx-auto px-4 md:px-6">
+      {/* ── PIED DE PAGE (mêmes liens qu'avant) ── */}
+      <footer className="border-t border-[color:var(--sv-filet)] py-12">
+        <div className="container mx-auto px-5 md:px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-10">
             <div className="col-span-2 md:col-span-1 space-y-3">
               <div className="flex items-center gap-2.5">
-                <SLogo className="h-7 w-7" />
-                <span className="text-base font-light tracking-widest uppercase text-white">Spordateur</span>
+                <SLogo className="h-5 w-5" />
+                <span className="text-base font-semibold">Rencontre</span>
               </div>
-              <p className="text-xs font-light text-white/30 leading-relaxed">{t('footer_baseline')}</p>
+              <p className="d218-petit !text-xs leading-relaxed">{t('footer_baseline')}</p>
             </div>
             <div>
-              <h4 className="text-xs font-normal tracking-widest uppercase text-white/50 mb-4">{t('footer_section_dances')}</h4>
-              <ul className="space-y-2 text-xs font-light text-white/30">
-                <li><a href="#" className="hover:text-white transition">Afroboost</a></li>
-                <li><a href="#" className="hover:text-white transition">Zumba</a></li>
-                <li><a href="#" className="hover:text-white transition">Salsa &amp; Bachata</a></li>
-                <li><a href="#" className="hover:text-white transition">Hip-Hop</a></li>
+              <h4 className="d218-sur !text-[11px] mb-4">{t('footer_section_dances')}</h4>
+              <ul className="space-y-2 d218-petit">
+                <li><a href="#" className="hover:text-[color:var(--sv-papier)]">Afroboost</a></li>
+                <li><a href="#" className="hover:text-[color:var(--sv-papier)]">Zumba</a></li>
+                <li><a href="#" className="hover:text-[color:var(--sv-papier)]">Salsa &amp; Bachata</a></li>
+                <li><a href="#" className="hover:text-[color:var(--sv-papier)]">Hip-Hop</a></li>
               </ul>
             </div>
             <div>
-              <h4 className="text-xs font-normal tracking-widest uppercase text-white/50 mb-4">{t('footer_section_company')}</h4>
-              <ul className="space-y-2 text-xs font-light text-white/30">
-                <li><a href="#" className="hover:text-white transition">{t('footer_about_us')}</a></li>
-                <li><a href="#" className="hover:text-white transition">{t('footer_studios')}</a></li>
-                {/* Fix #129 — Blog et Presse cachés (pages pas encore créées) */}
+              <h4 className="d218-sur !text-[11px] mb-4">{t('footer_section_company')}</h4>
+              <ul className="space-y-2 d218-petit">
+                <li><a href="#" className="hover:text-[color:var(--sv-papier)]">{t('footer_about_us')}</a></li>
+                <li><a href="#" className="hover:text-[color:var(--sv-papier)]">{t('footer_studios')}</a></li>
               </ul>
             </div>
             <div>
-              <h4 className="text-xs font-normal tracking-widest uppercase text-white/50 mb-4">{t('footer_section_legal')}</h4>
-              <ul className="space-y-2 text-xs font-light text-white/30">
-                <li><a href="#" className="hover:text-white transition">{t('footer_privacy')}</a></li>
-                <li><a href="#" className="hover:text-white transition">{t('footer_terms')}</a></li>
-                <li><a href="#" className="hover:text-white transition">{t('footer_cookies')}</a></li>
-                <li><a href="#" className="hover:text-white transition">{t('footer_contact')}</a></li>
+              <h4 className="d218-sur !text-[11px] mb-4">{t('footer_section_legal')}</h4>
+              <ul className="space-y-2 d218-petit">
+                <li><a href="#" className="hover:text-[color:var(--sv-papier)]">{t('footer_privacy')}</a></li>
+                <li><a href="#" className="hover:text-[color:var(--sv-papier)]">{t('footer_terms')}</a></li>
+                <li><a href="#" className="hover:text-[color:var(--sv-papier)]">{t('footer_cookies')}</a></li>
+                <li><a href="#" className="hover:text-[color:var(--sv-papier)]">{t('footer_contact')}</a></li>
               </ul>
             </div>
           </div>
-          <div className="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center text-xs font-light text-white/20">
-            <Link href="/login" className="hover:text-white/40 transition">{t('footer_copyright')}</Link>
-            <div className="flex gap-6 mt-3 md:mt-0">
-              <a href="#" className="hover:text-white/60 transition tracking-wide uppercase">Instagram</a>
-              <a href="#" className="hover:text-white/60 transition tracking-wide uppercase">TikTok</a>
-              <a href="#" className="hover:text-white/60 transition tracking-wide uppercase">YouTube</a>
+          <div className="border-t border-[color:var(--sv-filet)] pt-8 flex flex-col md:flex-row justify-between items-center gap-3 d218-petit !text-xs">
+            <Link href="/login" className="hover:text-[color:var(--sv-papier)]">{t('footer_copyright')}</Link>
+            <div className="flex gap-6">
+              <a href="#" className="hover:text-[color:var(--sv-papier)]">Instagram</a>
+              <a href="#" className="hover:text-[color:var(--sv-papier)]">TikTok</a>
+              <a href="#" className="hover:text-[color:var(--sv-papier)]">YouTube</a>
             </div>
           </div>
         </div>
       </footer>
 
-      {/* Fix #127 — Modal formulaire NOUS CONTACTER (section partenaires) */}
+      {/* Fix #127 — fenêtre « Nous contacter » (section partenaires), inchangée */}
       <PartnerContactDialog open={contactOpen} onOpenChange={setContactOpen} />
+
+      {/* 218 — barre du bas commune, collée en bas (marge de contenu comprise) */}
+      <BottomNav />
     </div>
   );
 }
