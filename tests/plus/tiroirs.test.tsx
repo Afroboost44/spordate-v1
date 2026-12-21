@@ -73,9 +73,11 @@ v('E4 icônes au trait, couleur de la marque par le thème, aucun hexadécimal n
 
 // F — branchement
 const barre = src('components/layout/bottom-nav.tsx'), entete = src('components/layout/header.tsx');
-v('F1 barre du bas : « Plus » seulement si allumé, dans les deux modes', (barre.match(/\.\.\.\(avecPlus \? \[PLUS_ITEM\] : \[\]\)/g) || []).length === 2);
+// 218 (21/12) : la barre du bas est devenue la barre COMMUNE (Accueil, Publications, Chat, Live, Rencontre).
+// « Plus » passe dans l'en-tête, téléphone compris, et seulement si allumé : même règle, autre place.
+v('F1 « Plus » seulement si allumé, dans l’en-tête (téléphone et ordinateur), plus dans la barre', /\{avecPlus && \([\s\S]{0,120}href="\/plus"[\s\S]{0,120}ouvrir-plus-mobile/.test(entete) && /isLoggedIn && avecPlus && \(/.test(entete) && !/PLUS_ITEM/.test(barre));
 v('F2 en-tête : l’ancien menu reste quand c’est éteint, jamais les deux ensemble', (entete.match(/!avecPlus && <MenuIntegre \/>/g) || []).length === 2 && /isLoggedIn && avecPlus && \(/.test(entete));
-v('F4 barre du bas, en-tête et page disent si la personne est connectée', [barre, entete].every((t) => /tiroirsVisibles\(tiroirsPlus, \{ connecte: isLoggedIn, role: userProfile\?\.role \}\)/.test(t)) && /tiroirsVisibles\(tiroirsPlus, \{ connecte: !!user, role: userProfile\?\.role \}\)/.test(src('app/plus/page.tsx')));
+v('F4 en-tête et page disent si la personne est connectée', [entete].every((t) => /tiroirsVisibles\(tiroirsPlus, \{ connecte: isLoggedIn, role: userProfile\?\.role \}\)/.test(t)) && /tiroirsVisibles\(tiroirsPlus, \{ connecte: !!user, role: userProfile\?\.role \}\)/.test(src('app/plus/page.tsx')));
 v('F3 page « Plus » éteinte : renvoi au profil', /if \(pret && !visible\) router\.replace\('\/profile'\)/.test(src('app/plus/page.tsx')) && /AuthGuard/.test(src('app/plus/layout.tsx')));
 
 console.log(`\n${ok} PASS · ${ko} FAIL`);

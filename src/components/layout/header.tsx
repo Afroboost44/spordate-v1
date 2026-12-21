@@ -25,9 +25,28 @@ import { AdminMenuLink } from '@/components/layout/AdminMenuLink';
 // SpordateurLogo qui suit text-accent (dynamique via /admin "Couleur principale").
 import { SpordateurLogo } from '@/components/SpordateurLogo';
 import { EN_MODE_INTEGRE } from '@/lib/bridge/destination';
+import { Icone218 } from '@/components/design218/Icone218';
+
+// 218 — nouveau design : le nom visible est « Rencontre » dans les deux modes (jamais
+// « Spordateur »). L'en-tête porte, comme sur les maquettes : logo, chat, « ⋯ » de la page, menu.
+const NOM_VISIBLE = 'Rencontre';
+
+/** 218 — icône de chat : les Messages, qui vivaient dans l'ancienne barre du bas. */
+function LienMessages() {
+  return (
+    <Link href="/chat" className="d218-rond" aria-label="Messages" title="Messages" data-testid="entete-messages">
+      <Icone218 nom="chat" />
+    </Link>
+  );
+}
 
 function SLogo({ className = "h-7 w-7" }: { className?: string }) {
-  return <SpordateurLogo className={`${className} text-accent`} />;
+  // 218 — le logo de Rencontre dans un carré au filet, couleur papier (maquettes re-1 à re-5).
+  return (
+    <span className="inline-grid place-items-center w-[34px] h-[34px] rounded-[10px] border border-[color:var(--sv-filet)] shrink-0">
+      <SpordateurLogo className={className} ariaLabel={NOM_VISIBLE} />
+    </span>
+  );
 }
 
 // ─── RETOUR VERS AFROBOOST (mode intégré) ────────────────────────────────
@@ -112,12 +131,12 @@ export default function Header() {
   const MenuIntegre = () => (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Menu" data-testid="menu-integre">
-          <Menu className="h-5 w-5" />
+        <Button variant="ghost" size="icon" aria-label="Menu" data-testid="menu-integre" className="d218-rond hover:bg-transparent">
+          <Icone218 nom="menu" />
           <span className="sr-only">Menu</span>
         </Button>
       </SheetTrigger>
-      <SheetContent side="right" className="pt-12 bg-background w-[min(20rem,85vw)]">
+      <SheetContent side="right" className="d218 pt-12 w-[min(20rem,85vw)]">
         <SheetHeader>
           <SheetTitle className="sr-only">Menu</SheetTitle>
         </SheetHeader>
@@ -171,26 +190,33 @@ export default function Header() {
           affiche les 3 essentials : crédits, cloche, langue + petit logo. */}
       {!loading && isLoggedIn && (
         <header
-          className="md:hidden sticky top-0 z-40 w-full border-b border-white/5 bg-black/95 backdrop-blur"
+          className="md:hidden sticky top-0 z-40 w-full d218-entete"
           style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
         >
-          <div className="flex items-center justify-between h-12 px-3">
+          <div className="flex items-center justify-between h-14 px-3">
             <div className="flex items-center gap-2 min-w-0">
               <RetourAfroboost compact />
               <Link
                 href={EN_MODE_INTEGRE ? '/discovery' : '/'}
                 className="flex items-center gap-1.5 min-w-0"
               >
-                <SLogo className="h-6 w-6 shrink-0" />
-                <span className="text-sm font-medium text-white truncate">
-                  {EN_MODE_INTEGRE ? 'Rencontres' : 'Spordateur'}
-                </span>
+                <SLogo className="h-5 w-5" />
+                <span className="text-base font-semibold truncate">{NOM_VISIBLE}</span>
               </Link>
             </div>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-0.5">
               <CreditsBadge />
               <NotificationBadge />
-              {EN_MODE_INTEGRE && !avecPlus && <MenuIntegre />}
+              <LienMessages />
+              <span data-entete-points="mobile" className="contents" />
+              {/* 218 — la barre du bas est devenue la barre commune : le menu (ou « Plus » si
+                  les tiroirs sont allumés) passe ici, dans les DEUX modes, sur téléphone. */}
+              {!avecPlus && <MenuIntegre />}
+              {avecPlus && (
+                <Link href="/plus" className="d218-rond" aria-label="Plus" data-testid="ouvrir-plus-mobile">
+                  <Icone218 nom="menu" />
+                </Link>
+              )}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="icon" className="h-9 w-9">
@@ -208,7 +234,7 @@ export default function Header() {
         </header>
       )}
 
-    <header className="hidden md:block sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="hidden md:block sticky top-0 z-50 w-full d218-entete">
       <div className="container flex h-14 items-center">
         <div className="flex items-center md:flex-1">
           <RetourAfroboost />
@@ -219,10 +245,8 @@ export default function Header() {
             href={EN_MODE_INTEGRE ? '/discovery' : '/'}
             className="mr-6 flex items-center space-x-2"
           >
-            <SLogo className="h-7 w-7" />
-            <span className="font-bold">
-              {EN_MODE_INTEGRE ? 'Rencontres' : 'Spordateur'}
-            </span>
+            <SLogo className="h-5 w-5" />
+            <span className="text-lg font-semibold">{NOM_VISIBLE}</span>
           </Link>
           {/* MODE INTÉGRÉ : la navigation historique de Spordateur disparaît.
               Sous `afroboost.com/rencontre`, une barre « Activités · Rencontres ·
@@ -267,6 +291,8 @@ export default function Header() {
         )}
 
         <div className="hidden items-center space-x-2 md:flex">
+            {isLoggedIn && <LienMessages />}
+            <span data-entete-points="ordi" className="contents" />
             {EN_MODE_INTEGRE && isLoggedIn && !avecPlus && <MenuIntegre />}
             {isLoggedIn && avecPlus && (
               <Button variant="ghost" size="icon" asChild>

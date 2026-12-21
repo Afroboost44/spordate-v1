@@ -1,0 +1,70 @@
+/**
+ * 218 — SOCLE DU NOUVEAU DESIGN DE RENCONTRE : barre du bas commune, en-tête, menus « ⋯ ».
+ * Exécution : npx tsx tests/design218/socle.test.ts
+ * Aucune action réelle : fonctions pures et lecture du code source.
+ */
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { ongletsBarre, ACTIONS_POINTS, urlCompteAfroboost, origineAfroboost } from '../../src/lib/design218/navigation';
+
+let ok = 0, ko = 0;
+const v = (l: string, c: boolean, d: unknown = '') => { if (c) { ok++; console.log(`PASS  ${l}`); } else { ko++; console.log(`FAIL  ${l} ${d ? JSON.stringify(d) : ''}`); } };
+const R = join(__dirname, '..', '..', 'src');
+const src = (f: string) => readFileSync(join(R, f), 'utf8');
+const EMOJI = /\p{Extended_Pictographic}/u;
+
+// A — la barre du bas commune (décision du coach 21/12 10:01)
+const integre = ongletsBarre({ integre: true, connecte: true });
+v('A1 cinq onglets, dans l’ordre du nouveau design', integre.map((o) => o.label).join(',') === 'Accueil,Publications,Chat,Live,Rencontre', integre.map((o) => o.label));
+v('A2 jamais « BoostTribe » ni « Spordateur » dans la barre', !integre.some((o) => /boosttribe|spordateur/i.test(o.label)));
+v('A3 mode intégré : pages d’afroboost.com en chemins relatifs', integre[0].href === '/' && integre[1].href === '/#mur-publications' && integre[2].href === '/?chat=1' && integre[3].href === '/live');
+v('A4 les quatre premiers quittent l’application, « Rencontre » y reste', integre.slice(0, 4).every((o) => o.dehors) && !integre[4].dehors);
+v('A5 Rencontre : activités si connecté, accueil sinon', integre[4].href === '/activities' && ongletsBarre({ integre: true, connecte: false })[4].href === '/');
+const autonome = ongletsBarre({ integre: false, connecte: true, origine: 'https://exemple.invalid/' });
+v('A6 domaine autonome : afroboost.com en adresse complète', autonome[0].href === 'https://exemple.invalid/' && autonome[3].href === 'https://exemple.invalid/live');
+v('A7 origine par défaut', origineAfroboost(false) === 'https://afroboost.com' && origineAfroboost(true, 'https://x.invalid') === '');
+
+// B — les « ⋯ » ne mènent qu'à des pages EXISTANTES (aucune page inventée)
+const pageExiste = (h: string) => h.startsWith('#') || existsSync(join(R, 'app', h.replace(/^\//, ''), 'page.tsx'));
+for (const [ecran, liste] of Object.entries(ACTIONS_POINTS)) {
+  v(`B1 ${ecran} : chaque action mène à une page qui existe`, liste.every((a) => pageExiste(a.href)), liste.filter((a) => !pageExiste(a.href)).map((a) => a.href));
+  v(`B2 ${ecran} : libellés sans émoji`, !liste.some((a) => EMOJI.test(a.label)));
+}
+v('B3 profil : bloqués, contacts, selfie, réglages, suppression restent atteignables', ['/profile/blocks', '/profile/contacts', '/profile/verify-selfie', '/settings', '/profile/delete'].every((h) => ACTIONS_POINTS.profil.some((a) => a.href === h)));
+v('B4 activités : préférences, inviter, aide', ['/preferences', '/share', '/help'].every((h) => ACTIONS_POINTS.activites.some((a) => a.href === h)));
+
+// C — « Continuer avec mon compte Afroboost » = la route serveur existante, seulement en mode intégré
+v('C1 mode intégré : route serveur du pont, avec la suite', urlCompteAfroboost(true) === '/api/spordate/enter?next=%2Factivities');
+v('C2 domaine autonome : rien', urlCompteAfroboost(false) === null);
+v('C3 une suite extérieure est refusée', urlCompteAfroboost(true, '//mechant.invalid') === '/api/spordate/enter?next=%2Factivities' && urlCompteAfroboost(true, 'https://x.invalid') === '/api/spordate/enter?next=%2Factivities');
+
+// D — la barre du bas : collée en bas, zone sûre, marge de contenu, même sur ordinateur
+const barre = src('components/layout/bottom-nav.tsx');
+const css = src('app/globals.css');
+v('D1 la barre utilise la barre commune 218', /ongletsBarre\(/.test(barre) && /className="d218-barre"/.test(barre));
+v('D2 position fixe + zone sûre', /\.d218-barre \{ position: fixed;[^}]*bottom: 0;/.test(css) && /\.d218-barre \{[^}]*env\(safe-area-inset-bottom/.test(css));
+v('D3 marge au bas du contenu (rien caché sous la barre)', /d218-barre-espace/.test(barre) && /\.d218-barre-espace \{ height: calc\(84px/.test(css));
+v('D4 visible aussi sur ordinateur (pastille centrée)', !/md:hidden/.test(barre) && /@media \(min-width: 900px\)[\s\S]*\.d218-barre \{ left: 50%/.test(css));
+v('D5 onglet courant annoncé (aria-current)', /aria-current=\{/.test(barre));
+v('D6 aucune couleur en dur ni émoji dans la barre', !/#[0-9a-f]{6}/i.test(barre) && !EMOJI.test(barre));
+v('D7 les pages d’afroboost.com s’ouvrent par un lien ordinaire, pas le routeur', /<a\b[\s\S]{0,80}href=\{o\.href\}/.test(barre));
+
+// E — l'en-tête : « Rencontre », chat, emplacement « ⋯ », menu ; rien de retiré
+const entete = src('components/layout/header.tsx');
+v('E1 libellé visible « Rencontre » (jamais « Spordateur » ni « Rencontres » en titre)', /'Rencontre'/.test(entete) && !/\? 'Rencontres' : 'Spordateur'/.test(entete));
+v('E2 icône de chat vers les messages', /href="\/chat"[\s\S]{0,200}aria-label="Messages"/.test(entete));
+v('E3 emplacement des « ⋯ » dans les deux variantes de l’en-tête', (entete.match(/data-entete-points="(mobile|ordi)"/g) || []).length === 2);
+v('E4 sur téléphone le menu existe aussi en mode autonome (la barre ne porte plus Activités/Profil)', /\{!avecPlus && <MenuIntegre \/>\}/.test(entete));
+v('E5 sur téléphone, « Plus » (tiroirs 184) passe dans l’en-tête', /data-testid="ouvrir-plus-mobile"/.test(entete));
+v('E6 le menu porte toujours Activités, Rencontres, Messages, Profil, Premium, Notifications', ['/activities', '/discovery', '/chat', '/profile', '/premium', '/notifications'].every((h) => entete.includes(`"${h}"`)));
+
+// F — le menu « ⋯ » : composant unique, accessible, SVG seulement
+const menu = src('components/design218/MenuPoints.tsx');
+v('F1 bouton « ⋯ » accessible (libellé, zone 44 px)', /aria-label="Plus d’actions"/.test(menu) && /d218-rond/.test(menu) && /data-testid="ouvrir-points"/.test(menu));
+v('F2 réutilise le menu déroulant existant (aucun nouveau menu)', /@\/components\/ui\/dropdown-menu/.test(menu));
+v('F3 se place dans l’en-tête quand il existe', /querySelectorAll<HTMLElement>\('\[data-entete-points\]'\)/.test(menu) && /createPortal/.test(menu));
+const icones = src('components/design218/Icone218.tsx');
+v('F4 icônes au trait, sans émoji ni couleur en dur', /stroke="currentColor"/.test(icones) && !EMOJI.test(icones) && !/#[0-9a-f]{6}/i.test(icones));
+
+console.log(`\n${ok} PASS · ${ko} FAIL`);
+process.exit(ko ? 1 : 0);

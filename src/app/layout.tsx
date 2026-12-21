@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { LanguageProvider } from "@/context/LanguageContext";
@@ -22,6 +23,22 @@ const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700", "800"],
   variable: "--font-jakarta",
+  display: "swap",
+});
+
+// 218 — polices du nouveau design (titres serif fins + texte), servies par le site lui-même :
+// aucun appel extérieur. Elles ne s'appliquent qu'aux écrans rhabillés (classe `d218`).
+const serif218 = localFont({
+  src: [
+    { path: "./polices218/newsreader-latin-opsz-normal.woff2", style: "normal", weight: "200 800" },
+    { path: "./polices218/newsreader-latin-opsz-italic.woff2", style: "italic", weight: "200 800" },
+  ],
+  variable: "--font-serif218",
+  display: "swap",
+});
+const sans218 = localFont({
+  src: [{ path: "./polices218/instrument-sans-latin-wght-normal.woff2", style: "normal", weight: "400 700" }],
+  variable: "--font-sans218",
   display: "swap",
 });
 
@@ -117,7 +134,7 @@ export default async function RootLayout({
   );
 
   return (
-    <html lang="fr" className={`dark ${jakarta.variable}`} style={{ backgroundColor: '#000000' }}>
+    <html lang="fr" className={`dark ${jakarta.variable} ${serif218.variable} ${sans218.variable}`} style={{ backgroundColor: '#000000' }}>
       <head>
         {/* Bug fix Bassi 28/05 (flash blanc splash PWA) — On force le fond
             noir dès la PREMIÈRE balise <head> via un <style> inline. Sans

@@ -1,0 +1,80 @@
+/**
+ * 218 — NOUVEAU DESIGN DE RENCONTRE : les règles de navigation, en fonctions PURES.
+ *
+ * Rien n'est créé ici qui n'existait pas : la barre du bas commune (décision du coach, 21/12 10:01 :
+ * Accueil, Publications, Chat, Live, Rencontre) pointe vers des pages qui existent déjà sur
+ * afroboost.com ; les menus « ⋯ » ne font que regrouper des pages de Rencontre qui existent déjà.
+ * Aucune page, aucune route, aucune fonction n'est retirée.
+ */
+
+export type NomIcone =
+  | 'maison' | 'video' | 'chat' | 'casque' | 'coeur' | 'menu' | 'pts' | 'reglages' | 'partager' | 'aide'
+  | 'bouclier' | 'personne' | 'cle' | 'camera' | 'lieu' | 'recherche' | 'fleche' | 'retour' | 'cloche' | 'cal';
+
+export type Onglet = { id: 'accueil' | 'publications' | 'chat' | 'live' | 'rencontre'; label: string; icone: NomIcone; href: string; dehors: boolean };
+
+/** L'adresse d'afroboost.com. En mode intégré, c'est le même site : chemins relatifs. */
+export function origineAfroboost(integre: boolean, origine?: string | null): string {
+  if (integre) return '';
+  return String(origine || 'https://afroboost.com').replace(/\/+$/, '');
+}
+
+/**
+ * Les cinq onglets de la barre du bas. Les quatre premiers QUITTENT Rencontre (lien ordinaire, pas
+ * le routeur Next) : ce sont des pages d'afroboost.com, déjà existantes :
+ *   - Accueil       : `/`
+ *   - Publications  : `/#mur-publications` (l'ancre du mur de publications de l'accueil)
+ *   - Chat          : `/?chat=1` (ouvre le chat de l'accueil, consigne 224)
+ *   - Live          : `/live`
+ * « Rencontre » reste dans l'application : les activités pour un membre connecté, l'accueil sinon.
+ */
+export function ongletsBarre(ctx: { integre: boolean; origine?: string | null; connecte: boolean }): Onglet[] {
+  const o = origineAfroboost(ctx.integre, ctx.origine);
+  return [
+    { id: 'accueil', label: 'Accueil', icone: 'maison', href: `${o}/`, dehors: true },
+    { id: 'publications', label: 'Publications', icone: 'video', href: `${o}/#mur-publications`, dehors: true },
+    { id: 'chat', label: 'Chat', icone: 'chat', href: `${o}/?chat=1`, dehors: true },
+    { id: 'live', label: 'Live', icone: 'casque', href: `${o}/live`, dehors: true },
+    { id: 'rencontre', label: 'Rencontre', icone: 'coeur', href: ctx.connecte ? '/activities' : '/', dehors: false },
+  ];
+}
+
+export type ActionPoints = { id: string; label: string; icone: NomIcone; href: string };
+
+/**
+ * Le contenu des menus « ⋯ » (maquettes re-2 et re-3). Des PAGES EXISTANTES, rangées derrière une
+ * icône pour garder l'écran épuré. Le test vérifie que chaque adresse correspond à une page du dépôt.
+ */
+export const ACTIONS_POINTS: Record<'accueil' | 'activites' | 'profil', ActionPoints[]> = {
+  accueil: [
+    { id: 'methode', label: 'Comment ça marche', icone: 'aide', href: '#method' },
+    { id: 'activites', label: 'Les activités', icone: 'cal', href: '#activities' },
+    { id: 'temoignages', label: 'Témoignages', icone: 'chat', href: '#stories' },
+    { id: 'partenaires', label: 'Devenir partenaire', icone: 'lieu', href: '/partners' },
+  ],
+  activites: [
+    { id: 'preferences', label: 'Préférences', icone: 'reglages', href: '/preferences' },
+    { id: 'inviter', label: "Inviter quelqu'un", icone: 'partager', href: '/share' },
+    { id: 'aide', label: 'Aide', icone: 'aide', href: '/help' },
+  ],
+  profil: [
+    { id: 'selfie', label: 'Vérifier mon selfie', icone: 'bouclier', href: '/profile/verify-selfie' },
+    { id: 'bloques', label: 'Personnes bloquées', icone: 'personne', href: '/profile/blocks' },
+    { id: 'contacts', label: 'Contacts de confiance', icone: 'personne', href: '/profile/contacts' },
+    { id: 'preferences', label: 'Préférences de rencontre', icone: 'reglages', href: '/preferences' },
+    { id: 'reglages', label: 'Réglages', icone: 'reglages', href: '/settings' },
+    { id: 'supprimer', label: 'Supprimer mon compte', icone: 'cle', href: '/profile/delete' },
+  ],
+};
+
+/**
+ * « Continuer avec mon compte Afroboost » (maquette re-5). Ce n'est PAS une nouvelle connexion :
+ * c'est la route serveur EXISTANTE d'afroboost.com (`/api/spordate/enter`) qui signe le pont et
+ * revient ici déjà connecté. La sécurité reste entièrement côté serveur (`/api/bridge/verify`).
+ * Seulement en mode intégré (même site) ; sur le domaine autonome, rien n'est proposé.
+ */
+export function urlCompteAfroboost(integre: boolean, suite = '/activities'): string | null {
+  if (!integre) return null;
+  const next = suite && suite.startsWith('/') && !suite.startsWith('//') ? suite : '/activities';
+  return `/api/spordate/enter?next=${encodeURIComponent(next)}`;
+}
