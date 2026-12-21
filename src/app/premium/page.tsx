@@ -186,43 +186,43 @@ export default function PremiumPage() {
   // Success screen
   if (success) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center p-4 overflow-hidden">
-        {showConfetti && <Confetti width={width} height={height} colors={['var(--accent-color)', '#7B1FA2', '#E91E63', '#FFD700']} />}
+      <div className="d218 min-h-screen flex items-center justify-center p-4 overflow-hidden">
+        {showConfetti && <Confetti width={width} height={height} colors={['#F4F2EE', '#A19E98']} /* 218 : papier et gris de la charte */ />}
 
-        <Card className="w-full max-w-md bg-gradient-to-br from-zinc-900 to-black border-accent/30 shadow-2xl shadow-accent/20">
+        <Card className="w-full max-w-md d218-carte">
           <CardHeader className="text-center pb-2 pt-8">
             <div className="flex justify-center mb-6">
               <div className="relative">
-                <div className="absolute inset-0 bg-accent/20 rounded-full blur-xl animate-pulse" />
-                <Crown className="h-24 w-24 text-accent relative z-10" />
+                <div className="hidden" />
+                <Crown className="h-24 w-24 text-[color:var(--sv-papier)] relative z-10" />
               </div>
             </div>
-            <CardTitle className="text-3xl font-light text-white mb-2">
+            <CardTitle className="d218-titre !text-[34px] mb-2">
               {t('premium_welcome_title')}
             </CardTitle>
-            <p className="text-base text-gray-400 font-light">
+            <p className="text-base text-[color:var(--sv-gris)] font-light">
               {t('premium_welcome_subtitle')}
             </p>
           </CardHeader>
           <CardContent className="space-y-6 pb-8">
-            <div className="bg-accent/5 border border-accent/20 rounded-xl p-5 space-y-3">
+            <div className="border border-[color:var(--sv-filet)] rounded-2xl p-5 space-y-3">
               <div className="flex items-center gap-3">
-                <Zap className="h-5 w-5 text-accent" />
-                <span className="text-gray-300 font-light">{t('premium_matching_unlimited')}</span>
+                <Zap className="h-5 w-5 text-[color:var(--sv-papier)]" />
+                <span className="text-[color:var(--sv-papier)]/90 font-light">{t('premium_matching_unlimited')}</span>
               </div>
               <div className="flex items-center gap-3">
-                <Star className="h-5 w-5 text-accent" />
-                <span className="text-gray-300 font-light">{t('premium_credits_added')}</span>
+                <Star className="h-5 w-5 text-[color:var(--sv-papier)]" />
+                <span className="text-[color:var(--sv-papier)]/90 font-light">{t('premium_credits_added')}</span>
               </div>
               <div className="flex items-center gap-3">
-                <Eye className="h-5 w-5 text-accent" />
-                <span className="text-gray-300 font-light">{t('premium_profile_boosted')}</span>
+                <Eye className="h-5 w-5 text-[color:var(--sv-papier)]" />
+                <span className="text-[color:var(--sv-papier)]/90 font-light">{t('premium_profile_boosted')}</span>
               </div>
             </div>
 
             <Button
               size="lg"
-              className="w-full bg-accent text-white font-light text-lg py-6 hover:opacity-90 transition-all shadow-lg shadow-accent/30"
+              className="d218-pilule w-full"
               onClick={() => router.push('/activities')}
             >
               {t('premium_discover_profiles_cta')}
@@ -235,9 +235,9 @@ export default function PremiumPage() {
   }
 
   return (
-    <div className="min-h-screen bg-black">
+    <div className="d218 min-h-screen">
       {/* Back button — visible on mobile AND desktop */}
-      <div className="sticky top-0 z-40 bg-black/80 backdrop-blur-xl border-b border-white/5 px-4 h-12 flex items-center">
+      <div className="sticky top-0 z-40 d218-entete px-4 h-12 flex items-center">
         <button onClick={() => router.back()} className="flex items-center gap-2 text-white/40 hover:text-white/70 text-sm transition">
           <ArrowLeft className="h-4 w-4" /> {t('common_back')}
         </button>
@@ -245,24 +245,24 @@ export default function PremiumPage() {
 
       {/* Hero */}
       <div className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-accent/10 via-transparent to-transparent" />
-        <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-accent/5 rounded-full blur-3xl" />
+        <div className="hidden" />
+        <div className="hidden" />
 
         <div className="relative container mx-auto max-w-5xl px-4 pt-16 pb-12">
           <div className="text-center space-y-6">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-accent/30 bg-accent/5">
-              <Sparkles className="h-4 w-4 text-accent" />
-              <span className="text-sm text-accent font-light">{t('premium_brand_label')}</span>
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[color:var(--sv-filet-fort)]">
+              <Sparkles className="h-4 w-4 text-[color:var(--sv-papier)]" />
+              <span className="text-sm text-[color:var(--sv-papier)] font-light">{t('premium_brand_label')}</span>
             </div>
 
-            <h1 className="text-4xl md:text-6xl font-light text-white tracking-tight">
+            <h1 className="d218-titre">
               {t('premium_hero_title_part1')}
-              <span className="block text-transparent bg-clip-text bg-accent">
+              <span className="block d218-ital">
                 {t('premium_hero_title_part2')}
               </span>
             </h1>
 
-            <p className="text-lg text-gray-400 font-light max-w-xl mx-auto">
+            <p className="text-lg text-[color:var(--sv-gris)] font-light max-w-xl mx-auto">
               {t('premium_hero_subtitle')}
             </p>
           </div>
@@ -272,11 +272,11 @@ export default function PremiumPage() {
       {/* Already Premium Banner */}
       {isPremium && (
         <div className="container mx-auto max-w-5xl px-4 mb-8">
-          <div className="flex items-center gap-3 p-4 rounded-xl border border-accent/30 bg-accent/5">
-            <Crown className="h-6 w-6 text-accent" />
+          <div className="flex items-center gap-3 p-4 d218-carte">
+            <Crown className="h-6 w-6 text-[color:var(--sv-papier)]" />
             <div>
               <p className="text-white font-light">{t('premium_already_active')}</p>
-              <p className="text-sm text-gray-400 font-light">{t('premium_subscription_active')}</p>
+              <p className="text-sm text-[color:var(--sv-gris)] font-light">{t('premium_subscription_active')}</p>
             </div>
           </div>
         </div>
@@ -304,7 +304,7 @@ export default function PremiumPage() {
               <div key={plan.id} className="relative">
                 {plan.badge && (
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
-                    <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0 px-4 py-1 text-xs font-medium shadow-lg shadow-amber-500/30">
+                    <Badge className="bg-transparent text-[color:var(--sv-papier)] border border-[color:var(--sv-filet-fort)] rounded-full px-3 py-1 text-xs font-medium">
                       {t(plan.badge)}
                     </Badge>
                   </div>
@@ -312,24 +312,24 @@ export default function PremiumPage() {
 
                 <Card className={`h-full transition-all duration-300 ${
                   isYearly
-                    ? 'bg-gradient-to-br from-zinc-900 to-black border-accent/40 shadow-xl shadow-accent/10'
-                    : 'bg-gradient-to-br from-zinc-900/80 to-black border-zinc-800 hover:border-zinc-700'
+                    ? 'd218-carte border-[color:var(--sv-filet-fort)]'
+                    : 'd218-carte'
                 }`}>
                   <CardHeader className="text-center pb-4 pt-8">
                     <div className="flex justify-center mb-4">
                       <div className={`p-3 rounded-2xl ${
-                        isYearly ? 'bg-accent/10' : 'bg-zinc-800'
+                        isYearly ? 'border border-[color:var(--sv-filet-fort)]' : 'border border-[color:var(--sv-filet)]'
                       }`}>
                         <Crown className={`h-8 w-8 ${
-                          isYearly ? 'text-accent' : 'text-gray-400'
+                          isYearly ? 'text-[color:var(--sv-papier)]' : 'text-[color:var(--sv-gris)]'
                         }`} />
                       </div>
                     </div>
-                    <CardTitle className="text-xl font-light text-white">
+                    <CardTitle className="d218-sur">
                       {t(plan.name)}
                     </CardTitle>
                     <div className="mt-4">
-                      <span className="text-5xl font-light text-white">
+                      <span className="d218-chiffre !text-[52px]">
                         {(() => {
                           // BUG #101 — Défensif : si pricing Firestore a un format
                           // inattendu (price undefined / NaN), affiche "0" plutôt
@@ -338,10 +338,10 @@ export default function PremiumPage() {
                           return safePrice % 1 === 0 ? safePrice : safePrice.toFixed(2);
                         })()}
                       </span>
-                      <span className="text-gray-400 font-light ml-1">CHF / {t(plan.interval)}</span>
+                      <span className="text-[color:var(--sv-gris)] font-light ml-1">CHF / {t(plan.interval)}</span>
                     </div>
                     {isYearly && typeof plan.price === 'number' && Number.isFinite(plan.price) && (
-                      <p className="text-sm text-accent font-light mt-2">
+                      <p className="text-sm text-[color:var(--sv-papier)] font-light mt-2">
                         {t('premium_year_equivalent', { price: (plan.price / 12).toFixed(2) })}
                       </p>
                     )}
@@ -352,14 +352,14 @@ export default function PremiumPage() {
                       {features.map((feature, i) => (
                         <div key={i} className="flex items-center gap-3">
                           <div className={`p-1 rounded-lg ${
-                            feature.highlight ? 'bg-accent/10' : 'bg-zinc-800/50'
+                            feature.highlight ? '' : ''
                           }`}>
                             <feature.icon className={`h-4 w-4 ${
-                              feature.highlight ? 'text-accent' : 'text-gray-500'
+                              feature.highlight ? 'text-[color:var(--sv-papier)]' : 'text-[color:var(--sv-gris)]'
                             }`} />
                           </div>
                           <span className={`text-sm font-light ${
-                            feature.highlight ? 'text-white' : 'text-gray-400'
+                            feature.highlight ? 'text-white' : 'text-[color:var(--sv-gris)]'
                           }`}>
                             {(feature as any).isLiteral ? feature.text : t(feature.text)}
                           </span>
@@ -375,10 +375,10 @@ export default function PremiumPage() {
                       size="lg"
                       disabled={loading || isPremium}
                       onClick={() => handleSubscribe(plan.id)}
-                      className={`w-full text-base py-6 font-light transition-all ${
+                      className={`w-full transition-all ${
                         isYearly
-                          ? 'bg-accent text-white hover:opacity-90 shadow-lg shadow-accent/30'
-                          : 'bg-zinc-800 text-white hover:bg-zinc-700 border border-zinc-700'
+                          ? 'd218-pilule'
+                          : 'd218-pilule-2'
                       }`}
                     >
                       {loading && selectedPlan === plan.id ? (
@@ -403,7 +403,7 @@ export default function PremiumPage() {
         </div>
 
         {/* ═══ V407 — PREMIUM 1 MOIS, MOBILE MONEY ═══
-            ⚠️ HORS DE LA GRILLE CI-DESSUS, ET C'EST LE POINT. Les quatre paliers
+            ATTENTION : HORS DE LA GRILLE CI-DESSUS, ET C'EST LE POINT. Les quatre paliers
             au-dessus se reconduisent ; celui-ci NON. Le poser dans la meme grille
             aurait laisse croire a une cinquieme formule equivalente, alors que la
             difference — l'absence de reconduction — est justement ce qui compte.
@@ -411,7 +411,7 @@ export default function PremiumPage() {
             libelle du forfait : pawaPay ne preleve pas automatiquement, promettre
             le contraire serait un litige garanti. */}
         <div className="mt-12 max-w-2xl mx-auto">
-          <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.04] p-6 sm:p-7">
+          <div className="d218-carte p-6 sm:p-7">
             <div className="flex items-start justify-between gap-4 mb-1">
               <div>
                 <h3 className="text-white text-lg font-medium">Premium 1 mois — Mobile Money</h3>
@@ -428,7 +428,7 @@ export default function PremiumPage() {
               <li>200 crédits inclus</li>
             </ul>
 
-            <p className="mt-4 text-sm text-emerald-300/90 font-medium">
+            <p className="mt-4 text-sm text-[color:var(--sv-papier)] font-medium">
               Sans reconduction — ton accès s'arrête à la date, rien n'est prélevé ensuite.
             </p>
 
@@ -452,11 +452,11 @@ export default function PremiumPage() {
             {t('premium_compare_title')}
           </h2>
 
-          <div className="rounded-2xl border border-zinc-800 overflow-hidden">
-            <div className="grid grid-cols-3 bg-zinc-900/50 px-6 py-4 border-b border-zinc-800">
-              <div className="text-sm text-gray-400 font-light">{t('premium_feature_label')}</div>
-              <div className="text-sm text-gray-400 font-light text-center">{t('premium_compare_free')}</div>
-              <div className="text-sm text-accent font-light text-center">{t('premium_compare_premium')}</div>
+          <div className="d218-carte overflow-hidden">
+            <div className="grid grid-cols-3 px-6 py-4 border-b border-[color:var(--sv-filet)]">
+              <div className="text-sm text-[color:var(--sv-gris)] font-light">{t('premium_feature_label')}</div>
+              <div className="text-sm text-[color:var(--sv-gris)] font-light text-center">{t('premium_compare_free')}</div>
+              <div className="text-sm text-[color:var(--sv-papier)] font-light text-center">{t('premium_compare_premium')}</div>
             </div>
 
             {[
@@ -472,24 +472,24 @@ export default function PremiumPage() {
               <div
                 key={i}
                 className={`grid grid-cols-3 px-6 py-3.5 ${
-                  i % 2 === 0 ? 'bg-zinc-900/20' : ''
-                } ${i < 7 ? 'border-b border-zinc-800/50' : ''}`}
+                  i % 2 === 0 ? 'bg-white/[0.02]' : ''
+                } ${i < 7 ? 'border-b border-[color:var(--sv-filet)]' : ''}`}
               >
-                <div className="text-sm text-gray-300 font-light">{t(row.feature)}</div>
+                <div className="text-sm text-[color:var(--sv-papier)]/90 font-light">{t(row.feature)}</div>
                 <div className="text-center">
                   {row.free ? (
-                    <CheckCircle className="h-5 w-5 text-green-400 mx-auto" />
+                    <CheckCircle className="h-5 w-5 text-[color:var(--sv-papier)] mx-auto" />
                   ) : (
-                    <span className="text-gray-600">—</span>
+                    <span className="text-[color:var(--sv-gris)]">—</span>
                   )}
                 </div>
                 <div className="text-center">
                   {row.premium === true ? (
-                    <CheckCircle className="h-5 w-5 text-accent mx-auto" />
+                    <CheckCircle className="h-5 w-5 text-[color:var(--sv-papier)] mx-auto" />
                   ) : row.premium === 'yearly' ? (
-                    <span className="text-xs text-accent font-light">{t('premium_compare_yearly_only')}</span>
+                    <span className="text-xs text-[color:var(--sv-papier)] font-light">{t('premium_compare_yearly_only')}</span>
                   ) : (
-                    <span className="text-gray-600">—</span>
+                    <span className="text-[color:var(--sv-gris)]">—</span>
                   )}
                 </div>
               </div>
@@ -500,12 +500,12 @@ export default function PremiumPage() {
         {/* Not logged in CTA */}
         {!authLoading && !isLoggedIn && (
           <div className="mt-16 text-center">
-            <p className="text-gray-400 font-light mb-4">
+            <p className="text-[color:var(--sv-gris)] font-light mb-4">
               {t('premium_signup_prompt')}
             </p>
             <Button
               variant="outline"
-              className="border-accent/30 text-accent hover:bg-accent/10"
+              className="d218-pilule-2"
               onClick={() => router.push('/signup?redirect=/premium')}
             >
               {t('premium_signup_cta')}
@@ -516,11 +516,11 @@ export default function PremiumPage() {
 
         {/* Security */}
         <div className="mt-12 text-center space-y-2">
-          <div className="flex items-center justify-center gap-2 text-gray-500">
+          <div className="flex items-center justify-center gap-2 text-[color:var(--sv-gris)]">
             <Shield className="h-4 w-4" />
             <span className="text-xs font-light">{t('premium_secure_stripe')}</span>
           </div>
-          <p className="text-xs text-gray-600 font-light">
+          <p className="text-xs text-[color:var(--sv-gris)] font-light">
             {t('premium_cancel_anytime')}
           </p>
         </div>

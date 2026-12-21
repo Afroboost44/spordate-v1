@@ -113,6 +113,7 @@
     "test:design218:re1": "npx tsx tests/design218/re1-accueil.test.ts",
     "test:design218:re2": "npx tsx tests/design218/re2-activites.test.ts",
     "test:design218:re3": "npx tsx tests/design218/re3-profil.test.ts",
+    "test:design218:re4": "npx tsx tests/design218/re4-premium-credits.test.ts",
     "test:bridge:profil-social": "npx tsx tests/bridge/profil-social.test.ts",
     "test:auth:service-account": "npx tsx tests/auth/service-account-parse.test.ts",
     "test:chat:invitation-afroboost": "npx tsx tests/chat/invitation-afroboost.test.ts"
