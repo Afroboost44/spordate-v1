@@ -25,6 +25,9 @@ import { ShareButton } from '@/components/activities/ShareButton';
 import { formatScheduledLabel } from '@/lib/activities/scheduled';
 import { formatImageCounter } from '@/lib/activities/imageCounter';
 import { isStorageVideoUrl } from '@/lib/media/driveMigration';
+import { MenuPoints } from '@/components/design218/MenuPoints';
+import { Icone218 } from '@/components/design218/Icone218';
+import { ACTIONS_POINTS } from '@/lib/design218/navigation';
 
 interface ActivityCard {
   activityId: string;
@@ -99,7 +102,7 @@ function CardVideoFallbackThumb({ item }: { item: MediaItem }) {
       )}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
         <div className="bg-black/50 rounded-full p-3 backdrop-blur-sm">
-          <Play className="h-7 w-7 text-accent fill-accent" aria-hidden="true" />
+          <Play className="h-7 w-7 text-white fill-white" aria-hidden="true" />
         </div>
       </div>
     </div>
@@ -198,7 +201,7 @@ function CardVideoEmbed({ item }: { item: MediaItem }) {
       <button
         type="button"
         onClick={handleToggleMute}
-        className="absolute top-2 right-2 z-10 p-1.5 rounded-full bg-black/60 backdrop-blur-sm text-accent hover:text-white hover:bg-accent/80 transition-colors"
+        className="absolute top-2 right-2 z-10 p-1.5 rounded-full bg-black/60 backdrop-blur-sm text-white hover:bg-black/80 transition-colors"
         aria-label={muted ? 'Activer le son' : 'Couper le son'}
       >
         {muted ? (
@@ -514,10 +517,10 @@ function ActivityCardComponent({
       // BUG #20 — id pour hash scroll auto depuis /activities#activity-{id}
       // (modal "Où pratiquer ?" redirige ici, browser scroll-into-view natif).
       id={`activity-${activity.activityId}`}
-      className={`overflow-hidden bg-card transition-all duration-300 transform hover:-translate-y-2 scroll-mt-24 ${
-        existingBookingId
-          ? 'border-accent/60 shadow-lg shadow-accent/20'
-          : 'border-border/20 shadow-lg shadow-accent/10 hover:shadow-accent/20'
+      // 218 — carte du nouveau design (maquette re-2) : filet, coins 20 px, aucune ombre rose.
+      // Une activité déjà réservée garde un filet plus marqué.
+      className={`d218-carte overflow-hidden scroll-mt-24 ${
+        existingBookingId ? '!border-[color:var(--sv-filet-fort)]' : ''
       }`}
     >
       {/* BUG #49 v3 — l'image n'est PLUS le déclencheur de navigation : conflit
@@ -656,21 +659,21 @@ function ActivityCardComponent({
           href={`/activities/${activity.activityId}`}
           className="inline-block hover:opacity-90 transition"
         >
-          <h3 className="text-lg font-bold mb-1">{activity.title}</h3>
+          <h3 className="text-[17px] font-semibold mb-1">{activity.title}</h3>
         </Link>
         {activity.description && (
-          <p className="text-foreground/50 text-sm mb-2 line-clamp-2">{activity.description}</p>
+          <p className="d218-petit mb-2 line-clamp-2">{activity.description}</p>
         )}
         {/* Phase 9.5 c33 BUG#1 — affichage simplifié : uniquement scheduledAt (le champ
             schedule texte libre est obsolète, retiré du formulaire partner). Backward-
             compat : si Activity legacy a schedule mais pas scheduledAt, on affiche
             "Date à venir" plutôt que le texte schedule non structuré. */}
-        <p className="text-xs text-accent mb-4 font-medium">
+        <p className="d218-petit mb-4">
           {activity.scheduledAt
             ? `Prochaine séance : ${formatScheduledLabel(activity)}`
             : 'Date à venir'}
         </p>
-        <div className="flex justify-between items-center">
+        <div className="flex justify-between items-center mb-4">
           {/* Fix B post-B2 — Prix effectif via getBookingPriceCHF (Fix A) :
               priorité session.pricingTiers (respecte les overrides per-session
               du partner), fallback Activity.price si pas de session future. */}
@@ -682,7 +685,7 @@ function ActivityCardComponent({
               isDuo: false,
             });
             return (
-              <p className="text-xl font-bold text-accent">
+              <p className="text-[17px] font-semibold">
                 {effectivePriceCHF === 0 ? 'Gratuit' : `${effectivePriceCHF} CHF`}
               </p>
             );
@@ -695,20 +698,23 @@ function ActivityCardComponent({
                 title: activity.title,
                 name: activity.name,
               }}
+              className="!w-11 !h-11 !p-0 !bg-transparent !border-[color:var(--sv-filet-fort)] !text-[color:var(--sv-papier)] hover:!bg-white/5"
             />
+          </div>
+        </div>
+        {/* 218 — l'action principale de la carte, pleine largeur (maquette re-2) */}
+        <div>
             {existingBookingId ? (
               /* Phase 9.5 c16 BUG F — lien direct vers réservation existante.
                  Bug fix Bassi 28/05 — Bouton un poil plus compact : text-sm
                  → text-xs + font-semibold → font-medium + px-4 → px-3.
                  Aligné visuellement avec "Réserver — 15 CHF" voisin. */
-              <Button
-                asChild
-                className="bg-accent hover:bg-accent/90 text-white text-xs font-medium px-3"
+              <Link
+                className="d218-pilule w-full"
+                href={`/sessions/${existingBookingId}?status=success`}
               >
-                <Link href={`/sessions/${existingBookingId}?status=success`}>
                   {t('activities_view_booking')}
-                </Link>
-              </Button>
+              </Link>
             ) : (
               <ReserveButtonListing
                 activity={{
@@ -728,9 +734,9 @@ function ActivityCardComponent({
                   scheduledAt: activity.scheduledAt,
                 }}
                 nextSessionId={nextSessionId}
+                className="d218-pilule-2 w-full"
               />
             )}
-          </div>
         </div>
       </CardContent>
       {/* BUG #52 v2 — VRAI plein écran via Browser Fullscreen API.
@@ -958,14 +964,13 @@ export default function ActivitiesPage() {
   const partnerNames = Object.keys(partnerGroups);
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      {/* Generic page header */}
-      <div className="text-center mb-8">
-        <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl font-headline">
-          Activités
-        </h1>
-        <p className="mt-4 text-gray-400 md:text-xl">
-          Découvre les cours proposés par nos partenaires — Réserve ta session et vis l&apos;expérience.
+    <div className="d218 container mx-auto px-5 pt-7 pb-8 max-w-6xl">
+      {/* 218 — en-tête de page (maquette re-2) : titre serif ; préférences, inviter et aide dans « ⋯ » */}
+      <MenuPoints actions={ACTIONS_POINTS.activites} />
+      <div className="mb-6">
+        <h1 className="d218-titre">Activités</h1>
+        <p className="d218-sous mt-2">
+          Les cours de nos partenaires. Réserve ta séance et vis l&apos;expérience.
         </p>
       </div>
 
@@ -973,15 +978,17 @@ export default function ActivitiesPage() {
           activités sur city+address en live. Si une seule ville présente
           dans la base, l'utilisateur voit déjà toutes les activités de
           cette ville par défaut (filtre vide). */}
-      <div className="max-w-md mx-auto mb-10">
+      <div className="max-w-md mb-8">
+        <label htmlFor="recherche-activites" className="d218-petit block mb-1.5">Rechercher</label>
         <div className="relative">
-          <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-accent" aria-hidden="true" />
+          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[color:var(--sv-gris)]"><Icone218 nom="lieu" taille={18} /></span>
           <input
+            id="recherche-activites"
             type="search"
             value={citySearch}
             onChange={(e) => setCitySearch(e.target.value)}
             placeholder="Rechercher par ville ou pays…"
-            className="w-full pl-10 pr-4 py-3 rounded-full bg-zinc-900 border border-white/10 text-white placeholder:text-white/40 focus:outline-none focus:border-accent/40 focus:bg-zinc-900/80 transition-colors"
+            className="d218-champ pl-11 pr-11"
             aria-label={t('activities_filter_aria')}
           />
           {citySearch && (
@@ -989,9 +996,9 @@ export default function ActivitiesPage() {
               type="button"
               onClick={() => setCitySearch('')}
               aria-label="Effacer la recherche"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white"
+              className="absolute right-2 top-1/2 -translate-y-1/2 d218-rond !w-10 !h-10 text-[color:var(--sv-gris)]"
             >
-              ×
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
           )}
         </div>
@@ -999,10 +1006,10 @@ export default function ActivitiesPage() {
 
       {loading ? (
         <div className="flex items-center justify-center h-64">
-          <Loader2 className="h-8 w-8 text-accent animate-spin" />
+          <Loader2 className="h-8 w-8 text-[color:var(--sv-gris)] animate-spin" />
         </div>
       ) : (
-        <div className="space-y-16">
+        <div className="space-y-12">
           {partnerNames.map((partnerName) => {
             const partnerActivities = partnerGroups[partnerName];
             const city = partnerActivities[0]?.city;
@@ -1010,22 +1017,22 @@ export default function ActivitiesPage() {
             return (
               <section key={partnerName}>
                 {/* Partner header */}
-                <div className="flex items-center gap-4 mb-6">
-                  <div className="flex-1">
-                    <h2 className="text-2xl font-bold text-white">{partnerName}</h2>
+                <div className="flex items-end gap-4 mb-5">
+                  <div className="flex-1 min-w-0">
+                    <h2 className="d218-titre-2 truncate">{partnerName}</h2>
                     {city && (
-                      <p className="text-sm text-white/40 flex items-center gap-1 mt-1">
-                        <MapPin className="h-3 w-3" /> {city}
+                      <p className="d218-petit flex items-center gap-1 mt-1">
+                        <Icone218 nom="lieu" taille={14} /> {city}
                       </p>
                     )}
                   </div>
-                  <Badge className="bg-accent/10 text-accent border-accent/30 text-xs">
+                  <span className="d218-petit shrink-0">
                     {partnerActivities.length} activité{partnerActivities.length > 1 ? 's' : ''}
-                  </Badge>
+                  </span>
                 </div>
 
                 {/* Activities grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {partnerActivities.map((activity) => (
                     <ActivityCardComponent
                       key={activity.activityId}
@@ -1042,10 +1049,10 @@ export default function ActivitiesPage() {
         </div>
       )}
 
-      <div className="mt-16 text-center border-t border-white/5 pt-12">
-        <p className="text-white/30 text-sm max-w-lg mx-auto">
+      <div className="mt-14 text-center border-t border-[color:var(--sv-filet)] pt-10">
+        <p className="d218-petit max-w-lg mx-auto">
           Les réservations incluent l&apos;accès au studio et l&apos;encadrement par un coach professionnel.
-          Vous êtes partenaire ? <Link href="/partner/register" className="text-accent hover:underline">{t('activities_join_network')}</Link>.
+          Vous êtes partenaire ? <Link href="/partner/register" className="d218-lien">{t('activities_join_network')}</Link>.
         </p>
       </div>
     </div>
