@@ -27,12 +27,16 @@ import { db } from '@/lib/firebase';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
 
-export function NotificationBadge() {
+/**
+ * 218 — le compteur de non-lues, partagé : l'en-tête le lit UNE fois et le donne à ses cloches
+ * et au point posé sur l'icône du menu (téléphone). `actif=false` : aucune écoute ouverte.
+ */
+export function useNotificationsNonLues(actif = true): number {
   const { user } = useAuth();
   const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
-    if (!user?.uid || !db) return;
+    if (!actif || !user?.uid || !db) return;
     const q = query(
       collection(db, 'notifications'),
       where('userId', '==', user.uid),
@@ -47,14 +51,22 @@ export function NotificationBadge() {
           const data = d.data();
           if (!data.dismissedAt) count++;
         });
-        setUnreadCount(count);
+        setUnreadCount((prev) => (prev === count ? prev : count));
       },
       (err) => {
         console.warn('[NotificationBadge] onSnapshot error:', err);
       },
     );
     return () => unsub();
-  }, [user?.uid]);
+  }, [actif, user?.uid]);
+
+  return unreadCount;
+}
+
+/** `nonLues` fourni (en-tête 218) : le badge affiche ce compteur sans ouvrir d'écoute. */
+export function NotificationBadge({ nonLues }: { nonLues?: number } = {}) {
+  const propre = useNotificationsNonLues(nonLues === undefined);
+  const unreadCount = nonLues ?? propre;
 
   const display = unreadCount > 9 ? '9+' : String(unreadCount);
 

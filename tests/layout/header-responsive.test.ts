@@ -80,7 +80,7 @@ faux('D3 l\'ancienne version sans borne a disparu', /className="text-sm text-for
 
 section('E — l\'essentiel reste visible partout');
 vrai('E1 credits', /<CreditsBadge \/>/.test(GROUPE));
-vrai('E2 notifications', /<NotificationBadge \/>/.test(GROUPE));
+vrai('E2 notifications', /<NotificationBadge( nonLues=\{nonLues\})? \/>/.test(GROUPE));
 vrai('E3 langue', /Changer de langue/.test(GROUPE));
 vrai('E4 retour Afroboost', /<RetourAfroboost \/>/.test(SRC));
 vrai('E5 le mini-header mobile garde credits et cloche', /md:hidden sticky top-0 z-40/.test(SRC));

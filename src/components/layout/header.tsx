@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Menu, Bell, Languages, LogOut, Crown, Building } from 'lucide-react';
-import { NotificationBadge } from '@/components/notifications/NotificationBadge';
+import { NotificationBadge, useNotificationsNonLues } from '@/components/notifications/NotificationBadge';
 import { useLanguage } from '@/context/LanguageContext';
 import {
   DropdownMenu,
@@ -39,6 +39,20 @@ function LienMessages() {
     <Link href="/chat" className="d218-rond" aria-label={libelle} title={libelle} data-testid="entete-messages">
       <Icone218 nom="chat" />
     </Link>
+  );
+}
+
+/** 218 — point de non-lues sur l'icône du menu (téléphone : la cloche est rangée dans le menu). */
+function PointNonLues() {
+  return (
+    <>
+      <span
+        aria-hidden="true"
+        data-testid="point-non-lues"
+        className="pointer-events-none absolute top-2 right-2 h-2.5 w-2.5 rounded-full bg-[color:var(--sv-lumiere)] ring-2 ring-[color:var(--sv-encre)]"
+      />
+      <span className="sr-only">Notifications non lues</span>
+    </>
   );
 }
 
@@ -90,6 +104,8 @@ export default function Header() {
   const discoveryEnabled = discoveryMode !== 'disabled';
   const isPartner = usePartenaireActif(isLoggedIn ? user?.email : null);
   // 184 — tiroirs allumés pour ce compte : l'icône du menu ouvre la page « Plus » (sur téléphone, c'est la barre du bas).
+  // 218 — un seul compteur de non-lues pour tout l'en-tête (cloches + point du menu).
+  const nonLues = useNotificationsNonLues(isLoggedIn);
   const avecPlus = tiroirsVisibles(tiroirsPlus, { connecte: isLoggedIn, role: userProfile?.role });
 
   const navLinks = [
@@ -133,8 +149,9 @@ export default function Header() {
   const MenuIntegre = () => (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Menu" data-testid="menu-integre" className="d218-rond hover:bg-transparent">
+        <Button variant="ghost" size="icon" aria-label="Menu" data-testid="menu-integre" className="d218-rond hover:bg-transparent relative">
           <Icone218 nom="menu" />
+          {nonLues > 0 && <PointNonLues />}
           <span className="sr-only">Menu</span>
         </Button>
       </SheetTrigger>
@@ -171,7 +188,7 @@ export default function Header() {
           {isLoggedIn && <AdminMenuLink variant="mobile" />}
           {/* 218 — sur téléphone, la cloche et la langue vivent ici (l'en-tête débordait à 360 px). */}
           <div className="md:hidden px-4 py-3 flex items-center justify-between gap-2 border-t border-[color:var(--sv-filet)] mt-1">
-            {isLoggedIn ? <NotificationBadge /> : <span />}
+            {isLoggedIn ? <NotificationBadge nonLues={nonLues} /> : <span />}
             <div className="flex items-center gap-1" role="group" aria-label="Langue">
               <Languages className="h-4 w-4 text-[color:var(--sv-gris)]" aria-hidden="true" />
               {(['fr', 'en', 'de'] as const).map((code) => (
@@ -235,8 +252,9 @@ export default function Header() {
                   les tiroirs sont allumés) passe ici, dans les DEUX modes, sur téléphone. */}
               {!avecPlus && <MenuIntegre />}
               {avecPlus && (
-                <Link href="/plus" className="d218-rond" aria-label="Plus" data-testid="ouvrir-plus-mobile">
+                <Link href="/plus" className="d218-rond relative" aria-label="Plus" data-testid="ouvrir-plus-mobile">
                   <Icone218 nom="menu" />
+                  {nonLues > 0 && <PointNonLues />}
                 </Link>
               )}
             </div>
@@ -296,7 +314,7 @@ export default function Header() {
         {!loading && isLoggedIn && (
           <div className="flex items-center gap-2 md:hidden">
             <CreditsBadge />
-            <NotificationBadge />
+            <NotificationBadge nonLues={nonLues} />
           </div>
         )}
 
@@ -344,7 +362,7 @@ export default function Header() {
                       </span>
                     )}
                     <CreditsBadge />
-                    <NotificationBadge />
+                    <NotificationBadge nonLues={nonLues} />
                     {isPartner && (
                       <Button variant="ghost" asChild className="hidden xl:flex items-center gap-2 text-accent hover:text-accent/80">
                         <Link href="/partner/offers">
