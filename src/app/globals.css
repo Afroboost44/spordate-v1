@@ -271,7 +271,7 @@ video[controlslist*="nofullscreen"]::-webkit-media-controls-overflow-menu-button
 .d218-barre-espace { height: calc(84px + env(safe-area-inset-bottom, 0px)); }
 /* 218 — hauteur occupée par la barre du bas : les écrans à hauteur fixe (ex. /chat) la retirent pour que leur bas reste visible. */
 :root { --d218-barre-h: calc(84px + env(safe-area-inset-bottom, 0px)); }
-@media (min-width: 900px) { :root { --d218-barre-h: 100px; } }
+@media (min-width: 900px) { :root { --d218-barre-h: 112px; } }
 @media (min-width: 900px) {
   .d218-titre { font-size: 56px; }
   .d218-barre { left: 50%; right: auto; bottom: 16px; transform: translateX(-50%); width: 560px; height: 68px; padding-bottom: 0; border: 1px solid var(--sv-filet); border-radius: 20px; }
