@@ -4,6 +4,14 @@ import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { SpordateurLogo } from '@/components/SpordateurLogo';
+import { EN_MODE_INTEGRE } from '@/lib/bridge/destination';
+
+/** 241 — UNE SEULE fenêtre d'installation : celle d'Afroboost. Sous afroboost.com/rencontre
+ *  (mode intégré), Rencontre ne propose plus sa propre installation (« Installer Spordateur »
+ *  faisait doublon avec celle de l'espace membre). L'événement natif reste capté (preventDefault)
+ *  pour que le navigateur n'affiche pas non plus sa propre mini-barre d'installation.
+ *  En accès direct (domaine propre de Rencontre), le bandeau est inchangé. */
+const BANDEAU_INSTALLATION_ACTIF = !EN_MODE_INTEGRE;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let deferredPrompt: any = null;
@@ -598,7 +606,7 @@ export default function PWARegister() {
           <SpordateurLogo className="h-24 w-24 text-accent" />
         </div>
         <h1 style={{ color: 'var(--accent-color)', fontSize: 36, fontWeight: 700, margin: 0, letterSpacing: -0.5 }}>
-          Spordateur
+          Rencontre
         </h1>
         <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 15, marginTop: 8 }}>
           Rencontres sportives en Suisse
@@ -617,7 +625,9 @@ export default function PWARegister() {
   // jamais ensemble, et partagent la même mise en page, le même repli et le même refus.
   // Repli : le bandeau se réduit à une pastille (mémorisé pour la session).
   // Refus : « Ne plus proposer » / × écrit le délai commun (IOS_BANNER_DISMISS_KEY, 7 jours).
-  const variante: 'natif' | 'ios' | 'android' | null = showInstall
+  const variante: 'natif' | 'ios' | 'android' | null = !BANDEAU_INSTALLATION_ACTIF
+    ? null
+    : showInstall
     ? 'natif'
     : showIOSBanner
       ? 'ios'

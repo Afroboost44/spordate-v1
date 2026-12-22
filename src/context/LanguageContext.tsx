@@ -137,7 +137,7 @@ const defaultTranslations: any = {
     countdown_phase_ended: "Terminé",
     countdown_started: "Démarré",
     // PWA install banner (c25 NEW)
-    pwa_install_title: "Installer Spordateur",
+    pwa_install_title: "Installer Rencontre",
     pwa_install_subtitle: "Accès rapide depuis ton écran d'accueil",
     pwa_install_button: "Installer",
     // Fix #204 — toast affiché 2s avant le reload auto quand un nouveau SW prend la main
@@ -2053,7 +2053,7 @@ invited_banner_title: "Invitation acceptée 🎉",
     countdown_phase_ended: "Ended",
     countdown_started: "Started",
     // PWA install
-    pwa_install_title: "Install Spordateur",
+    pwa_install_title: "Install Rencontre",
     pwa_install_subtitle: "Quick access from your home screen",
     pwa_install_button: "Install",
     // Fix #204 — toast shown 2s before auto-reload when a new SW takes over
@@ -3941,7 +3941,7 @@ invited_banner_title: "Invitation accepted 🎉",
     countdown_phase_ended: "Beendet",
     countdown_started: "Gestartet",
     // PWA install
-    pwa_install_title: "Spordateur installieren",
+    pwa_install_title: "Rencontre installieren",
     pwa_install_subtitle: "Schneller Zugriff vom Startbildschirm",
     pwa_install_button: "Installieren",
     // Fix #204 — Toast 2s vor dem automatischen Reload, wenn ein neuer SW übernimmt
