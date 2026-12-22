@@ -43,9 +43,9 @@ v('C3 une suite extérieure est refusée', urlCompteAfroboost(true, '//mechant.i
 const barre = src('components/layout/bottom-nav.tsx');
 const css = src('app/globals.css');
 v('D1 la barre utilise la barre commune 218', /ongletsBarre\(/.test(barre) && /className="d218-barre"/.test(barre));
-v('D2 position fixe + zone sûre', /\.d218-barre \{ position: fixed;[^}]*bottom: calc\(12px \+ env\(safe-area-inset-bottom/.test(css) && /\.d218-barre \{[^}]*env\(safe-area-inset-bottom/.test(css));
-v('D3 marge au bas du contenu (rien caché sous la barre)', /d218-barre-espace/.test(barre) && /\.d218-barre-espace \{ height: var\(--d218-barre-h\)/.test(css) && /--d218-barre-h: calc\(80px/.test(css));
-v('D4 260 : la barre du site (4 colonnes égales, carte flottante, 656 px centrée sur ordinateur)', !/md:hidden/.test(barre) && /\.d218-barre \{[^}]*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\); padding: 8px 4px 10px/.test(css) && /min-width: 1024px\) \{ \.d218-barre \{ left: 50%; right: auto; width: 656px/.test(css));
+v('D2 position fixe + zone sûre', /\.d218-barre \{ position: fixed;[^}]*bottom: 0;/.test(css) && /\.d218-barre \{[^}]*env\(safe-area-inset-bottom/.test(css) && /\.d218-barre \{[^}]*env\(safe-area-inset-bottom/.test(css));
+v('D3 marge au bas du contenu (rien caché sous la barre)', /d218-barre-espace/.test(barre) && /\.d218-barre-espace \{ height: var\(--d218-barre-h\)/.test(css) && /--d218-barre-h: calc\(64px/.test(css));
+v('D4 260 : la barre du site (sans cadre, 4 colonnes de 120 px au plus, centrées, téléphone et ordinateur)', !/md:hidden/.test(barre) && /\.d218-barre \{[^}]*grid-template-columns: repeat\(4, minmax\(0, 120px\)\);[^}]*justify-content: center/.test(css) && /\.d218-barre \{[^}]*border: 0; background: var\(--sv-encre\)/.test(css));
 v('D5 onglet courant annoncé (aria-current)', /aria-current=\{/.test(barre));
 v('D6 aucune couleur en dur ni émoji dans la barre', !/#[0-9a-f]{6}/i.test(barre) && !EMOJI.test(barre));
 v('D7 les pages d’afroboost.com s’ouvrent par un lien ordinaire, pas le routeur', /<a\b[\s\S]{0,80}href=\{o\.href\}/.test(barre));

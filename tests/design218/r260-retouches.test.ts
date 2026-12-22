@@ -22,8 +22,8 @@ v('7a onglet : « Rencontre · Afroboost » en mode intégré', /EN_MODE_INTEGRE
 v('7b plus de « — Spordateur » doublé dans les titres d’onglet des pages', ['app/activities/[id]/page.tsx', 'app/sessions/[sessionId]/page.tsx', 'app/invite/[id]/page.tsx', 'app/sessions/layout.tsx']
   .every((p) => !/^\s*title: [`'][^`']*— Spordateur[`'],/m.test(lire(p))));
 v('8a icônes au trait 2, 22 px, comme le SvgIcon du site', /width=\{22\} height=\{22\}/.test(barre) && /strokeWidth=\{2\}/.test(barre) && !/Icone218/.test(barre));
-v('8b écarts du site : carte flottante 12 px, 4 colonnes, 8/4/10, rayon 20, 656 px sur ordinateur',
-  /left: 12px; right: 12px; bottom: calc\(12px/.test(css) && /padding: 8px 4px 10px/.test(css) && /border-radius: 20px; background: var\(--sv-carte\)/.test(css) && /width: 656px; transform: translateX\(-50%\)/.test(css));
+v('8b écarts du site (256 E13) : collée en bas sans cadre, 4 × 120 px centrées, 6/8/6 (10 sur ordinateur), onglets 52 px',
+  /left: 0; right: 0; bottom: 0;/.test(css) && /repeat\(4, minmax\(0, 120px\)\)/.test(css) && /padding: 6px 8px calc\(6px/.test(css) && /padding: 6px 8px 10px/.test(css) && /min-height: 52px/.test(css) && !/border-radius: 20px; background: var\(--sv-carte\); font-family/.test(css));
 const SITE = '/Users/afroboost/af-259';
 if (existsSync(SITE)) {
   const svg = execSync('git -C ' + SITE + ' show 2b2ecc38:frontend/src/components/SvgIcon.js', { encoding: 'utf8' });
