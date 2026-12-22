@@ -44,7 +44,15 @@ export type UnifiedSocialProfile = {
   city: string;
   canton: string;
   sports: SportPublic[];
+  // 252 — ce que la page profil de Rencontre montre aussi (accroches), pour « Mon profil » de l'espace.
+  profilePrompts: PhrasePublique[];
+  videoPromptUrl: string | null;
+  voicePromptUrl: string | null;
+  voicePromptQuestion: string;
+  voicePromptDuration: number | null;
 };
+
+export type PhrasePublique = { questionId: string; question: string; answer: string };
 
 /**
  * LES SEULS CHAMPS QUI TRAVERSENT. Écrit comme un tableau `const` pour qu'un
@@ -58,6 +66,8 @@ export type UnifiedSocialProfile = {
  */
 export const CHAMPS_SOCIAUX = [
   'displayName', 'photoURL', 'photos', 'bio', 'city', 'canton', 'sports',
+  // 252 — accroches (déjà publiques sur /profile/[uid] de Rencontre)
+  'profilePrompts', 'videoPromptUrl', 'voicePromptUrl', 'voicePromptQuestion', 'voicePromptDuration',
 ] as const;
 
 /**
@@ -116,6 +126,27 @@ function sportsPublics(v: unknown): SportPublic[] {
  * tableau est vide. On ne fabrique aucune URL : on recopie celles de la base,
  * qui pointent sur Firebase Storage et restent valables telles quelles.
  */
+function phrasesPubliques(v: unknown): PhrasePublique[] {
+  if (!Array.isArray(v)) return [];
+  const out: PhrasePublique[] = [];
+  for (const p of v) {
+    if (!p || typeof p !== 'object') continue;
+    const o = p as Record<string, unknown>;
+    const questionId = texte(o.questionId).trim();
+    const question = texte(o.question).trim();
+    const answer = texte(o.answer);
+    if (!questionId || !answer.trim()) continue;
+    out.push({ questionId, question, answer: answer.slice(0, 200) });
+    if (out.length >= 3) break;
+  }
+  return out;
+}
+
+function urlMedia(v: unknown): string | null {
+  const s = texte(v).trim();
+  return /^https?:\/\//i.test(s) ? s : null;
+}
+
 export function versProfilSocial(brut: unknown): UnifiedSocialProfile {
   const u = (brut && typeof brut === 'object') ? (brut as Record<string, unknown>) : {};
   const photoURL = texte(u.photoURL).trim() || null;
@@ -129,6 +160,11 @@ export function versProfilSocial(brut: unknown): UnifiedSocialProfile {
     city: texte(u.city).trim(),
     canton: texte(u.canton).trim(),
     sports: sportsPublics(u.sports),
+    profilePrompts: phrasesPubliques(u.profilePrompts),
+    videoPromptUrl: urlMedia(u.videoPromptUrl),
+    voicePromptUrl: urlMedia(u.voicePromptUrl),
+    voicePromptQuestion: texte(u.voicePromptQuestion).trim().slice(0, 200),
+    voicePromptDuration: typeof u.voicePromptDuration === 'number' && Number.isFinite(u.voicePromptDuration) ? u.voicePromptDuration : null,
   };
 }
 

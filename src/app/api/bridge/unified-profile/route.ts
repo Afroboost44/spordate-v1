@@ -27,7 +27,7 @@ import { getAdminDb } from '@/lib/firebase/admin';
 import { cleIndexEmail, COLLECTION_INDEX } from '@/lib/bridge/identityLink';
 import { emailDepuisJetonProfil } from '@/lib/bridge/jetonProfil';
 import { versProfilSocial, type ReponseProfilUnifie } from '@/lib/bridge/profilSocial';
-import { versEcritureProfil } from '@/lib/bridge/profilSocialEcriture';
+import { versEcritureProfil252 } from '@/lib/bridge/profilSocialEcriture';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -122,8 +122,6 @@ export async function PATCH(req: NextRequest): Promise<NextResponse> {
   if (!email) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 
   // Le corps modifiable, RÉDUIT et VALIDÉ, avant même de toucher la base.
-  const { patch, sansEffet } = versEcritureProfil(corps.profil);
-
   const db = await getAdminDb();
   const emailKey = cleIndexEmail(email);
   let uid = '';
@@ -132,33 +130,43 @@ export async function PATCH(req: NextRequest): Promise<NextResponse> {
     if (snapIndex.exists) uid = String((snapIndex.data() || {}).spordateUid || '').trim();
   } catch { return NextResponse.json({ error: 'unavailable' }, { status: 503 }); }
 
-  // PAS DE LIAISON -> PAS D'ÉCRITURE. On ne crée pas de compte, on ne devine pas
-  // de uid : sans liaison prouvée, il n'y a rien à écrire (fermeture sûre).
   if (!uid) {
     const nonLie: ReponseProfilUnifie = { lie: false, motif: 'non_lie' };
     return NextResponse.json(nonLie, { status: 200 });
   }
 
-  // Rien de valide à écrire : on relit et on renvoie, sans toucher la base.
+  // 252 — on lit le profil AVANT d'écrire : les photos ne peuvent être que réordonnées ou retirées
+  // parmi celles déjà en base, et un profil absent n'est jamais créé par ce pont.
+  const lireProfil = async (): Promise<Record<string, unknown> | null> => {
+    const snapUser = await db.collection(COLLECTION_USERS).doc(uid).get();
+    return snapUser.exists ? ((snapUser.data() || {}) as Record<string, unknown>) : null;
+  };
+  let userDoc: Record<string, unknown> | null = null;
+  try { userDoc = await lireProfil(); } catch { return NextResponse.json({ error: 'unavailable' }, { status: 503 }); }
+  if (!userDoc) {
+    const introuvable: ReponseProfilUnifie = { lie: false, motif: 'introuvable' };
+    return NextResponse.json(introuvable, { status: 200 });
+  }
+
+  const { patch, sansEffet } = versEcritureProfil252(corps.profil, userDoc);
+
   if (!sansEffet) {
     try {
-      // `set(..., {merge:true})` n'écrit QUE les clés présentes dans `patch` —
-      // les trois champs validés, jamais un de plus.
-      await db.collection(COLLECTION_USERS).doc(uid).set(
-        { ...patch, updatedAt: new Date().toISOString() },
-        { merge: true },
-      );
+      const { FieldValue } = await import('firebase-admin/firestore');
+      const ecrit: Record<string, unknown> = { ...patch, updatedAt: new Date().toISOString() };
+      // Retirer une accroche = supprimer le champ, comme l'application (deleteField).
+      if (patch.videoPromptUrl === null) ecrit.videoPromptUrl = FieldValue.delete();
+      if (patch.voicePromptUrl === null) {
+        ecrit.voicePromptUrl = FieldValue.delete();
+        ecrit.voicePromptQuestion = FieldValue.delete();
+        ecrit.voicePromptDuration = FieldValue.delete();
+      }
+      await db.collection(COLLECTION_USERS).doc(uid).set(ecrit, { merge: true });
+      userDoc = await lireProfil();
     } catch {
       return NextResponse.json({ error: 'unavailable' }, { status: 503 });
     }
   }
-
-  // On relit le document et on renvoie le DTO whitelisté — jamais le brut.
-  let userDoc: Record<string, unknown> | null = null;
-  try {
-    const snapUser = await db.collection(COLLECTION_USERS).doc(uid).get();
-    if (snapUser.exists) userDoc = (snapUser.data() || {}) as Record<string, unknown>;
-  } catch { return NextResponse.json({ error: 'unavailable' }, { status: 503 }); }
   if (!userDoc) {
     const introuvable: ReponseProfilUnifie = { lie: false, motif: 'introuvable' };
     return NextResponse.json(introuvable, { status: 200 });

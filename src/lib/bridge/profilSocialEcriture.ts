@@ -30,6 +30,8 @@
  * écrit le résultat — jamais le corps brut.
  */
 
+import { getPromptById, PROMPT_ANSWER_MAX_LENGTH, REQUIRED_PROMPT_COUNT } from '@/lib/profile/prompts';
+
 /** Les sports proposés par l'éditeur Spordateur (`AVAILABLE_SPORTS`), plus les
  *  danses. La casse est normalisée à la comparaison. Une valeur inconnue est
  *  refusée : un champ fermé refuse plutôt que de stocker n'importe quoi. */
@@ -94,6 +96,84 @@ export function versEcritureProfil(brut: unknown): { patch: ProfilModifiable; sa
     }
     patch.sports = out;
   }
+
+  return { patch, sansEffet: Object.keys(patch).length === 0 };
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────────────────────
+ * 252 — « Mon profil » de l'espace membre : photos, phrases d'accroche, accroches vidéo et vocale.
+ * Mêmes règles que l'éditeur de Rencontre ; aucune donnée ne vient d'ailleurs que du profil lui-même :
+ *   - photos      : seulement RÉORDONNER ou RETIRER des photos DÉJÀ dans le profil (jamais une URL
+ *                   venue du navigateur ; l'ajout passe par la route média, qui écrit elle-même) ;
+ *                   photoURL suit la première photo, comme `normalizePhotosForSave` ;
+ *   - phrases     : au plus 3, questionId pris dans le catalogue PROFILE_PROMPTS, question recopiée
+ *                   du catalogue, réponse coupée à 200 caractères, pas deux fois la même question ;
+ *   - accroches   : seulement les RETIRER (`null`) — la vidéo s'ajoute par la route média ;
+ *                   le fichier n'est pas effacé du stockage (comme l'application aujourd'hui).
+ * ───────────────────────────────────────────────────────────────────────────────────────────── */
+
+export const PHOTOS_MAX = 5;
+export const CHAMPS_MODIFIABLES_252 = ['bio', 'city', 'sports', 'photos', 'profilePrompts', 'videoPromptUrl', 'voicePromptUrl'] as const;
+
+export type Phrase = { questionId: string; question: string; answer: string };
+export type ProfilModifiable252 = ProfilModifiable & {
+  photos?: string[];
+  photoURL?: string | null;
+  profilePrompts?: Phrase[];
+  /** null = retirer l'accroche (la route le traduit en suppression du champ). */
+  videoPromptUrl?: null;
+  voicePromptUrl?: null;
+};
+
+function photosActuelles(actuel: Record<string, unknown>): string[] {
+  const out: string[] = [];
+  if (Array.isArray(actuel.photos)) for (const p of actuel.photos) if (typeof p === 'string' && p.trim()) out.push(p.trim());
+  if (out.length === 0 && typeof actuel.photoURL === 'string' && actuel.photoURL.trim()) out.push(actuel.photoURL.trim());
+  return out;
+}
+
+/**
+ * LE FILTRE D'ÉCRITURE 252. `actuel` = le document users/{uid} tel qu'il est en base (lu par la route
+ * AVANT d'écrire) : c'est lui qui borne les photos. Rend uniquement des champs validés.
+ */
+export function versEcritureProfil252(brut: unknown, actuel: Record<string, unknown>): { patch: ProfilModifiable252; sansEffet: boolean } {
+  const { patch: base } = versEcritureProfil(brut);
+  const o = (brut && typeof brut === 'object') ? (brut as Record<string, unknown>) : {};
+  const patch: ProfilModifiable252 = { ...base };
+
+  if (Array.isArray(o.photos)) {
+    const permises = new Set(photosActuelles(actuel || {}));
+    const vues = new Set<string>();
+    const out: string[] = [];
+    for (const p of o.photos) {
+      const u = typeof p === 'string' ? p.trim() : '';
+      if (!u || vues.has(u) || !permises.has(u)) continue;
+      vues.add(u); out.push(u);
+      if (out.length >= PHOTOS_MAX) break;
+    }
+    patch.photos = out;
+    patch.photoURL = out[0] || null;
+  }
+
+  if (Array.isArray(o.profilePrompts)) {
+    const vues = new Set<string>();
+    const out: Phrase[] = [];
+    for (const x of o.profilePrompts) {
+      if (!x || typeof x !== 'object') continue;
+      const e = x as Record<string, unknown>;
+      const id = typeof e.questionId === 'string' ? e.questionId.trim() : '';
+      const cat = id ? getPromptById(id) : null;
+      const answer = typeof e.answer === 'string' ? e.answer.trim().slice(0, PROMPT_ANSWER_MAX_LENGTH) : '';
+      if (!cat || !answer || vues.has(id)) continue;
+      vues.add(id); out.push({ questionId: id, question: cat.text, answer });
+      if (out.length >= REQUIRED_PROMPT_COUNT) break;
+    }
+    // On n'efface jamais les phrases par un envoi vide ou illisible : aucune perte.
+    if (out.length > 0) patch.profilePrompts = out;
+  }
+
+  if (o.videoPromptUrl === null) patch.videoPromptUrl = null;
+  if (o.voicePromptUrl === null) patch.voicePromptUrl = null;
 
   return { patch, sansEffet: Object.keys(patch).length === 0 };
 }

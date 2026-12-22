@@ -90,7 +90,9 @@ faux('C3 un IBAN ajouté par erreur ne sort pas', JSON.stringify(avecNouveauSecr
 section('D — PROFIL PARTIEL OU VIDE : DTO SAIN (K, L du GO)');
 const vide = versProfilSocial({});
 egal('D1 tout vide → structure stable', vide,
-  { displayName: '', photoURL: null, photos: [], bio: '', city: '', canton: '', sports: [] });
+  { displayName: '', photoURL: null, photos: [], bio: '', city: '', canton: '', sports: [],
+    // 252 — accroches ajoutées à la liste blanche de lecture
+    profilePrompts: [], videoPromptUrl: null, voicePromptUrl: null, voicePromptQuestion: '', voicePromptDuration: null });
 const sansPhotos = versProfilSocial({ displayName: 'X', photoURL: 'https://s/p.jpg' });
 egal('D2 photoURL seul → photos = [photoURL]', sansPhotos.photos, ['https://s/p.jpg']);
 const photosSales = versProfilSocial({ photos: ['ok', '', null, 42, '  ', 'ok2'] });
@@ -196,11 +198,11 @@ faux('L3 le corps ne fournit jamais le uid',
 vrai('L4 sans liaison → pas d\'écriture (fermeture sûre)',
   /if \(!uid\) \{[\s\S]{0,120}non_lie/.test(ROUTE.slice(ROUTE.indexOf('export async function PATCH'))));
 vrai('L5 l\'écriture passe par le filtre, jamais le corps brut',
-  /versEcritureProfil\(corps\.profil\)/.test(ROUTE));
+  /versEcritureProfil252\(corps\.profil, userDoc\)/.test(ROUTE));
 faux('L6 aucun set/update du corps brut',
   /\.(set|update)\(\s*corps/.test(ROUTE));
 vrai('L7 le merge n\'écrit que le patch validé + updatedAt',
-  /\.set\(\s*\{ \.\.\.patch, updatedAt/.test(ROUTE));
+  /const ecrit: Record<string, unknown> = \{ \.\.\.patch, updatedAt/.test(ROUTE) && /\.set\(ecrit, \{ merge: true \}\)/.test(ROUTE));
 vrai('L8 la réponse repasse par la liste blanche de lecture',
   (ROUTE.match(/versProfilSocial\(userDoc\)/g) || []).length >= 2);
 
