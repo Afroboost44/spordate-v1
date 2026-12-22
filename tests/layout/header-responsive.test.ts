@@ -22,6 +22,11 @@
  *   E. l'essentiel reste visible à toutes les largeurs
  *   F. la portée : rien d'autre n'a bougé
  *
+ * 241 — EN-TÊTE RÉDUIT (connecté) : retour + titre + 2 actions (messages + menu). Les trois
+ * boutons libellés, les crédits, la cloche, la langue et le nom ne sont plus dans la barre :
+ * ils vivent dans le MÊME menu (MenuIntegre), dans les deux modes. Les sections A, C, D, E et
+ * F2 ont été réécrites en conséquence ; B (rien n'est retiré) est inchangée et reste la garde.
+ *
  * Aucune action réelle : ce banc ne lit que du texte source.
  */
 
@@ -43,12 +48,12 @@ const D = SRC.indexOf('<div className="hidden items-center space-x-2 md:flex">')
 const F = D >= 0 ? SRC.indexOf('<Sheet>', D) : -1;
 const GROUPE = D >= 0 && F > D ? SRC.slice(D, F) : '';
 
-section('A — les boutons libelles sont reserves au large (xl)');
+section('A — 241 : plus aucun bouton libelle dans la barre (connecte)');
 vrai('A0 le groupe d\'actions est lisible', GROUPE.length > 0);
-vrai('A1 Espace Partenaire a partir de xl', /className="hidden xl:flex items-center gap-2 text-accent/.test(GROUPE));
-vrai('A2 Console admin a partir de xl', /<span className="hidden xl:flex">[\s\S]{0,60}<AdminMenuLink variant="desktop" \/>/.test(GROUPE));
-vrai('A3 Deconnexion a partir de xl', /onClick=\{handleLogout\} className="hidden xl:flex items-center gap-2"/.test(GROUPE));
-faux('A4 plus aucun bouton libelle visible des md', /<Button variant="ghost" onClick=\{handleLogout\} className="flex items-center gap-2">/.test(GROUPE));
+faux('A1 Espace Partenaire n\'est plus dans la barre', /header_partner_space|href="\/partner\/offers"/.test(GROUPE));
+faux('A2 Console admin n\'est plus dans la barre', /<AdminMenuLink variant="desktop" \/>/.test(GROUPE));
+faux('A3 Deconnexion n\'est plus dans la barre', /onClick=\{handleLogout\}/.test(GROUPE));
+vrai('A4 connecte : messages + menu seulement', /\{isLoggedIn && <LienMessages \/>\}/.test(GROUPE) && /\{isLoggedIn && !avecPlus && <MenuIntegre \/>\}/.test(GROUPE));
 
 section('B — rien n\'est retire : le menu porte les trois');
 const MI_D = SRC.indexOf('const MenuIntegre = () => (');
@@ -65,29 +70,27 @@ vrai('B6 Sheet autonome → Deconnexion', /onClick=\{handleLogout\}/.test(SHEET)
 vrai('B7 Sheet autonome → langue', /settings_section_language/.test(SHEET));
 vrai('B8 la variante mobile d\'AdminMenuLink existe toujours', /Console admin/.test(ADMIN));
 
-section('C — un seul menu par mode, jamais deux');
-vrai('C1 le Sheet historique ne s\'ouvre qu\'en mode autonome', /\$\{EN_MODE_INTEGRE \? 'hidden' : 'flex xl:hidden'\} items-center/.test(SRC));
+section('C — un seul menu, jamais deux');
+vrai('C1 le Sheet historique ne s\'ouvre plus qu\'hors connexion, en mode autonome', /\$\{EN_MODE_INTEGRE \|\| isLoggedIn \? 'hidden' : 'flex xl:hidden'\} items-center/.test(SRC));
 faux('C2 il n\'est plus code mort', /<div className="md:hidden flex items-center">/.test(SRC));
-vrai('C3 MenuIntegre reste le menu du mode integre', /\{EN_MODE_INTEGRE && isLoggedIn && !avecPlus && <MenuIntegre \/>\}/.test(GROUPE));
+vrai('C3 MenuIntegre est le menu des deux modes une fois connecte', /\{isLoggedIn && !avecPlus && <MenuIntegre \/>\}/.test(GROUPE));
+faux('C4 aucun reste de condition « mode integre seulement » sur le menu', /\{EN_MODE_INTEGRE && isLoggedIn && !avecPlus && <MenuIntegre \/>\}/.test(GROUPE));
 
-section('D — un nom long ne pousse plus le header');
-vrai('D1 le nom est borne en largeur', /max-w-\[10rem\] truncate/.test(GROUPE));
-// MESURE : a `lg` (1024) le groupe d'un compte partenaire+admin fait 861 px et
-// debordait encore de 90 px. Le seuil doit etre `xl`.
-faux('D4 aucun reste de seuil `lg` sur les boutons libelles', /hidden lg:(flex|inline-block)/.test(GROUPE));
-vrai('D2 il reste lisible en entier au survol', /title=\{user\.displayName\}/.test(GROUPE));
-faux('D3 l\'ancienne version sans borne a disparu', /className="text-sm text-foreground\/60 hidden lg:inline">/.test(GROUPE));
+section('D — le nom ne pousse plus rien : il est dans le menu, coupe');
+faux('D1 le nom n\'est plus dans la barre', /user\.displayName/.test(GROUPE));
+vrai('D2 le menu coupe le nom au lieu de pousser', /<p className="text-sm font-medium truncate">\{user\.displayName\}<\/p>/.test(MENU_INTEGRE));
 
-section('E — l\'essentiel reste visible partout');
-vrai('E1 credits', /<CreditsBadge \/>/.test(GROUPE));
-vrai('E2 notifications', /<NotificationBadge( nonLues=\{nonLues\})? \/>/.test(GROUPE));
-vrai('E3 langue', /Changer de langue/.test(GROUPE));
+section('E — l\'essentiel reste atteignable');
+vrai('E1 credits dans le menu', /<CreditsBadge \/>/.test(MENU_INTEGRE));
+vrai('E2 notifications dans le menu, a toutes les largeurs', /<NotificationBadge nonLues=\{nonLues\} \/>/.test(MENU_INTEGRE) && !/<div className="md:hidden px-4 py-3/.test(MENU_INTEGRE));
+vrai('E3 langue dans le menu', /menu-langue-\$\{code\}/.test(MENU_INTEGRE));
+vrai('E3b hors connexion, la langue reste dans la barre', /Changer de langue/.test(GROUPE));
 vrai('E4 retour Afroboost', /<RetourAfroboost \/>/.test(SRC));
-vrai('E5 le mini-header mobile garde credits et cloche', /md:hidden sticky top-0 z-40/.test(SRC));
+vrai('E5 le mini-header mobile existe toujours', /md:hidden sticky top-0 z-40/.test(SRC));
 
 section('F — LA PORTEE : rien d\'autre n\'a bouge');
 vrai('F1 le header desktop garde son seuil d\'apparition', /className="hidden md:block sticky top-0 z-50/.test(SRC));
-vrai('F2 la nav du mode integre reste masquee', /\$\{EN_MODE_INTEGRE \? 'hidden' : 'hidden md:flex'\}/.test(SRC));
+vrai('F2 la nav reste masquee en mode integre et une fois connecte', /\$\{EN_MODE_INTEGRE \|\| isLoggedIn \? 'hidden' : 'hidden md:flex'\}/.test(SRC));
 vrai('F3 la deconnexion passe toujours par le meme appel', (SRC.match(/handleLogout/g) || []).length >= 3);
 faux('F4 aucun second composant de navigation cree', /function\s+(NouvelleNav|TabletNav|MenuTablette)/.test(SRC));
 

@@ -159,10 +159,16 @@ export default function Header() {
         <SheetHeader>
           <SheetTitle className="sr-only">Menu</SheetTitle>
         </SheetHeader>
-        {isLoggedIn && user?.displayName && (
-          <div className="px-4 pb-4 mb-2 border-b border-border/20">
-            <p className="text-sm font-medium truncate">{user.displayName}</p>
-            <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+        {isLoggedIn && (
+          <div className="px-4 pb-4 mb-2 border-b border-[color:var(--sv-filet)] flex items-center justify-between gap-3">
+            {user?.displayName ? (
+              <div className="min-w-0">
+                <p className="text-sm font-medium truncate">{user.displayName}</p>
+                <p className="text-xs text-[color:var(--sv-gris)] truncate">{user.email}</p>
+              </div>
+            ) : <span />}
+            {/* 241 — en-tête réduit : les crédits passent dans le menu (téléphone et ordinateur). */}
+            <span data-testid="menu-credits" className="shrink-0"><CreditsBadge /></span>
           </div>
         )}
         <nav className="flex flex-col text-base">
@@ -186,8 +192,9 @@ export default function Header() {
             </Link>
           )}
           {isLoggedIn && <AdminMenuLink variant="mobile" />}
-          {/* 218 — sur téléphone, la cloche et la langue vivent ici (l'en-tête débordait à 360 px). */}
-          <div className="md:hidden px-4 py-3 flex items-center justify-between gap-2 border-t border-[color:var(--sv-filet)] mt-1">
+          {/* 218 — sur téléphone, la cloche et la langue vivent ici (l'en-tête débordait à 360 px).
+              241 — en-tête réduit : c'est vrai aussi sur ordinateur, à toutes les largeurs. */}
+          <div className="px-4 py-3 flex items-center justify-between gap-2 border-t border-[color:var(--sv-filet)] mt-1">
             {isLoggedIn ? <NotificationBadge nonLues={nonLues} /> : <span />}
             <div className="flex items-center gap-1" role="group" aria-label="Langue">
               <Languages className="h-4 w-4 text-[color:var(--sv-gris)]" aria-hidden="true" />
@@ -244,8 +251,8 @@ export default function Header() {
               </Link>
             </div>
             <div className="flex items-center gap-0.5">
-              <CreditsBadge />
-              {/* 218 — téléphone : la cloche et la langue sont rangées dans le menu (mesure à 360 px). */}
+              {/* 241 — en-tête réduit : 2 actions visibles (messages + menu) ; crédits, cloche et
+                  langue sont rangés dans le menu (218 : mesure à 360 px). */}
               <LienMessages />
               <span data-entete-points="mobile" className="contents" />
               {/* 218 — la barre du bas est devenue la barre commune : le menu (ou « Plus » si
@@ -286,7 +293,9 @@ export default function Header() {
               au profil, un match ouvre le chat, une offre mène à la
               réservation). Seule la barre de navigation est retirée, et
               seulement ici. En mode autonome, elle est intacte. */}
-          <nav className={`${EN_MODE_INTEGRE ? 'hidden' : 'hidden md:flex'} items-center space-x-6 text-sm font-medium`}>
+          {/* 241 — en-tête réduit : connecté, ces liens vivent dans le menu et la barre du bas.
+              La nav ne porte donc plus rien (elle n'affichait déjà rien hors connexion). */}
+          <nav className={`${EN_MODE_INTEGRE || isLoggedIn ? 'hidden' : 'hidden md:flex'} items-center space-x-6 text-sm font-medium`}>
             {!EN_MODE_INTEGRE && isLoggedIn && navLinks.map((link) => (
               <Link
                 key={link.href}
@@ -321,83 +330,41 @@ export default function Header() {
         <div className="hidden items-center space-x-2 md:flex">
             {isLoggedIn && <LienMessages />}
             <span data-entete-points="ordi" className="contents" />
-            {EN_MODE_INTEGRE && isLoggedIn && !avecPlus && <MenuIntegre />}
+            {/* 241 — EN-TÊTE RÉDUIT : retour + titre + 2 actions (messages + menu). Tout le reste
+                (crédits, cloche, langue, Espace Partenaire, Console admin, Déconnexion) est rangé
+                dans le MÊME menu, dans les deux modes — rien n'est retiré (règle F1). Avec les
+                tiroirs (184), « Plus » joue ce rôle : /plus porte crédits, alertes, réglages
+                (langue), espace partenaire, admin et déconnexion. */}
+            {isLoggedIn && !avecPlus && <MenuIntegre />}
             {isLoggedIn && avecPlus && (
-              <Button variant="ghost" size="icon" asChild>
-                <Link href="/plus" aria-label="Plus" data-testid="ouvrir-plus"><Menu className="h-5 w-5" /></Link>
-              </Button>
+              <Link href="/plus" className="d218-rond relative" aria-label="Plus" data-testid="ouvrir-plus">
+                <Icone218 nom="menu" />
+                {nonLues > 0 && <PointNonLues />}
+              </Link>
             )}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon">
-                  <Languages className="h-5 w-5" />
-                  <span className="sr-only">Changer de langue</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => setLanguage('fr')}>
-                  Français
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setLanguage('en')}>
-                  English
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setLanguage('de')}>
-                  Deutsch
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
 
-            {/* --- Auth-dependent UI --- */}
-            {!loading && isLoggedIn ? (
+            {/* --- Hors connexion : langue + connexion + inscription (inchangé) --- */}
+            {!loading && !isLoggedIn ? (
                 <>
-                    {user?.displayName && (
-                      // F1 — un nom long ne casse plus rien : il se coupe,
-                      // il ne pousse pas. Sans `max-w`, « Association Sportive
-                      // et Culturelle de … » elargissait le groupe a l'infini.
-                      <span
-                        className="text-sm text-foreground/60 hidden xl:inline-block max-w-[10rem] truncate align-middle"
-                        title={user.displayName}
-                      >
-                        {user.displayName}
-                      </span>
-                    )}
-                    <CreditsBadge />
-                    <NotificationBadge nonLues={nonLues} />
-                    {isPartner && (
-                      <Button variant="ghost" asChild className="hidden xl:flex items-center gap-2 text-accent hover:text-accent/80">
-                        <Link href="/partner/offers">
-                          <Building className="h-4 w-4" />
-                          Espace Partenaire
-                        </Link>
-                      </Button>
-                    )}
-                    {/* F1 — LES TROIS BOUTONS LIBELLES NE S'AFFICHENT QU'A
-                        PARTIR DE `lg`. Mesure en production : pour un compte
-                        partenaire ET admin, ce groupe reclame 715 px des 768 —
-                        avec « ← Afroboost / Rencontres » a gauche, la barre
-                        depassait de 200 px a 768, 148 a 820, 39 a 1024. Aucun
-                        d'eux ne cede : ce sont des `whitespace-nowrap`.
-                        ⚠️ `xl` (1280) ET NON `lg` (1024). Premiere tentative :
-                        `lg`. Mesure en production APRES coup : 768, 820 et 900
-                        etaient reparees, mais 1024 debordait encore de 90 px —
-                        a ce seuil les trois boutons reapparaissent d'un coup et
-                        le groupe reclame 861 px, auxquels s'ajoute le bloc de
-                        gauche. Il faut ~1110 px pour les tenir ; 1280 les tient
-                        avec de la marge (mesure : 1269 sur 1280).
-                        RIEN N'EST RETIRE : en dessous de 1280 les trois vivent
-                        dans le menu deja present — `MenuIntegre` en mode
-                        integre, le Sheet historique en mode autonome. C'est le
-                        MEME menu, pas une seconde navigation. */}
-                    <span className="hidden xl:flex">
-                      <AdminMenuLink variant="desktop" />
-                    </span>
-                    <Button variant="ghost" onClick={handleLogout} className="hidden xl:flex items-center gap-2">
-                      <LogOut className="h-4 w-4" />
-                      {t('nav_logout') || "Déconnexion"}
-                    </Button>
-                </>
-            ) : !loading ? (
-                <>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon">
+                          <Languages className="h-5 w-5" />
+                          <span className="sr-only">Changer de langue</span>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => setLanguage('fr')}>
+                          Français
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setLanguage('en')}>
+                          English
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setLanguage('de')}>
+                          Deutsch
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                     <Button variant="ghost" asChild>
                         <Link href="/login">{t('nav_login') || "Connexion"}</Link>
                     </Button>
@@ -414,7 +381,7 @@ export default function Header() {
             donc le menu tablette — EN MODE AUTONOME UNIQUEMENT : en mode
             integre `MenuIntegre` occupe deja ce role, et en afficher deux
             ferait exactement la seconde navigation qu'on veut eviter. */}
-        <div className={`${EN_MODE_INTEGRE ? 'hidden' : 'flex xl:hidden'} items-center`}>
+        <div className={`${EN_MODE_INTEGRE || isLoggedIn ? 'hidden' : 'flex xl:hidden'} items-center`}>
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon">

@@ -72,8 +72,10 @@ v('F4 icônes au trait, sans émoji ni couleur en dur', /stroke="currentColor"/.
   const chat = readFileSync(join(__dirname, '..', '..', 'src', 'app', 'chat', 'page.tsx'), 'utf8');
   const h = readFileSync(join(__dirname, '..', '..', 'src', 'components', 'layout', 'header.tsx'), 'utf8');
   v('G1 /chat retire la hauteur de la barre (zone de saisie visible)', /--d218-barre-h:/.test(css) && /h-\[calc\(100dvh-4rem-var\(--d218-barre-h\)\)\]/.test(chat));
-  const ligne = h.slice(h.indexOf('<CreditsBadge />'), h.indexOf('data-entete-points="mobile"'));
-  v('G2 téléphone : cloche et langue rangées dans le menu, nom masqué sous 400 px', !/NotificationBadge/.test(ligne) && /menu-langue-\$\{code\}/.test(h) && /hidden min-\[400px\]:inline/.test(h));
+  // 241 — en-tête réduit : la ligne d'actions du téléphone ne porte plus que messages + menu.
+  const debut = h.indexOf('md:hidden sticky top-0 z-40');
+  const ligne = h.slice(debut, h.indexOf('data-entete-points="mobile"'));
+  v('G2 téléphone : crédits, cloche et langue rangées dans le menu, nom masqué sous 400 px', debut > 0 && !/NotificationBadge|<CreditsBadge/.test(ligne) && /menu-langue-\$\{code\}/.test(h) && /hidden min-\[400px\]:inline/.test(h));
 }
 console.log(`\n${ok} PASS · ${ko} FAIL`);
 process.exit(ko ? 1 : 0);
