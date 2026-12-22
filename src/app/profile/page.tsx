@@ -13,7 +13,7 @@ import {
   Camera, MapPin, Save, Loader2, Plus, X, CheckCircle, Gift, Copy, CreditCard, TrendingUp, ArrowRight, LogOut, Shield, MessageSquareQuote, Sparkles, UserCircle, AudioLines, Video
 } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/AuthContext";
 import { updateUser, updateUserAiOptIn, getUser } from "@/services/firestore";
@@ -41,6 +41,7 @@ import { Switch } from "@/components/ui/switch";
 import { DANCE_ACTIVITIES, DANCE_LEVELS } from "@/types/firestore";
 import type { DanceCategory, DanceLevel } from "@/types/firestore";
 import { useRedirectionProfilEspace, DepartVersEspace } from '@/components/profile/RedirectionProfilEspace';
+import { adresseMonProfil, lireAdresseRetour } from '@/lib/bridge/retourOrigine';
 import BackButton from '@/components/BackButton';
 import { useLanguage } from '@/context/LanguageContext';
 import { MenuPoints } from '@/components/design218/MenuPoints';
@@ -82,8 +83,15 @@ export default function ProfilePage() {
   const { toast } = useToast();
   const { user, userProfile, refreshProfile } = useAuth();
   const { t } = useLanguage();
-  // 252 — « Mon profil » dans l'espace membre (drapeau, mode intégré) : départ vers l'espace.
-  const departVersEspace = useRedirectionProfilEspace();
+  // 252 — décision du coach (22/12) : photos et accroches dans « Mon profil » de l'espace membre ;
+  // le reste (infos sensibles, identité, danses, accroche vocale, parrainage, confidentialité) se
+  // modifie SEULEMENT ici, dans « Infos Rencontre » (/profile/infos) — même écran, sans les parties
+  // déjà dans l'espace : aucune page en double, aucune fonction perdue.
+  const infosRencontre = /\/profile\/infos\/?$/.test(usePathname() || '');
+  // « Mon profil » (/profile) part vers l'espace ; « Infos Rencontre » reste ici.
+  const departVersEspace = useRedirectionProfilEspace(!infosRencontre);
+  const [adresseEspace, setAdresseEspace] = useState<string | null>(null);
+  useEffect(() => { if (infosRencontre) setAdresseEspace(adresseMonProfil(lireAdresseRetour())); }, [infosRencontre]);
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
   // Fix #163 — flag de navigation pour montrer un loader pendant le save
@@ -106,6 +114,7 @@ export default function ProfilePage() {
   // BUG #78 — Modal aperçu profil public (live preview depuis les states courants).
   const [previewOpen, setPreviewOpen] = useState(false);
   const [edition, setEdition] = useState(false); // 218 — édition repliée par défaut (maquette re-3)
+  const editionOuverte = edition || infosRencontre; // 252 — « Infos Rencontre » : tout est déjà ouvert
   // BUG #86 — Autosave : indique l'état de sauvegarde auto en bas de page.
   const [autoSaveState, setAutoSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
@@ -384,14 +393,14 @@ export default function ProfilePage() {
         if (v === undefined || v === null || v === '') continue;
         cleanedExtras[k] = v;
       }
+      // 252 — « Infos Rencontre » n'écrit JAMAIS ce qui se modifie dans l'espace (bio, ville, photos) :
+      // une valeur chargée plus tôt ne peut donc pas écraser une modification faite là-bas.
       await updateUser(user.uid, {
         displayName: displayName.trim(),
-        bio: bio.trim(),
-        city,
+        ...(infosRencontre ? {} : { bio: bio.trim(), city }),
         gender,
         sports: sportsEntries,
-        photoURL: normalized.photoURL,
-        photos: normalized.photos,
+        ...(infosRencontre ? {} : { photoURL: normalized.photoURL, photos: normalized.photos }),
         onboardingComplete: true,
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         profileExtras: cleanedExtras as any,
@@ -489,6 +498,8 @@ export default function ProfilePage() {
       // les valeurs Firestore existantes via le merge).
       if (displayName.trim()) payload.displayName = displayName.trim();
       if (city) payload.city = city;
+      // 252 — « Infos Rencontre » : jamais bio, ville ni photos (ils se modifient dans l'espace).
+      if (infosRencontre) { delete payload.bio; delete payload.city; delete payload.photos; delete payload.photoURL; }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       await updateUser(user.uid, payload as any);
     } catch (err) {
@@ -591,7 +602,9 @@ export default function ProfilePage() {
             </Avatar>
           </div>
           <div className="min-w-0">
-            <h1 className="d218-titre !text-[34px] md:!text-[44px] truncate">{displayName || 'Mon Profil'}</h1>
+            <h1 className="d218-titre !text-[34px] md:!text-[44px] truncate" data-testid={infosRencontre ? 'infos-rencontre-titre' : undefined}>
+              {infosRencontre ? t('d218_infos_titre') : (displayName || 'Mon Profil')}
+            </h1>
             <p className="d218-petit flex items-center gap-1.5 mt-1">
               <Icone218 nom="bouclier" taille={18} />
               <span>
@@ -602,10 +615,19 @@ export default function ProfilePage() {
           </div>
         </div>
 
+        {infosRencontre && (
+          <p className="d218-petit" data-testid="infos-rencontre-explication">{t('d218_infos_sous_titre')}</p>
+        )}
         <div className="flex flex-wrap items-center gap-3">
+          {infosRencontre ? (
+            adresseEspace && (
+              <a href={adresseEspace} className="d218-pilule-2" data-testid="infos-vers-espace">{t('d218_infos_vers_espace')}</a>
+            )
+          ) : (
           <button type="button" onClick={() => setEdition((e) => !e)} className="d218-pilule-2" aria-expanded={edition} data-testid="modifier-profil">
             {edition ? t('d218_profil_fermer_edition') : t('d218_profil_modifier')}
           </button>
+          )}
           <button type="button" onClick={() => setPreviewOpen(true)} className="d218-pilule-2">
             {t('profile_preview_button')}
           </button>
@@ -677,7 +699,7 @@ export default function ProfilePage() {
         <ProfilePremiumCard isPremium={!!userProfile?.isPremium} />
 
         {/* 218 — l'édition complète, repliée tant qu'on n'a pas touché « Modifier mon profil » */}
-        {edition && (
+        {editionOuverte && (
           <div className="space-y-6" data-testid="edition-profil">
 
         {/* Médias du profil — drag-and-drop (photos + accroches audio/vidéo).
@@ -689,9 +711,9 @@ export default function ProfilePage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Camera className="h-5 w-5" />
-              {t('arranger_title')}
+              {infosRencontre ? t('d218_infos_ordre_vocale') : t('arranger_title')}
             </CardTitle>
-            <p className="text-xs text-gray-500">{t('arranger_subtitle')}</p>
+            <p className="text-xs text-gray-500">{infosRencontre ? t('d218_infos_ordre_vocale_sous_titre') : t('arranger_subtitle')}</p>
           </CardHeader>
           <CardContent>
             <input
@@ -714,6 +736,7 @@ export default function ProfilePage() {
               onEditVoice={() => setVoicePromptModalOpen(true)}
               onEditVideo={() => setVideoPromptModalOpen(true)}
               uploadingPhoto={uploadingPhoto}
+              ordreEtVocaleSeulement={infosRencontre}
             />
           </CardContent>
         </Card>
@@ -732,6 +755,7 @@ export default function ProfilePage() {
                 placeholder={t('profile_first_name_placeholder')}
               />
             </div>
+            {!infosRencontre && (<>
             <div className="space-y-2">
               <label className="text-sm text-gray-400">{t('profile_bio_label')}</label>
               <Textarea
@@ -759,6 +783,7 @@ export default function ProfilePage() {
                 </select>
               </div>
             </div>
+            </>)}
             <div className="space-y-2">
               <label className="text-sm text-gray-400">{t('profile_gender_label')}</label>
               <div className="flex gap-2">
@@ -862,8 +887,9 @@ export default function ProfilePage() {
 
         {/* BUG #70 — SECTION 3 RÉPONSES PROFIL (style Hinge prompts).
             Affiche les 3 prompts répondus (lecture seule ici) + CTA vers
-            /onboard/prompts qui réutilise le picker complet pour modifier. */}
-        <Card className="d218-carte">
+            /onboard/prompts qui réutilise le picker complet pour modifier.
+            252 — en « Infos Rencontre », les phrases se modifient dans l'espace : section absente. */}
+        {!infosRencontre && <Card className="d218-carte">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <MessageSquareQuote className="h-5 w-5" />
@@ -927,7 +953,7 @@ export default function ProfilePage() {
               </div>
             )}
           </CardContent>
-        </Card>
+        </Card>}
 
           </div>
         )}

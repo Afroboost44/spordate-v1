@@ -87,15 +87,17 @@ export function viderPile(): void {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────────────────────
- * 252 — « Mon profil » vit dans l'espace membre d'Afroboost. Drapeau NEXT_PUBLIC_PROFIL_DANS_ESPACE
- * (éteint par défaut : décision du coach sur les « infos perso », voir 252-BESOIN-COACH.txt).
+ * 252 — « Mon profil » vit dans l'espace membre d'Afroboost. Décision du coach (22/12) : photos et
+ * accroches dans l'espace, infos sensibles dans « Infos Rencontre » (/profile/infos). Renvoi ALLUMÉ par
+ * défaut ; NEXT_PUBLIC_PROFIL_DANS_ESPACE=0 l'éteint.
  * L'adresse n'est connue que si l'on vient d'un espace membre (/espace/<code>) ; sinon null et la page
  * profil de Rencontre reste affichée — rien ne disparaît.
  * ───────────────────────────────────────────────────────────────────────────────────────────── */
 export const ANCRE_MON_PROFIL = '#mon-profil';
 
 export function profilDansEspaceActif(integre: boolean, drapeau: string | undefined): boolean {
-  return integre && drapeau === '1';
+  // 252 — allumé par défaut (décision du coach, 22/12) ; « 0 » l'éteint (retour arrière sans code).
+  return integre && (drapeau || '').trim() !== '0';
 }
 
 /** Depuis une adresse de retour (déjà sûre) : l'espace membre + l'ancre « Mon profil », ou null. */

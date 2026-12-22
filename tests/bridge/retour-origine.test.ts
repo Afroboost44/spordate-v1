@@ -67,9 +67,9 @@ v('E8 page du pont : la pile repart de zéro', /viderPile\(\)/.test(effet));
 // F — 252 : « Mon profil » vit dans l'espace membre (drapeau)
 v('F1 depuis un espace membre -> son « Mon profil »', adresseMonProfil('/espace/AFR-FICTIF245?x=1#y') === '/espace/AFR-FICTIF245#mon-profil');
 v('F2 origine inconnue ou autre page -> pas de départ (la page de Rencontre reste)', adresseMonProfil('/') === null && adresseMonProfil('/live') === null && adresseMonProfil('/espace/') === null && adresseMonProfil('/espace/a b') === null);
-v('F3 drapeau : éteint par défaut, intégré seulement', !profilDansEspaceActif(true, undefined) && !profilDansEspaceActif(false, '1') && profilDansEspaceActif(true, '1'));
+v('F3 renvoi : ALLUMÉ par défaut (décision du coach), « 0 » l\'éteint, intégré seulement', profilDansEspaceActif(true, undefined) && profilDansEspaceActif(true, '1') && !profilDansEspaceActif(true, '0') && !profilDansEspaceActif(false, undefined));
 const pp = readFileSync(join(__dirname, '..', '..', 'src', 'app', 'profile', 'page.tsx'), 'utf8');
-v('F4 /profile (MON profil) part vers l\'espace AVANT tout affichage', /const departVersEspace = useRedirectionProfilEspace\(\);/.test(pp) && pp.indexOf('if (departVersEspace) return <DepartVersEspace />;') < pp.indexOf('if (!isLoaded) {'));
+v('F4 /profile (MON profil) part vers l\'espace AVANT tout affichage', /const departVersEspace = useRedirectionProfilEspace\(!infosRencontre\);/.test(pp) && pp.indexOf('if (departVersEspace) return <DepartVersEspace />;') < pp.indexOf('if (!isLoaded) {'));
 v('F5 aucune sauvegarde au démontage avant chargement (pas d\'écrasement par des champs vides)', /if \(!chargeRef\.current\) return;\s*void saveSilentRef\.current\(\);/.test(pp));
 let autres = '';
 try { autres = readFileSync(join(__dirname, '..', '..', 'src', 'app', 'profile', '[uid]', 'page.tsx'), 'utf8'); } catch { autres = ''; }

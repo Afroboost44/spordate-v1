@@ -62,6 +62,11 @@ interface ProfileMediaArrangerProps {
   onEditVideo: () => void;
   uploadingPhoto?: boolean;
   maxPhotos?: number;
+  /**
+   * 252 — « Infos Rencontre » : les photos et la vidéo s'ajoutent / se retirent dans « Mon profil » de
+   * l'espace membre. Ici on garde seulement l'ORDRE d'affichage et l'accroche vocale (rien en double).
+   */
+  ordreEtVocaleSeulement?: boolean;
 }
 
 /** id dnd-kit stable pour un bloc. */
@@ -104,11 +109,13 @@ function VideoTile({
   url,
   isPrimary,
   onEdit,
+  sansEdition = false,
   t,
 }: {
   url: string;
   isPrimary: boolean;
   onEdit: () => void;
+  sansEdition?: boolean;
   t: (k: string, p?: Record<string, string | number>) => string;
 }) {
   const [playing, setPlaying] = useState(false);
@@ -153,7 +160,7 @@ function VideoTile({
         <Video className="h-3 w-3" /> {t('arranger_video_label')}
       </span>
       {isPrimary && <PrimaryBadge label={t('arranger_primary_badge')} />}
-      <EditButton onEdit={onEdit} aria={t('arranger_edit')} />
+      {!sansEdition && <EditButton onEdit={onEdit} aria={t('arranger_edit')} />}
     </div>
   );
 }
@@ -189,7 +196,9 @@ function SortableBlock({
   onEditVoice,
   onEditVideo,
   t,
+  figee = false,
 }: {
+  figee?: boolean;
   block: ProfileBlock;
   isPrimary: boolean;
   voice: { url?: string; question?: string; duration?: number };
@@ -223,7 +232,7 @@ function SortableBlock({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={block.id} alt="" className="w-full h-full object-cover pointer-events-none select-none" draggable={false} />
           {isPrimary && <PrimaryBadge label={t('arranger_primary_badge')} />}
-          <button
+          {!figee && <button
             type="button"
             onPointerDown={(e) => e.stopPropagation()}
             onClick={() => onRemovePhoto(block.id)}
@@ -231,14 +240,14 @@ function SortableBlock({
             className="absolute top-1 right-1 bg-red-600 p-1 rounded-full text-white"
           >
             <X className="h-3 w-3" />
-          </button>
+          </button>}
         </>
       )}
       {block.type === 'audio' && (
         <AudioTile voice={voice} isPrimary={isPrimary} onEdit={onEditVoice} t={t} />
       )}
       {block.type === 'video' && videoUrl && (
-        <VideoTile url={videoUrl} isPrimary={isPrimary} onEdit={onEditVideo} t={t} />
+        <VideoTile url={videoUrl} isPrimary={isPrimary} onEdit={onEditVideo} sansEdition={figee} t={t} />
       )}
     </div>
   );
@@ -258,6 +267,7 @@ export function ProfileMediaArranger({
   onEditVideo,
   uploadingPhoto,
   maxPhotos = 5,
+  ordreEtVocaleSeulement = false,
 }: ProfileMediaArrangerProps) {
   const { toast } = useToast();
   const { t } = useLanguage();
@@ -323,10 +333,11 @@ export function ProfileMediaArranger({
   };
 
   const activeBlock = activeId ? blocks.find((b) => blockKey(b) === activeId) : null;
-  const canAddPhoto = photos.length < maxPhotos;
-  // Slots vides pour conserver une grille pleine (5 colonnes desktop).
-  const filled = blocks.length + (canAddPhoto ? 1 : 0) + (!voice.url ? 1 : 0) + (!videoUrl ? 1 : 0);
-  const emptyCount = Math.max(0, maxPhotos + 2 - filled);
+  const canAddPhoto = !ordreEtVocaleSeulement && photos.length < maxPhotos;
+  const proposerVideo = !ordreEtVocaleSeulement && !videoUrl;
+  // Slots vides pour conserver une grille pleine (5 colonnes desktop). 252 : aucun en « Infos Rencontre ».
+  const filled = blocks.length + (canAddPhoto ? 1 : 0) + (!voice.url ? 1 : 0) + (proposerVideo ? 1 : 0);
+  const emptyCount = ordreEtVocaleSeulement ? 0 : Math.max(0, maxPhotos + 2 - filled);
 
   return (
     <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
@@ -349,6 +360,7 @@ export function ProfileMediaArranger({
               onEditVoice={onEditVoice}
               onEditVideo={onEditVideo}
               t={t}
+              figee={ordreEtVocaleSeulement}
             />
           ))}
         </SortableContext>
@@ -407,7 +419,7 @@ export function ProfileMediaArranger({
       )}
 
       {/* Ajouter accroche vidéo */}
-      {!videoUrl && (
+      {proposerVideo && (
         <button
           type="button"
           onClick={onEditVideo}
