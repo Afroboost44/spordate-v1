@@ -28,6 +28,9 @@ import { cleIndexEmail, COLLECTION_INDEX } from '@/lib/bridge/identityLink';
 import { emailDepuisJetonProfil } from '@/lib/bridge/jetonProfil';
 import { versProfilSocial, type ReponseProfilUnifie } from '@/lib/bridge/profilSocial';
 import { versEcritureProfil252 } from '@/lib/bridge/profilSocialEcriture';
+import { PROFILE_PROMPTS } from '@/lib/profile/prompts';
+
+const catalogueAccroches = () => PROFILE_PROMPTS.map((p) => ({ id: p.id, text: p.text, placeholder: p.placeholder }));
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -93,7 +96,9 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
   // 4 — LA LISTE BLANCHE. C'est ici, et seulement ici, que le document quitte
   //     Spordateur — réduit à sept champs, jamais entier.
-  const reponse: ReponseProfilUnifie = { lie: true, profil: versProfilSocial(userDoc) };
+  // 252 — le catalogue des phrases d'accroche (textes publics, aucune donnée personnelle) : « Mon profil »
+  // de l'espace membre propose les MÊMES questions que Rencontre, sans en garder une copie.
+  const reponse = { lie: true as const, profil: versProfilSocial(userDoc), catalogue: catalogueAccroches() };
   return NextResponse.json(reponse, { status: 200 });
 }
 

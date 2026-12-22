@@ -12,7 +12,7 @@ import { __setRangeurPourTest } from '../../src/lib/bridge/rangeurMedia';
 import { cleIndexEmail } from '../../src/lib/bridge/identityLink';
 import { versEcritureProfil252 } from '../../src/lib/bridge/profilSocialEcriture';
 import { formatReel, cheminMedia, adresseLecture, VIDEO_MAX_RELAIS } from '../../src/lib/bridge/profilMedia';
-import { PATCH } from '../../src/app/api/bridge/unified-profile/route';
+import { PATCH, POST as LIRE } from '../../src/app/api/bridge/unified-profile/route';
 import { POST as POST_MEDIA } from '../../src/app/api/bridge/unified-profile/media/route';
 
 let ok = 0, ko = 0;
@@ -138,6 +138,13 @@ const HTML = new TextEncoder().encode('<html><script>alert(1)</script></html>');
   r = await media(jeton(EMAIL), 'autre', JPEG);
   v('C10 type inconnu : 400', r.status === 400);
   v('C11 AUCUNE PERTE après les ajouts', doc().credits === 40 && doc().profileExtras.height === 180 && doc().profilePrompts.length === 1 && doc().voicePromptDuration === 12);
+
+  // D — lecture : catalogue des phrases (public), jamais un champ interne
+  reinitialiser();
+  r = await LIRE(new NextRequest('http://banc/api/bridge/unified-profile', { method: 'POST', body: JSON.stringify({ t: jeton(EMAIL) }), headers: { 'content-type': 'application/json' } }));
+  j = await r.json();
+  v('D1 lecture : profil + phrases + accroches + catalogue des questions', j.lie && j.profil.profilePrompts.length === 1 && !!j.profil.videoPromptUrl && j.profil.voicePromptDuration === 12 && Array.isArray(j.catalogue) && j.catalogue.length >= 10 && j.catalogue.every((c: any) => Object.keys(c).sort().join() === 'id,placeholder,text'));
+  v('D2 lecture : aucun champ interne (crédits, rôle, infos perso, genre, préférences, uid)', !/credits|"role"|profileExtras|religion|matchingPreferences|"gender"/.test(JSON.stringify(j)) && !JSON.stringify(j).includes(UID));
 
   console.log(`\n${ok} PASS · ${ko} FAIL`);
   process.exit(ko ? 1 : 0);
