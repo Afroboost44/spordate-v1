@@ -1893,18 +1893,20 @@ END:VCALENDAR`;
   }, [realActivities, elementsAfroboost, boostedPartnerIds, boostedActivityIds]);
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-black">
-      {/* BUG #10 — Bouton "Où pratiquer ?" top-left, ouvre modal activités boostées par ville */}
-      <div className="px-4 md:px-6 pt-3 pb-1 flex justify-start">
+    <div className="d218 min-h-[calc(100vh-4rem)]" data-testid="discovery-d218">
+      {/* 241 — nouveau design 218 : titre de page (Newsreader) + « Où pratiquer ? » en pilule
+          secondaire. BUG #10 — le bouton ouvre toujours le modal des activités boostées par ville. */}
+      <div className="max-w-6xl mx-auto px-4 md:px-6 pt-4 pb-2 flex items-center justify-between gap-3">
+        <h1 className="d218-titre-2 truncate">{t('d218_decouverte_titre')}</h1>
         <button
           onClick={() => setShowWherePracticeModal(true)}
           aria-label={t('discovery_where_to_practice')}
-          className="inline-flex items-center gap-2 px-4 h-10 rounded-full bg-white/5 border border-white/10 text-white/80 hover:text-white hover:border-accent/40 hover:bg-accent/10 transition text-sm font-light tracking-wide active:scale-[0.98]"
+          className="d218-pilule-2 !min-h-[44px] !px-4 !text-sm shrink-0"
         >
-          <Building2 className="h-4 w-4 text-accent" />
-          <span>{t('discovery_where_to_practice')}</span>
+          <Building2 className="h-4 w-4" aria-hidden="true" />
+          <span className="hidden min-[380px]:inline">{t('discovery_where_to_practice')}</span>
           {wherePracticeGroups.length > 0 && (
-            <span className="ml-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-accent/20 text-accent">
+            <span className="ml-1 text-[11px] font-medium px-1.5 py-0.5 rounded-full bg-[rgb(244_242_238/0.10)] text-[color:var(--sv-papier)]">
               {wherePracticeGroups.reduce((s, g) => s + g.activities.length, 0)}
             </span>
           )}
@@ -1938,8 +1940,8 @@ END:VCALENDAR`;
                       className="absolute inset-0 w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="absolute inset-0 bg-gradient-to-br from-accent to-[#E91E63] flex items-center justify-center">
-                      <span className="text-8xl font-light text-white/20">{currentProfile.name.charAt(0)}</span>
+                    <div className="absolute inset-0 bg-[color:var(--sv-carte)] flex items-center justify-center">
+                      <span className="d218-titre !text-8xl !text-[color:var(--sv-gris)]">{currentProfile.name.charAt(0)}</span>
                     </div>
                   )}
                 </Link>
@@ -1952,8 +1954,8 @@ END:VCALENDAR`;
                   className="absolute inset-0 w-full h-full object-cover"
                 />
               ) : (
-                <div className="absolute inset-0 bg-gradient-to-br from-accent to-[#E91E63] flex items-center justify-center">
-                  <span className="text-8xl font-light text-white/20">{currentProfile.name.charAt(0)}</span>
+                <div className="absolute inset-0 bg-[color:var(--sv-carte)] flex items-center justify-center">
+                  <span className="d218-titre !text-8xl !text-[color:var(--sv-gris)]">{currentProfile.name.charAt(0)}</span>
                 </div>
               )}
 
@@ -1991,9 +1993,9 @@ END:VCALENDAR`;
                   className="absolute left-3 right-3 bottom-28 md:bottom-32 z-20 pointer-events-none flex justify-center"
                   data-testid="discovery-fin-de-pile-bandeau"
                 >
-                  <div className="w-full max-w-sm rounded-2xl bg-black/70 backdrop-blur-md border border-accent/30 px-4 py-2.5 shadow-lg">
+                  <div className="w-full max-w-sm rounded-2xl bg-[rgb(10_10_11/0.82)] backdrop-blur-md border border-[color:var(--sv-filet-fort)] px-4 py-2.5">
                     <p className="flex items-start gap-2 text-[13px] leading-snug font-light text-white break-words">
-                      <Info className="h-4 w-4 mt-0.5 shrink-0 text-accent" />
+                      <Info className="h-4 w-4 mt-0.5 shrink-0 text-[color:var(--sv-gris)]" />
                       <span className="min-w-0">
                         <span className="block">{t('discovery_end_banner_title')}</span>
                         <span className="block text-white/55 text-[11px] mt-0.5">
@@ -2015,7 +2017,7 @@ END:VCALENDAR`;
               <div className="absolute bottom-0 left-0 right-0 p-6 pb-7 pr-44 z-10">
                 {profileHref ? (
                   <Link href={profileHref} className="inline-flex items-center gap-2 hover:opacity-90 transition max-w-full">
-                    <h2 className="text-2xl md:text-3xl font-light tracking-tight text-white drop-shadow-2xl truncate min-w-0">{currentProfile.name}</h2>
+                    <h2 className="d218-titre-2 !text-[28px] md:!text-[34px] drop-shadow-2xl truncate min-w-0">{currentProfile.name}</h2>
                     {currentProfile.isVerified && (
                       <BadgeCheck
                         className="h-6 w-6 md:h-7 md:w-7 text-accent drop-shadow-2xl shrink-0"
@@ -2025,7 +2027,7 @@ END:VCALENDAR`;
                   </Link>
                 ) : (
                   <div className="inline-flex items-center gap-2 max-w-full">
-                    <h2 className="text-2xl md:text-3xl font-light tracking-tight text-white drop-shadow-2xl truncate min-w-0">{currentProfile.name}</h2>
+                    <h2 className="d218-titre-2 !text-[28px] md:!text-[34px] drop-shadow-2xl truncate min-w-0">{currentProfile.name}</h2>
                     {currentProfile.isVerified && (
                       <BadgeCheck
                         className="h-6 w-6 md:h-7 md:w-7 text-accent drop-shadow-2xl shrink-0"
@@ -2034,8 +2036,8 @@ END:VCALENDAR`;
                     )}
                   </div>
                 )}
-                <p className="flex items-center gap-1.5 text-white/60 text-sm mt-1 tracking-wide">
-                  <MapPin size={14} className="text-accent" />
+                <p className="flex items-center gap-1.5 text-[rgb(244_242_238/0.7)] text-sm mt-1">
+                  <MapPin size={14} aria-hidden="true" />
                   {currentProfile.location}
                 </p>
               </div>
@@ -2048,16 +2050,15 @@ END:VCALENDAR`;
                   onClick={handlePass}
                   disabled={actionsConsommees}
                   aria-disabled={actionsConsommees}
-                  aria-label="Passer"
+                  aria-label={t('d218_decouverte_passer')}
                   data-testid="discovery-action-pass"
-                  className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-md border border-white/10 flex items-center justify-center text-white/60 hover:text-red-400 hover:border-red-400/40 transition-all active:scale-90 disabled:opacity-40 disabled:pointer-events-none disabled:cursor-not-allowed"
+                  className="w-12 h-12 rounded-full bg-[rgb(10_10_11/0.55)] backdrop-blur-md border border-[color:var(--sv-filet-fort)] flex items-center justify-center text-[color:var(--sv-papier)] hover:border-[color:var(--sv-papier)] transition-all active:scale-90 disabled:opacity-40 disabled:pointer-events-none disabled:cursor-not-allowed"
                 >
                   <X size={22} />
                 </button>
-                {/* Fix #197 — Bouton Like : couleur cercle bordeaux #782a41
-                    spécifiée par Bassi (uploadé dans Logo - Afroboost (6).svg).
-                    Distinct visuellement du bouton chat direct (rose accent
-                    plein). Backdrop-blur conservé pour effet glass.
+                {/* Fix #197 — Bouton Like. 241 : l'ancien bordeaux codé en dur est remplacé par la
+                    couleur d'accent réglable (variable + repli), en verre translucide : il reste
+                    distinct du bouton chat direct (accent plein). Backdrop-blur conservé.
                     Fix #205 — Plus de référence statique `/spordateur-logo.png`
                     (logo "S" hérité). On passe par <SpordateurLogo bare> qui
                     suit settings/site.brand uploadé par l'admin (sinon SVG
@@ -2066,11 +2067,11 @@ END:VCALENDAR`;
                   onClick={handleLike}
                   disabled={actionsConsommees}
                   aria-disabled={actionsConsommees}
-                  aria-label="Like"
+                  aria-label={t('d218_decouverte_like')}
                   data-testid="discovery-action-like"
-                  className="w-12 h-12 rounded-full bg-[#782a41]/60 backdrop-blur-md border border-[#782a41]/70 flex items-center justify-center text-white hover:scale-110 transition-all active:scale-90 disabled:opacity-40 disabled:pointer-events-none disabled:cursor-not-allowed disabled:hover:scale-100"
+                  className="w-12 h-12 rounded-full bg-[rgb(var(--accent-color-rgb,217_28_210)/0.35)] backdrop-blur-md border border-[color:var(--accent-color,#D91CD2)] flex items-center justify-center text-white hover:scale-110 transition-all active:scale-90 disabled:opacity-40 disabled:pointer-events-none disabled:cursor-not-allowed disabled:hover:scale-100"
                 >
-                  <SpordateurLogo className="h-8 w-8 text-white" bare ariaLabel="Like" />
+                  <SpordateurLogo className="h-8 w-8 text-white" bare ariaLabel={t('d218_decouverte_like')} />
                 </button>
                 {/* Phase 9.5 c38b CH1 — 3e bouton : Chat direct payant (5 crédits) */}
                 <button
@@ -2080,7 +2081,7 @@ END:VCALENDAR`;
                   aria-label={`${t('discovery_direct_chat_button')} — ${t('discovery_direct_chat_cost')}`}
                   title={`${t('discovery_direct_chat_button')} — ${t('discovery_direct_chat_cost')}`}
                   data-testid="discovery-action-chat"
-                  className="w-12 h-12 rounded-full bg-accent backdrop-blur-md border border-accent flex items-center justify-center text-white hover:scale-110 transition-all active:scale-90 disabled:opacity-40 disabled:pointer-events-none disabled:cursor-not-allowed disabled:hover:scale-100"
+                  className="w-12 h-12 rounded-full bg-[color:var(--accent-color,#D91CD2)] backdrop-blur-md border border-[color:var(--accent-color,#D91CD2)] flex items-center justify-center text-white hover:scale-110 transition-all active:scale-90 disabled:opacity-40 disabled:pointer-events-none disabled:cursor-not-allowed disabled:hover:scale-100"
                 >
                   <MessageCircle size={20} />
                 </button>
@@ -2088,20 +2089,20 @@ END:VCALENDAR`;
             </div>
 
             {/* === INFO ZONE === Below photo, on pure black */}
-            <div className="px-6 md:px-8 pt-6 pb-4 space-y-5">
+            <div className="d218-carte mx-4 md:mx-0 mt-4 px-5 md:px-7 pt-5 pb-5 space-y-5">
 
               {/* Sports Tags */}
               <div className="flex flex-wrap gap-2">
                 {currentProfile.sports.map((sport: string) => (
-                  <span key={sport} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-light tracking-wider uppercase text-white/80 border border-white/10">
-                    {sport === 'Afroboost' && <Zap className="h-3 w-3 text-accent" />}
+                  <span key={sport} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] text-[color:var(--sv-papier)] border border-[color:var(--sv-filet-fort)]">
+                    {sport === 'Afroboost' && <Zap className="h-3 w-3" aria-hidden="true" />}
                     {sport}
                   </span>
                 ))}
               </div>
 
               {/* Bio — clean, on black, font-light */}
-              <p className="text-white text-sm font-light leading-relaxed tracking-wide">
+              <p className="text-[color:var(--sv-papier)] text-[15px] leading-relaxed">
                 {currentProfile.bio}
               </p>
 
@@ -2115,9 +2116,9 @@ END:VCALENDAR`;
                       principal qui vend l'activité). */
                   <button
                     onClick={handleBookSession}
-                    className="flex-[4] h-14 rounded-full bg-accent border border-accent text-white font-medium text-sm tracking-wider uppercase flex items-center justify-center gap-2.5 shadow-lg shadow-accent/30 hover:bg-accent/90 transition-all active:scale-[0.98]"
+                    className="d218-pilule flex-[4] !h-14 active:scale-[0.98]"
                   >
-                    <Zap className="h-4 w-4 text-white" />
+                    <Zap className="h-4 w-4" aria-hidden="true" />
                     {t('discovery_reserve_button')}
                   </button>
                 ) : (
@@ -2136,7 +2137,7 @@ END:VCALENDAR`;
                 <button
                   onClick={() => setShowWherePracticeModal(true)}
                   aria-label={t('discovery_where_to_practice')}
-                  className="flex-[1] h-14 rounded-full bg-white/5 backdrop-blur-xl flex items-center justify-center text-white/50 hover:text-white/80 hover:bg-white/10 transition-all active:scale-95"
+                  className="d218-pilule-2 flex-[1] !h-14 !px-0 active:scale-95"
                 >
                   <MapPin className="h-5 w-5" />
                 </button>
@@ -2157,7 +2158,7 @@ END:VCALENDAR`;
           className="flex items-center justify-center py-16"
           data-testid="discovery-chargement"
         >
-          <Loader2 className="h-6 w-6 animate-spin text-white/25" />
+          <Loader2 className="h-6 w-6 animate-spin text-[color:var(--sv-gris)]" />
         </div>
       ) : (
         /* LOT R1 — Ce cas ne se produit plus QUE pour un utilisateur qui n'a
@@ -2174,20 +2175,20 @@ END:VCALENDAR`;
           className="flex flex-col items-center justify-center text-center px-6 py-12"
           data-testid="discovery-aucun-profil"
         >
-          <div className="w-14 h-14 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mb-4">
-            <Heart className="h-6 w-6 text-white/25" />
+          <div className="w-14 h-14 rounded-full border border-[color:var(--sv-filet-fort)] flex items-center justify-center mb-4">
+            <Heart className="h-6 w-6 text-[color:var(--sv-gris)]" aria-hidden="true" />
           </div>
-          <h2 className="text-lg font-light tracking-tight text-white break-words">
+          <h2 className="d218-titre-2 break-words">
             {t('discovery_empty_title')}
           </h2>
-          <p className="text-white/40 text-sm font-light mt-1.5 max-w-xs break-words">
+          <p className="d218-sous text-sm mt-1.5 max-w-xs break-words">
             {t('discovery_empty_subtitle')}
           </p>
         </div>
       )}
 
       <AlertDialog open={confirmerReprise} onOpenChange={setConfirmerReprise}>
-        <AlertDialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-lg">
+        <AlertDialogContent className="d218 bg-[color:var(--sv-carte)] border-[color:var(--sv-filet-fort)] max-w-[calc(100vw-2rem)] sm:max-w-lg">
           <AlertDialogHeader>
             <AlertDialogTitle>{t('discovery_reset_confirm_title')}</AlertDialogTitle>
             <AlertDialogDescription>
@@ -2213,7 +2214,7 @@ END:VCALENDAR`;
         if (!o) setPreviewedSession(null);
         setShowPaymentModal(o);
       }}>
-        <DialogContent className="max-w-md w-full bg-zinc-900 border-white/10 text-white p-0 overflow-hidden max-h-[90vh] flex flex-col">
+        <DialogContent className="d218 max-w-md w-full bg-[color:var(--sv-carte)] border-[color:var(--sv-filet-fort)] text-[color:var(--sv-papier)] p-0 overflow-hidden max-h-[90vh] flex flex-col">
           <DialogHeader className="p-6 pb-3 bg-gradient-to-b from-accent/20 to-transparent flex-shrink-0">
             <DialogTitle className="text-xl font-bold flex items-center gap-2">
               <Zap className="h-5 w-5 text-yellow-400" />
@@ -2565,10 +2566,10 @@ END:VCALENDAR`;
             {/* ─── ÉTAPE 2 : Solo ou Duo + invitee ──────────────────── */}
             {currentStep === 2 && (
               <div data-testid="wizard-step-2" className="space-y-4 animate-in fade-in duration-200">
-                <div data-testid="duo-option-toggle" className="bg-gradient-to-r from-accent/30 to-[#E91E63]/30 rounded-xl p-4 border border-accent/30">
+                <div data-testid="duo-option-toggle" className="bg-[rgb(var(--accent-color-rgb,217_28_210)/0.14)] rounded-xl p-4 border border-[rgb(var(--accent-color-rgb,217_28_210)/0.35)]">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-accent to-[#E91E63] flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-full bg-[color:var(--accent-color,#D91CD2)] flex items-center justify-center">
                         <Gift className="h-5 w-5 text-white" />
                       </div>
                       <div>
@@ -2579,7 +2580,7 @@ END:VCALENDAR`;
                     <Switch
                       checked={isDuoTicket}
                       onCheckedChange={setIsDuoTicket}
-                      className="data-[state=checked]:bg-gradient-to-r data-[state=checked]:from-accent data-[state=checked]:to-[#E91E63]"
+                      className="data-[state=checked]:bg-[color:var(--accent-color,#D91CD2)]"
                     />
                   </div>
                   {isDuoTicket && (
@@ -2732,7 +2733,7 @@ END:VCALENDAR`;
                   </div>
                 )}
 
-                <div className="bg-gradient-to-r from-accent/10 to-[#E91E63]/10 rounded-xl p-3 border border-white/5">
+                <div className="bg-[rgb(var(--accent-color-rgb,217_28_210)/0.08)] rounded-xl p-3 border border-[color:var(--sv-filet)]">
                   <div className="flex items-center gap-3">
                     <CreditCard className="h-4 w-4 text-accent" />
                     <div>
@@ -2767,7 +2768,7 @@ END:VCALENDAR`;
                 data-testid="wizard-next"
                 onClick={() => setCurrentStep((prev) => (prev < 3 ? ((prev + 1) as 1 | 2 | 3) : prev))}
                 disabled={!canAdvanceStep()}
-                className="bg-gradient-to-br from-accent to-[#E91E63] text-white font-semibold px-6 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="bg-[color:var(--accent-color,#D91CD2)] hover:opacity-90 text-white font-semibold px-6 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {t('common_next') || 'Suivant'} →
               </Button>
@@ -2779,7 +2780,7 @@ END:VCALENDAR`;
                   isProcessing ||
                   (isDuoTicket && invitationMethod === 'match' && !selectedInviteeUid)
                 }
-                className="bg-gradient-to-br from-accent to-[#E91E63] text-white font-semibold px-5 h-11 disabled:opacity-70 disabled:cursor-not-allowed"
+                className="bg-[color:var(--accent-color,#D91CD2)] hover:opacity-90 text-white font-semibold px-5 h-11 disabled:opacity-70 disabled:cursor-not-allowed"
               >
                 {isProcessing ? (
                   <div className="flex items-center gap-2">
@@ -2807,7 +2808,7 @@ END:VCALENDAR`;
 
       {/* Partner Detail Modal */}
       <Dialog open={showPartnerModal} onOpenChange={setShowPartnerModal}>
-        <DialogContent className="max-w-md w-full bg-[#0a0a0a] border-accent/30 text-white p-0 overflow-hidden">
+        <DialogContent className="d218 max-w-md w-full bg-[color:var(--sv-carte)] border-[color:var(--sv-filet-fort)] text-[color:var(--sv-papier)] p-0 overflow-hidden">
           <DialogHeader className="p-6 pb-0 bg-gradient-to-b from-accent/15 to-transparent">
             <div className="flex items-center gap-4 mb-4">
               <div className="w-16 h-16 rounded-xl bg-accent flex items-center justify-center text-white font-bold text-2xl">
@@ -2866,7 +2867,7 @@ END:VCALENDAR`;
               <div className="flex items-center gap-3">
                 <div className="flex -space-x-3">
                   {mockParticipants.map((p) => (
-                    <Avatar key={p.id} className="border-2 border-[#0a0a0a] w-10 h-10">
+                    <Avatar key={p.id} className="border-2 border-[color:var(--sv-carte)] w-10 h-10">
                       <AvatarFallback className="bg-accent text-white text-sm">
                         {p.avatar}
                       </AvatarFallback>
@@ -2906,7 +2907,7 @@ END:VCALENDAR`;
 
       {/* Ticket Success Modal */}
       <Dialog open={showTicketSuccess} onOpenChange={setShowTicketSuccess}>
-        <DialogContent className="max-w-sm w-full bg-[#0a0a0a] border-green-500/30 text-white text-center">
+        <DialogContent className="d218 max-w-sm w-full bg-[color:var(--sv-carte)] border-[color:var(--sv-filet-fort)] text-[color:var(--sv-papier)] text-center">
           <div className="py-6 space-y-6">
             {/* Success Icon */}
             <div className="w-20 h-20 mx-auto rounded-full bg-green-500/20 flex items-center justify-center">
@@ -2986,7 +2987,7 @@ END:VCALENDAR`;
                 setShowTicketSuccess(false);
                 router.push(`/share?sport=${encodeURIComponent(lastBooking?.profile || 'Sport Date')}&partner=${encodeURIComponent(lastBooking?.partner || '')}`);
               }}
-              className="w-full bg-gradient-to-r from-accent to-[#E91E63] hover:bg-accent/90 text-white"
+              className="w-full bg-[color:var(--accent-color,#D91CD2)] hover:opacity-90 text-white"
             >
               <Share2 className="mr-2 h-4 w-4" />
               Partager mon Sport Date
@@ -3011,7 +3012,7 @@ END:VCALENDAR`;
       <Sheet open={showLocationsSheet} onOpenChange={setShowLocationsSheet}>
         <SheetContent
           side="bottom"
-          className="md:hidden bg-[#0A0A0A] border-t border-white/10 rounded-t-3xl max-h-[80vh] overflow-y-auto p-0 z-[60]"
+          className="d218 md:hidden bg-[color:var(--sv-carte)] border-t border-[color:var(--sv-filet-fort)] rounded-t-3xl max-h-[80vh] overflow-y-auto p-0 z-[60]"
         >
           {/* Handle */}
           <div className="flex justify-center pt-3 pb-1">
@@ -3061,8 +3062,8 @@ END:VCALENDAR`;
                 >
                   <div className={`w-11 h-11 rounded-xl flex items-center justify-center text-white font-bold text-sm flex-shrink-0 ${
                     isBoosted
-                      ? 'bg-gradient-to-br from-accent to-[#E91E63] ring-2 ring-accent/40'
-                      : 'bg-gradient-to-br from-accent to-[#E91E63]'
+                      ? 'bg-[color:var(--accent-color,#D91CD2)] ring-2 ring-[rgb(var(--accent-color-rgb,217_28_210)/0.4)]'
+                      : 'bg-[color:var(--accent-color,#D91CD2)]'
                   }`}>
                     {partner.name.charAt(0)}
                   </div>
@@ -3106,7 +3107,7 @@ END:VCALENDAR`;
         open={showWherePracticeModal}
         onOpenChange={(o) => { if (!o) setShowWherePracticeModal(false); }}
       >
-        <DialogContent className="bg-[#0A0A0A] border-white/10 text-white max-w-2xl max-h-[85vh] overflow-y-auto">
+        <DialogContent className="d218 bg-[color:var(--sv-carte)] border-[color:var(--sv-filet-fort)] text-[color:var(--sv-papier)] max-w-2xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-white text-2xl font-light tracking-tight flex items-center gap-2">
               <Building2 className="h-6 w-6 text-accent" />
@@ -3230,7 +3231,7 @@ END:VCALENDAR`;
                               />
                             ) : null}
                             <div
-                              className="w-14 h-14 rounded-lg bg-gradient-to-br from-accent to-[#E91E63] flex-shrink-0 items-center justify-center text-white text-xs font-semibold"
+                              className="w-14 h-14 rounded-lg bg-[color:var(--accent-color,#D91CD2)] flex-shrink-0 items-center justify-center text-white text-xs font-semibold"
                               style={{ display: thumb || videoThumb ? 'none' : 'flex' }}
                             >
                               <Zap className="h-5 w-5" />
@@ -3302,7 +3303,7 @@ END:VCALENDAR`;
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={() => setShowWherePracticeModal(false)}
-                            className="w-full min-h-[44px] px-4 py-2.5 rounded-full inline-flex items-center justify-center gap-2 text-sm transition font-semibold bg-accent text-white hover:bg-accent/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0A]"
+                            className="w-full min-h-[44px] px-4 py-2.5 rounded-full inline-flex items-center justify-center gap-2 text-sm transition font-semibold bg-accent text-white hover:bg-accent/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--sv-carte)]"
                           >
                             <Calendar className="h-4 w-4" />
                             {t('discovery_reserve_button')}
@@ -3322,7 +3323,7 @@ END:VCALENDAR`;
                             setShowWherePracticeModal(false);
                             router.push(`/activities/${navId}`);
                           }}
-                          className="w-full min-h-[44px] px-4 py-2.5 rounded-full inline-flex items-center justify-center gap-2 text-sm transition font-medium text-white/80 border border-white/20 hover:text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0A]"
+                          className="w-full min-h-[44px] px-4 py-2.5 rounded-full inline-flex items-center justify-center gap-2 text-sm transition font-medium text-white/80 border border-white/20 hover:text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--sv-carte)]"
                           aria-label={t('activity_selector_aria_discover', { title: a.title || a.name || 'Activité' })}
                         >
                           <Info className="h-3.5 w-3.5" />
