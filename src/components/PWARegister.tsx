@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { SpordateurLogo } from '@/components/SpordateurLogo';
 
@@ -28,8 +29,39 @@ function detectIOS(): boolean {
   return isTouch && isMacUA && noMsStream;
 }
 
+/** 241 — vrai si le bandeau a été refusé il y a moins de IOS_BANNER_DISMISS_COOLDOWN_MS. */
+function bandeauRefuseRecemment(): boolean {
+  try {
+    const v = window.localStorage.getItem(IOS_BANNER_DISMISS_KEY);
+    const ms = v ? parseInt(v, 10) : 0;
+    return !!ms && Date.now() - ms <= IOS_BANNER_DISMISS_COOLDOWN_MS;
+  } catch {
+    return false;
+  }
+}
+
+/** 241 — repli du bandeau, mémorisé pour la session (sessionStorage). */
+const BANDEAU_REPLIE_KEY = 'pwa-bandeau-replie';
+
 export default function PWARegister() {
   const { t } = useLanguage();
+  const [bandeauReplie, setBandeauReplie] = useState(false);
+  useEffect(() => {
+    try {
+      if (window.sessionStorage.getItem(BANDEAU_REPLIE_KEY) === '1') setBandeauReplie(true);
+    } catch {
+      // ignore
+    }
+  }, []);
+  const replierBandeau = (replie: boolean) => {
+    setBandeauReplie(replie);
+    try {
+      if (replie) window.sessionStorage.setItem(BANDEAU_REPLIE_KEY, '1');
+      else window.sessionStorage.removeItem(BANDEAU_REPLIE_KEY);
+    } catch {
+      // ignore
+    }
+  };
   const [showInstall, setShowInstall] = useState(false);
   // FIX install natif — bannière texte iOS UNIQUEMENT (Safari ne supporte pas
   // beforeinstallprompt). Sur Android/Chrome, l'install natif passe par
@@ -272,6 +304,13 @@ export default function PWARegister() {
       // UNIQUEMENT le bouton « Installer » (aucune instruction ⋮). Le clic
       // appelle deferredPrompt.prompt() → modal d'installation native. Vaut
       // pour mobile ET desktop. iOS n'arrive jamais ici (event non supporté).
+      // 241 — le refus est mémorisé : l'événement est capté (le bouton reste utilisable
+      // depuis le tutoriel), mais le bandeau ne revient pas avant la fin du délai.
+      if (bandeauRefuseRecemment()) {
+        setShowIOSBanner(false);
+        setShowAndroidFallback(false);
+        return;
+      }
       setShowInstall(true);
       // L'event natif rend la bannière texte iOS superflue (edge: navigateur
       // hybride se déclarant iOS) — on la masque.
@@ -348,6 +387,17 @@ export default function PWARegister() {
     }
     // Pas de prompt natif dispo → afficher tutoriel manuel inline.
     setShowManualTutorial(true);
+  };
+
+  // 241 — × / « Ne plus proposer » sur la variante native : jusqu'ici la croix ne mémorisait
+  // rien et le bandeau revenait à la visite suivante. Même délai que les deux autres variantes.
+  const handleNativeDismiss = () => {
+    setShowInstall(false);
+    try {
+      window.localStorage.setItem(IOS_BANNER_DISMISS_KEY, String(Date.now()));
+    } catch {
+      // ignore (private browsing)
+    }
   };
 
   const handleIOSDismiss = () => {
@@ -559,251 +609,148 @@ export default function PWARegister() {
     );
   }
 
-  if (showInstall) {
-    return (
-      <>
-      {updateToast}
-      <div
-        style={{
-          position: 'fixed',
-          bottom: 20,
-          left: 16,
-          right: 16,
-          zIndex: 9998,
-          background: 'rgba(0, 0, 0, 0.95)',
-          backdropFilter: 'blur(12px)',
-          borderRadius: 16,
-          padding: '16px 20px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 12,
-          boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
-          border: '1px solid rgb(var(--accent-color-rgb) / 0.3)',
-        }}
-      >
-        <div
-          style={{
-            width: 48,
-            height: 48,
-            borderRadius: '50%',
-            backgroundColor: 'rgb(var(--accent-color-rgb) / 0.12)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-          }}
-        >
-          <SpordateurLogo className="h-7 w-7 text-accent" />
-        </div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ color: 'white', margin: 0, fontWeight: 600, fontSize: 15 }}>
-            {t('pwa_install_title')}
-          </p>
-          <p style={{ color: '#aaa', margin: '4px 0 0', fontSize: 13 }}>
-            {t('pwa_install_subtitle')}
-          </p>
-        </div>
-        <button
-          onClick={handleInstall}
-          style={{
-            background: 'var(--accent-color)',
-            color: 'white',
-            border: 'none',
-            borderRadius: 12,
-            padding: '10px 20px',
-            fontWeight: 600,
-            fontSize: 14,
-            cursor: 'pointer',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {t('pwa_install_button')}
-        </button>
-        <button
-          onClick={() => setShowInstall(false)}
-          aria-label={t('common_close')}
-          style={{
-            background: 'none',
-            border: 'none',
-            color: '#666',
-            fontSize: 22,
-            cursor: 'pointer',
-            padding: '0 4px',
-            lineHeight: 1,
-          }}
-        >
-          ×
-        </button>
-      </div>
-      </>
-    );
-  }
+  // 241 — UN SEUL bandeau d'installation (nouveau design 218), quelle que soit la variante :
+  //   natif   : beforeinstallprompt a eu lieu → bouton « Installer » (deferredPrompt.prompt()) ;
+  //   ios     : Safari iOS → consigne « Partager → Sur l'écran d'accueil » ;
+  //   android : pas d'événement natif après 5 s → consigne « menu ⋮ ».
+  // Les trois anciennes variantes avaient chacune leur propre carte : elles ne s'affichent plus
+  // jamais ensemble, et partagent la même mise en page, le même repli et le même refus.
+  // Repli : le bandeau se réduit à une pastille (mémorisé pour la session).
+  // Refus : « Ne plus proposer » / × écrit le délai commun (IOS_BANNER_DISMISS_KEY, 7 jours).
+  const variante: 'natif' | 'ios' | 'android' | null = showInstall
+    ? 'natif'
+    : showIOSBanner
+      ? 'ios'
+      : showAndroidFallback
+        ? 'android'
+        : null;
 
-  if (showIOSBanner) {
-    // FIX install natif — bannière iOS Safari UNIQUEMENT. iOS ne supporte pas
-    // beforeinstallprompt : la seule méthode d'install est manuelle via le menu
-    // partage. On affiche l'icône partage + « Sur l'écran d'accueil ». Aucun
-    // bouton « Installer » (l'API n'existe pas sur iOS). Sur Android, l'install
-    // natif passe désormais par la bannière `showInstall` (bouton → prompt()).
-    return (
-      <>
-      {updateToast}
-      <div
-        style={{
-          position: 'fixed',
-          bottom: 20,
-          left: 16,
-          right: 16,
-          zIndex: 9998,
-          background: 'rgba(0, 0, 0, 0.95)',
-          backdropFilter: 'blur(12px)',
-          borderRadius: 16,
-          padding: '16px 20px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 12,
-          boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
-          border: '1px solid rgb(var(--accent-color-rgb) / 0.3)',
-        }}
-      >
-        {/* Badge rond logo PWA (accent dynamique via /admin "Couleur principale"). */}
-        <div
-          style={{
-            width: 48,
-            height: 48,
-            borderRadius: '50%',
-            flexShrink: 0,
-            backgroundColor: 'rgb(var(--accent-color-rgb) / 0.12)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <SpordateurLogo className="h-7 w-7 text-accent" />
-        </div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ color: 'white', margin: 0, fontWeight: 600, fontSize: 14 }}>
-            {t('pwa_install_title')}
-          </p>
-          <p style={{ color: '#aaa', margin: '4px 0 0', fontSize: 12, display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
-            <span>{t('pwa_ios_install_step1')}</span>
-            <svg
-              width="14"
-              height="18"
-              viewBox="0 0 14 18"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              style={{ display: 'inline-block', verticalAlign: 'middle' }}
-              aria-label="share icon"
-            >
-              <path d="M7 1L4 4M7 1L10 4M7 1V11" stroke="var(--accent-color)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M2 8H1V16C1 16.5523 1.44772 17 2 17H12C12.5523 17 13 16.5523 13 16V8H12" stroke="var(--accent-color)" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
-            <span>{t('pwa_ios_install_step2')}</span>
-          </p>
-        </div>
+  if (variante) {
+    const fermer =
+      variante === 'natif'
+        ? handleNativeDismiss
+        : variante === 'ios'
+          ? handleIOSDismiss
+          : handleAndroidFallbackDismiss;
+    const position: CSSProperties = {
+      position: 'fixed',
+      // au-dessus de la barre du bas commune (--d218-barre-h), jamais dessous
+      bottom: 'calc(var(--d218-barre-h, 84px) + 8px)',
+      zIndex: 9998,
+    };
+    if (bandeauReplie) {
+      return (
+        <>
+        {updateToast}
         <button
-          onClick={handleIOSDismiss}
-          aria-label={t('common_close')}
-          style={{
-            background: 'none',
-            border: 'none',
-            color: '#666',
-            fontSize: 22,
-            cursor: 'pointer',
-            padding: '0 4px',
-            lineHeight: 1,
-            flexShrink: 0,
-          }}
+          type="button"
+          onClick={() => replierBandeau(false)}
+          aria-label={t('d218_pwa_deplier')}
+          title={t('d218_pwa_deplier')}
+          data-testid="pwa-bandeau-replie"
+          className="d218 d218-pilule-2"
+          style={{ ...position, right: 16, background: 'var(--sv-carte)', minHeight: 44, padding: '0 16px', borderRadius: 999 }}
         >
-          ×
+          <SpordateurLogo className="h-5 w-5" />
+          <span style={{ fontSize: 14 }}>{t('pwa_install_button')}</span>
         </button>
-      </div>
-      </>
-    );
-  }
-
-  if (showAndroidFallback) {
-    // FIX fallback Android — affiché UNIQUEMENT quand beforeinstallprompt n'a
-    // pas fired après 5s (Chrome : engagement score + cooldown). Aucun prompt
-    // natif dispo → on guide vers le menu ⋮ de Chrome. Si l'event fire
-    // (avant/après), handleBeforeInstall masque ce fallback et montre le bouton
-    // natif (showInstall). Bouton « OK » = dismiss + cooldown.
+        </>
+      );
+    }
     return (
       <>
       {updateToast}
       <div
+        role="region"
+        aria-label={t('pwa_install_title')}
+        data-testid="pwa-bandeau"
+        data-variante={variante}
+        className="d218"
         style={{
-          position: 'fixed',
-          bottom: 20,
+          ...position,
           left: 16,
           right: 16,
-          zIndex: 9998,
-          background: 'rgba(0, 0, 0, 0.95)',
-          backdropFilter: 'blur(12px)',
-          borderRadius: 16,
-          padding: '16px 20px',
+          maxWidth: 520,
+          marginInline: 'auto',
+          background: 'var(--sv-carte)',
+          border: '1px solid var(--sv-filet-fort)',
+          borderRadius: 20,
+          padding: '14px 14px 14px 16px',
           display: 'flex',
           alignItems: 'center',
           gap: 12,
-          boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
-          border: '1px solid rgb(var(--accent-color-rgb) / 0.3)',
         }}
       >
-        {/* Badge rond logo PWA (accent dynamique via /admin "Couleur principale"). */}
-        <div
+        <span
+          aria-hidden="true"
           style={{
-            width: 48,
-            height: 48,
-            borderRadius: '50%',
+            width: 40,
+            height: 40,
+            borderRadius: 12,
+            border: '1px solid var(--sv-filet)',
+            display: 'inline-grid',
+            placeItems: 'center',
             flexShrink: 0,
-            backgroundColor: 'rgb(var(--accent-color-rgb) / 0.12)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
+            color: 'var(--sv-papier)',
           }}
         >
-          <SpordateurLogo className="h-7 w-7 text-accent" />
-        </div>
+          <SpordateurLogo className="h-6 w-6" />
+        </span>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ color: 'white', margin: 0, fontWeight: 600, fontSize: 14 }}>
+          <p style={{ color: 'var(--sv-papier)', margin: 0, fontWeight: 500, fontSize: 15 }}>
             {t('pwa_install_title')}
           </p>
-          <p style={{ color: '#aaa', margin: '4px 0 0', fontSize: 12, display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
-            <span>{t('pwa_android_install_step1')}</span>
-            {/* 3-dots vertical (icône menu Chrome Android) */}
-            <svg
-              width="4"
-              height="16"
-              viewBox="0 0 4 16"
-              fill="var(--accent-color)"
-              xmlns="http://www.w3.org/2000/svg"
-              style={{ display: 'inline-block', verticalAlign: 'middle' }}
-              aria-label="menu icon"
-            >
-              <circle cx="2" cy="2" r="2" />
-              <circle cx="2" cy="8" r="2" />
-              <circle cx="2" cy="14" r="2" />
-            </svg>
-            <span>{t('pwa_android_install_step2')}</span>
+          <p style={{ color: 'var(--sv-gris)', margin: '4px 0 0', fontSize: 13, display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+            {variante === 'natif' && <span>{t('pwa_install_subtitle')}</span>}
+            {variante === 'ios' && (
+              <>
+                <span>{t('pwa_ios_install_step1')}</span>
+                <svg width="14" height="18" viewBox="0 0 14 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path d="M7 1L4 4M7 1L10 4M7 1V11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M2 8H1V16C1 16.5523 1.44772 17 2 17H12C12.5523 17 13 16.5523 13 16V8H12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                </svg>
+                <span>{t('pwa_ios_install_step2')}</span>
+              </>
+            )}
+            {variante === 'android' && (
+              <>
+                <span>{t('pwa_android_install_step1')}</span>
+                <svg width="4" height="16" viewBox="0 0 4 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <circle cx="2" cy="2" r="2" />
+                  <circle cx="2" cy="8" r="2" />
+                  <circle cx="2" cy="14" r="2" />
+                </svg>
+                <span>{t('pwa_android_install_step2')}</span>
+              </>
+            )}
           </p>
+          <button
+            type="button"
+            onClick={fermer}
+            data-testid="pwa-bandeau-refuser"
+            className="d218-lien"
+            style={{ background: 'none', border: 0, padding: 0, marginTop: 6, fontSize: 12, cursor: 'pointer' }}
+          >
+            {t('d218_pwa_refuser')}
+          </button>
         </div>
+        {variante === 'natif' && (
+          <button type="button" onClick={handleInstall} className="d218-pilule" style={{ minHeight: 40, padding: '0 16px', fontSize: 14 }}>
+            {t('pwa_install_button')}
+          </button>
+        )}
         <button
-          onClick={handleAndroidFallbackDismiss}
-          style={{
-            background: 'var(--accent-color)',
-            color: 'white',
-            border: 'none',
-            borderRadius: 12,
-            padding: '8px 16px',
-            fontWeight: 600,
-            fontSize: 13,
-            cursor: 'pointer',
-            whiteSpace: 'nowrap',
-            flexShrink: 0,
-          }}
+          type="button"
+          onClick={() => replierBandeau(true)}
+          aria-label={t('d218_pwa_replier')}
+          title={t('d218_pwa_replier')}
+          data-testid="pwa-bandeau-replier"
+          className="d218-rond"
+          style={{ flexShrink: 0, color: 'var(--sv-gris)' }}
         >
-          {t('common_ok')}
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
         </button>
       </div>
       </>
