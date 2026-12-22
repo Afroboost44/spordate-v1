@@ -19,9 +19,10 @@
  */
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { EN_MODE_INTEGRE } from '@/lib/bridge/destination';
 import { useAuth } from '@/context/AuthContext';
-import { ongletsBarre } from '@/lib/design218/navigation';
+import { ongletsBarre, codeEspaceDepuis, CLE_ESPACE_SITE } from '@/lib/design218/navigation';
 import type { ReactElement } from 'react';
 
 // 260 — les MÊMES icônes que la barre de l'espace du site (SvgIcon d'Afroboost : home, messageCircle,
@@ -38,10 +39,17 @@ export default function BottomNav() {
   const { isLoggedIn } = useAuth();
   const { t } = useLanguage();
   const chemin = usePathname() || '';
+  // 262 — le code de l'espace du membre (chaîne : aucune boucle), lu une fois au montage.
+  const [codeEspace, setCodeEspace] = useState<string | null>(null);
+  useEffect(() => {
+    if (!EN_MODE_INTEGRE) return;
+    try { setCodeEspace(codeEspaceDepuis(window.localStorage.getItem(CLE_ESPACE_SITE))); } catch { /* stockage bloqué */ }
+  }, []);
   const onglets = ongletsBarre({
     integre: EN_MODE_INTEGRE,
     origine: process.env.NEXT_PUBLIC_AFROBOOST_ORIGIN,
     connecte: isLoggedIn,
+    codeEspace,
   });
 
   return (

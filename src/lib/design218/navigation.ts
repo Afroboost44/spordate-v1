@@ -34,8 +34,20 @@ export function origineAfroboost(integre: boolean, origine?: string | null): str
  *   - Live          : `/live`
  * « Rencontre » reste dans l'application : les activités pour un membre connecté, l'accueil sinon.
  */
-export function ongletsBarre(ctx: { integre: boolean; origine?: string | null; connecte: boolean }): Onglet[] {
+export function ongletsBarre(ctx: { integre: boolean; origine?: string | null; connecte: boolean; codeEspace?: string | null }): Onglet[] {
   const o = origineAfroboost(ctx.integre, ctx.origine);
+  // 262 (point 4, coach 22:29) — Rencontre ouverte DEPUIS L'ESPACE (session membre du site lisible) :
+  // Accueil et Chat restent dans l'espace du membre (/espace/<code>, chat ouvert par ?chat=1, porte
+  // existante du site), jamais l'accueil public. Live : la page Live, exactement comme depuis l'espace.
+  const code = ctx.integre && ctx.codeEspace ? encodeURIComponent(ctx.codeEspace) : '';
+  if (code) {
+    return [
+      { id: 'accueil', cle: 'd218_barre_accueil', label: 'Accueil', icone: 'maison', href: `/espace/${code}`, dehors: true },
+      { id: 'chat', cle: 'd218_barre_chat', label: 'Chat', icone: 'chat', href: `/espace/${code}?chat=1`, dehors: true },
+      { id: 'live', cle: 'd218_barre_live', label: 'Live', icone: 'casque', href: '/live', dehors: true },
+      { id: 'rencontre', cle: 'd218_barre_rencontre', label: 'Rencontre', icone: 'coeur', href: ctx.connecte ? '/activities' : '/', dehors: false },
+    ];
+  }
   return [
     { id: 'accueil', cle: 'd218_barre_accueil', label: 'Accueil', icone: 'maison', href: `${o}/`, dehors: true },
     // 252 — UNE SEULE icône Chat : dans Rencontre (membre connecté), l'onglet ouvre les conversations
@@ -87,4 +99,26 @@ export function urlCompteAfroboost(integre: boolean, suite = '/activities'): str
   if (!integre) return null;
   const next = suite && suite.startsWith('/') && !suite.startsWith('//') ? suite : '/activities';
   return `/api/spordate/enter?next=${encodeURIComponent(next)}`;
+}
+
+
+/** 262 — la clé de la session membre du site (même origine en mode intégré ; lue, jamais écrite). */
+export const CLE_ESPACE_SITE = 'afroboost_espace_token';
+
+/**
+ * 262 — PURE. Le code de l'espace du membre, d'après la session du site (`afroboost_espace_token` :
+ * `{ token, code, expires_at }`). Session absente, illisible ou expirée : null (barre habituelle).
+ * Le code sert seulement à construire l'adresse de SON espace ; l'accès reste contrôlé par le site.
+ */
+export function codeEspaceDepuis(brut: string | null, maintenant: Date = new Date()): string | null {
+  if (!brut) return null;
+  try {
+    const j = JSON.parse(brut);
+    if (!j || typeof j.token !== 'string' || !j.token) return null;
+    if (j.expires_at && new Date(j.expires_at) <= maintenant) return null;
+    const c = String(j.code || '').trim();
+    return /^[A-Za-z0-9-]{3,40}$/.test(c) ? c : null;
+  } catch {
+    return null;
+  }
 }
