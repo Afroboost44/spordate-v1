@@ -154,7 +154,7 @@ export async function generateMetadata({
 
   if (!session) {
     return {
-      title: 'Session introuvable — Spordateur',
+      title: 'Session introuvable',
       robots: { index: false }, // 404 pas indexée
     };
   }
@@ -179,7 +179,7 @@ export async function generateMetadata({
   const twitterImage = previewMedia?.url ? [previewMedia.url] : undefined;
 
   return {
-    title: `${session.title} — Spordateur`,
+    title: session.title,
     description,
     // BUG #3 — activity supprimée/désactivée → session orpheline non réservable :
     // on la dé-indexe (pas de SEO sur une session annulée).

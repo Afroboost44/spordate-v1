@@ -15,6 +15,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { BrandProvider } from "@/components/BrandProvider";
 import { getServerTheme, buildThemeStyleString } from "@/lib/theme/server";
 import { getServerBrand } from "@/lib/brand/server";
+import { NOM_ONGLET } from '@/lib/bridge/marque';
 
 // Phase 9.5 c18 BUG K — police globale Plus Jakarta Sans (alternative libre proche
 // de Canva Sans, souhait Bassi). Chargée via next/font/google : self-hosted, pas de
@@ -44,8 +45,9 @@ const sans218 = localFont({
 
 export const metadata: Metadata = {
   title: {
-    default: "Spordateur",
-    template: "%s — Spordateur",
+    // 260 — l'onglet dit « Rencontre · Afroboost » sur Rencontre intégrée.
+    default: NOM_ONGLET,
+    template: `%s · ${NOM_ONGLET}`,
   },
   description: "La plateforme suisse de rencontres par le sport et la danse.",
   // Fix #128 — manifest dynamique via src/app/manifest.ts (Next.js sert à
@@ -55,7 +57,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Spordateur",
+    title: NOM_ONGLET,
   },
   // Fix #205 — On NE déclare PLUS les icons statiques dans metadata.icons.
   // Raison : Next.js Metadata API injecte ces <link> AVANT ceux qu'on injecte
@@ -74,14 +76,14 @@ export const metadata: Metadata = {
   // que le slot sera ajouté au schéma. En attendant, pas de preview social
   // statique plutôt qu'un faux preview avec l'ancien logo.
   openGraph: {
-    title: "Spordateur",
+    title: NOM_ONGLET,
     description: "Sport pour de vraies rencontres en Suisse romande.",
     type: "website",
     locale: "fr_CH",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Spordateur",
+    title: NOM_ONGLET,
     description: "Sport pour de vraies rencontres en Suisse romande.",
   },
 };

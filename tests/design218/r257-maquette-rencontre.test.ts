@@ -23,20 +23,20 @@ v('A2 aucun hex codé en dur hors var() dans les fichiers touchés', [page, ente
 v('A3 palette des maquettes dans les jetons', ['#0A0A0B', '#121214', '#1D1D20', '#F4F2EE', '#A19E98'].every((x) => css.includes(x)));
 
 // B — la carte : ✕ et cœur DANS la carte, centrés en bas, donc au-dessus de la barre
-const carte = page.slice(page.indexOf('data-testid="discovery-carte"'), page.indexOf('data-testid="discovery-legende"'));
+const carte = page.slice(page.indexOf('data-testid="discovery-carte"'), page.indexOf('data-testid="discovery-actions"') + 1600);
 v('B1 la carte remplit l’écran entre l’en-tête et la barre', /h-\[calc\(100dvh-var\(--d218-entete-h\)-var\(--d218-barre-h\)\)\]/.test(page));
 v('B2 ✕ et cœur centrés au bas de la carte', /data-testid="discovery-actions"/.test(carte) && /absolute left-0 right-0 bottom-4[^"]*flex justify-center gap-\[18px\]/.test(carte) && carte.indexOf('discovery-action-pass') < carte.indexOf('discovery-action-like'));
 v('B3 cœur plein violet (jeton), icônes SVG au trait', /discovery-action-like"[\s\S]{0,200}bg-\[color:var\(--sv-violet\)\]/.test(carte) && /<Icone218 nom="coeur"/.test(carte) && /<Icone218 nom="croix"/.test(carte));
 v('B4 ✕ sur fond encre au filet', /discovery-action-pass"[\s\S]{0,200}bg-\[color:var\(--sv-encre\)\] border border-\[color:var\(--sv-trait\)\]/.test(carte));
 v('B5 nom + âge réels, « ville · sports » réels', /currentProfile\.name\}\{typeof \(currentProfile as any\)\.age === 'number'/.test(carte) && /sportsReels/.test(carte) && /computeAge\(user\.birthDate/.test(page));
-v('B6 phrase d’aide sous la carte, traduite fr/en/de', /t\('d218_decouverte_legende'\)/.test(page) && (trad.match(/d218_decouverte_legende:/g) || []).length === 3);
+v('B6 260 : la note de maquette (« Ici, l’onglet Chat… ») n’est plus à l’écran ni traduite', !/d218_decouverte_legende|discovery-legende/.test(page) && !/d218_decouverte_legende|onglet Chat ouvre/.test(trad));
 v('B7 rien n’est retiré : Réserver, Où pratiquer, chat direct dans le « ⋯ » de la carte', ['discovery-points-reserver', 'discovery-points-lieux', 'discovery-action-chat'].every((x) => carte.includes(x)) && /handleBookSession\(\)/.test(carte) && /handleDirectChat\(\)/.test(carte));
 v('B8 portrait 3:4 sur ordinateur (pas de photo écrasée à 1280)', /md:w-auto md:aspect-\[3\/4\][^"]*" data-testid="discovery-carte"/.test(page));
 
 // C — la barre du bas : 4 onglets centrés, actif en violet, la même partout
 const o = ongletsBarre({ integre: true, connecte: true });
 v('C1 quatre onglets : Accueil, Chat, Live, Rencontre', o.map((x) => x.label).join() === 'Accueil,Chat,Live,Rencontre');
-v('C2 centrés, écart 40 px, actif violet, pas de pastille ordinateur', /\.d218-barre \{[^}]*justify-content: center; gap: 40px/.test(css) && /\.d218-barre a\[aria-current="page"\] \{ color: var\(--sv-violet\); \}/.test(css) && !/left: 50%; right: auto; bottom: 16px/.test(css));
+v('C2 260 : écarts du site (4 colonnes, onglets 48 px, gap 3 px), actif violet souligné', /\.d218-barre \{[^}]*grid-template-columns: repeat\(4/.test(css) && /\.d218-barre a \{[^}]*gap: 3px;\s*min-height: 48px/.test(css) && /\.d218-barre a\[aria-current="page"\] \{ color: var\(--sv-violet\); \}/.test(css) && /a\[aria-current="page"\]::after/.test(css));
 
 // D — l'en-tête : ☰, ←, titre, QR, cloche — une seule fois chacun
 const bloc = entete.slice(entete.indexOf('data-testid="entete-257"'), entete.indexOf('</header>', entete.indexOf('data-testid="entete-257"')));

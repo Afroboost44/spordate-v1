@@ -2092,9 +2092,6 @@ END:VCALENDAR`;
               </div>
             </div>
           </div>
-          <p className="mt-2 text-[11px] leading-snug text-[color:var(--sv-gris)] text-center" data-testid="discovery-legende">
-            {t('d218_decouverte_legende')}
-          </p>
         </div>
       ) : loadingProfiles || repliEnCours ? (
         /* LOT R1 — Chargement / résolution du repli : on ne montre AUCUN

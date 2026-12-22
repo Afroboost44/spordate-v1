@@ -25,13 +25,14 @@ import type { Metadata } from 'next';
 import Footer from '@/components/layout/footer';
 import Header from '@/components/layout/header';
 import BottomNav from '@/components/layout/bottom-nav';
+import { NOM_ONGLET } from '@/lib/bridge/marque';
 
 export const metadata: Metadata = {
-  title: 'Sessions — Spordateur',
+  title: 'Sessions',
   description:
     "Réserve ta prochaine session sportive en Suisse romande. Sport, dates, paliers progressifs. Pas de swipe, du sport ensemble.",
   openGraph: {
-    title: 'Sessions Spordateur — Du sport pour de vraies rencontres',
+    title: `Sessions — ${NOM_ONGLET}`,
     description:
       "Réserve ta prochaine session sportive en Suisse romande. Pas de swipe, du sport ensemble.",
     type: 'website',
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Sessions Spordateur',
+    title: `Sessions — ${NOM_ONGLET}`,
     description: 'Réserve ta prochaine session sportive en Suisse romande.',
   },
 };

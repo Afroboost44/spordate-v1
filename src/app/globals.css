@@ -269,18 +269,24 @@ video[controlslist*="nofullscreen"]::-webkit-media-controls-overflow-menu-button
 .d218-entete { background: var(--sv-encre); border-bottom: 1px solid var(--sv-filet); color: var(--sv-papier); font-family: var(--sv-sans); }
 
 /* Barre du bas commune : FIXE en bas, zone sûre, marge au bas du contenu (espaceur).
-   257 — maquettes de l'espace membre : 4 onglets CENTRÉS (écart 40 px), la même barre sur
-   téléphone et sur ordinateur (plus de pastille flottante), onglet actif en violet. */
-.d218-barre { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; justify-content: center; gap: 40px;
-  height: var(--d218-barre-h); box-sizing: border-box; padding: 12px 0 calc(22px + env(safe-area-inset-bottom, 0px));
-  background: var(--sv-encre); border-top: 1px solid var(--sv-carte); font-family: var(--sv-sans); }
-.d218-barre a { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; min-width: 0; font-size: 11px; line-height: 14px; color: var(--sv-gris); text-decoration: none; }
+   260 — EXACTEMENT la barre de l'espace du site (accueilCommunaute.css, .afm-barre.acc-barre) : carte
+   arrondie flottante à 12 px des bords, 4 colonnes égales, onglets de 48 px, icône 22 px + libellé 11 px,
+   actif en violet souligné ; sur ordinateur (1024 px et plus) : 656 px de large, centrée. */
+.d218-barre { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 50;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px 4px 10px; box-sizing: border-box;
+  border: 1px solid var(--sv-filet); border-radius: 20px; background: var(--sv-carte); font-family: var(--sv-sans); }
+@media (min-width: 1024px) { .d218-barre { left: 50%; right: auto; width: 656px; transform: translateX(-50%); } }
+.d218-barre a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-height: 48px; padding: 4px 1px; border-radius: 10px; min-width: 0; font-size: 11px; font-weight: 500; line-height: 1.1;
+  letter-spacing: -0.01em; color: var(--sv-gris); text-decoration: none; }
+.d218-barre-libelle { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .d218-barre a[aria-current="page"] { color: var(--sv-violet); }
-.d218-barre svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.d218-barre a[aria-current="page"]::after { content: ''; width: 22px; height: 2px; margin-top: 2px; border-radius: 2px; background: var(--sv-violet); }
+.d218-barre svg { width: 22px; height: 22px; flex-shrink: 0; }
 .d218-barre-espace { height: var(--d218-barre-h); }
 /* 218 — hauteur occupée par la barre du bas : les écrans à hauteur fixe (ex. /chat) la retirent pour que leur bas reste visible.
-   257 — 12 + 24 + 4 + 14 + 22 + filet 1 = 77 px, à toutes les largeurs. */
-:root { --d218-barre-h: calc(77px + env(safe-area-inset-bottom, 0px)); --d218-entete-h: calc(70px + env(safe-area-inset-top, 0px)); }
+   260 — 12 (marge) + 1 + 10 + 48 + 8 + 1 = 80 px, à toutes les largeurs. */
+:root { --d218-barre-h: calc(80px + env(safe-area-inset-bottom, 0px)); --d218-entete-h: calc(70px + env(safe-area-inset-top, 0px)); }
 /* 257 — en-tête de l'espace : ☰, ←, titre (Newsreader 24), QR, cloche ; colonne de 760 px sur ordinateur. */
 .d218-entete-257 { background: var(--sv-encre); color: var(--sv-papier); font-family: var(--sv-sans); padding-top: env(safe-area-inset-top, 0px); }
 .d218-entete-257 > div { display: flex; align-items: center; gap: 6px; padding: 18px 12px 8px; max-width: 760px; margin: 0 auto; box-sizing: border-box; height: 70px; }

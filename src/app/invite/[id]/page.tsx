@@ -156,9 +156,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const data = await loadInviteData(id);
-  if (!data) return { title: 'Invitation introuvable — Spordateur' };
+  if (!data) return { title: 'Invitation introuvable' };
   return {
-    title: `Invitation : ${data.activityTitle} — Spordateur`,
+    title: `Invitation : ${data.activityTitle}`,
     description: `${data.fromUserName} t'invite à ${data.activityTitle}${data.sessionDate ? ` (${data.sessionDate})` : ''}`,
   };
 }

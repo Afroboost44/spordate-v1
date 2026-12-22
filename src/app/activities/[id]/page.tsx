@@ -59,14 +59,14 @@ export async function generateMetadata({
   const activity = await getActivity(id).catch(() => null);
   if (!activity) {
     return {
-      title: 'Activité introuvable — Spordateur',
+      title: 'Activité introuvable',
       robots: { index: false },
     };
   }
 
   const description = `${activity.sport} à ${activity.city}. Sport pour de vraies rencontres en Suisse romande.`;
   return {
-    title: `${activity.title} — Spordateur`,
+    title: activity.title,
     description,
     openGraph: {
       title: activity.title,
