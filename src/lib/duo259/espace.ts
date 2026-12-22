@@ -66,9 +66,17 @@ export function enEspaceMembre(): boolean {
   return EN_MODE_INTEGRE && lireSessionEspace() !== null;
 }
 
-function api(chemin: string): string {
-  return `${origineAfroboost(EN_MODE_INTEGRE, process.env.NEXT_PUBLIC_AFROBOOST_ORIGIN)}/api/duo259${chemin}`;
+/**
+ * L'adresse de l'API d'AFROBOOST. En mode intégré, une ADRESSE ABSOLUE (l'origine de la page) : un
+ * `fetch('/api/…')` relatif serait préfixé par /rencontre (ApiBasePathPatch) et partirait vers les routes
+ * de Rencontre au lieu de celles du site (constaté au banc : 404 sur /rencontre/api/duo259/cours).
+ */
+export function urlApi(chemin: string, integre: boolean = EN_MODE_INTEGRE,
+  origineFenetre: string = typeof window !== 'undefined' ? window.location.origin : ''): string {
+  const base = integre ? origineFenetre : origineAfroboost(false, process.env.NEXT_PUBLIC_AFROBOOST_ORIGIN);
+  return `${base}/api/duo259${chemin}`;
 }
+const api = (chemin: string) => urlApi(chemin);
 
 export class Erreur259 extends Error {
   constructor(public statut: number, message: string) { super(message); }

@@ -4,7 +4,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { lireSessionDepuis, lienGps, lienWhatsapp, montant, CLE_ESPACE } from '../../src/lib/duo259/espace';
+import { lireSessionDepuis, lienGps, lienWhatsapp, montant, urlApi, CLE_ESPACE } from '../../src/lib/duo259/espace';
 let ok = 0, ko = 0;
 const v = (l: string, c: boolean, d?: unknown) => { if (c) { ok++; console.log(`PASS  ${l}`); } else { ko++; console.log(`FAIL  ${l}`, d ?? ''); } };
 const SRC = join(__dirname, '..', '..', 'src');
@@ -23,6 +23,9 @@ v('B1 iPhone -> Plans, Android -> Google Maps', lienGps(gps, 'Mozilla (iPhone; C
 v('B2 sans GPS : aucun bouton', lienGps(null, 'x') === '');
 v('B3 montants', montant(50) === '50 CHF' && montant(27.5) === '27.50 CHF');
 v('B4 WhatsApp : texte encodé, aucun numéro', lienWhatsapp('a & b') === 'https://wa.me/?text=a%20%26%20b');
+
+v('B5 mode intégré : adresse ABSOLUE (jamais « /api/… », que le correctif de basePath enverrait vers /rencontre/api)',
+  urlApi('/cours', true, 'https://afroboost.com') === 'https://afroboost.com/api/duo259/cours' && !urlApi('/cours', true, 'http://127.0.0.1:7259').startsWith('/api/'));
 
 // C — l'assistant R2-R5
 const comp = lire('components/duo259/ReserverDuo.tsx');
