@@ -42,6 +42,8 @@ v('C2 centrés, écart 40 px, actif violet, pas de pastille ordinateur', /\.d218
 const bloc = entete.slice(entete.indexOf('data-testid="entete-257"'), entete.indexOf('</header>', entete.indexOf('data-testid="entete-257"')));
 v('D1 QR → l’espace membre d’Afroboost (#mon-qr), cloche → /notifications', /\/#mon-qr`\}/.test(bloc) && /href="\/notifications"/.test(bloc));
 v('D2 zéro doublon : pas de cloche dans le menu, pas d’icône chat dans l’en-tête', !/<NotificationBadge/.test(entete.slice(entete.indexOf('const MenuIntegre'), entete.indexOf('return (\n    <>'))) && !/Icone218 nom="chat"/.test(entete));
+v('D4 zéro doublon : Activités (onglet Rencontre) hors du menu, titre en texte (Rencontres est dans le menu)', /DEJA_A_L_ECRAN = new Set\(\[[^\]]*'\/activities'/.test(entete) && /<span className="d218-titre-257"/.test(bloc));
+v('D5 pas de défilement parasite sous la carte (plus de pb-20 en plus de l’espaceur)', !/className="pb-20/.test(lire('app/discovery/layout.tsx')));
 v('D3 titre en Newsreader 24 px', /\.d218-titre-257 \{[^}]*font-family: var\(--sv-serif\); font-size: 24px/.test(css));
 
 console.log(`\n${ok} PASS · ${ko} FAIL`);

@@ -36,7 +36,7 @@ v('B3 non connecté : l\'onglet Chat ouvre le chat d\'Afroboost comme avant', h[
 v('B4 257 : quatre onglets, dans l’ordre des maquettes', c.map((o) => o.id).join() === 'accueil,chat,live,rencontre');
 const barre = src('components/layout/bottom-nav.tsx');
 v('B5 l\'onglet actif suit la page (Chat sur /chat)', /const courant = o\.id === \(surChat \? 'chat' : 'rencontre'\);/.test(barre));
-v('B6 le menu ne répète plus Messages', !/href: "\/chat"/.test(entete) && /DEJA_A_L_ECRAN = new Set\(\['\/chat', '\/notifications'\]\)/.test(entete));
+v('B6 le menu ne répète plus Messages', !/href: "\/chat"/.test(entete) && /DEJA_A_L_ECRAN = new Set\(\['\/chat', '\/notifications', '\/activities'\]\)/.test(entete));
 
 // C — une seule flèche retour (décision du coach : garder celle de la page)
 v('C1 aucune page ne signale sa flèche : l\'en-tête garde la sienne', !flecheEnteteMasquee({ partout: 0, mobile: 0 }, 'mobile') && !flecheEnteteMasquee({ partout: 0, mobile: 0 }, 'ordinateur'));

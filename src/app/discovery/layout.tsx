@@ -11,7 +11,9 @@ export default function DiscoveryLayout({
   return (
     <AuthGuard>
       <Header />
-      <main className="pb-20 md:pb-0">{children}</main>
+      {/* 257 — plus de marge pb-20 : l'espaceur de la barre du bas (d218-barre-espace) suffit ; avec les
+          deux, la carte de la maquette 10 faisait défiler l'écran de 80 px sur téléphone. */}
+      <main>{children}</main>
       <div className="hidden md:block"><Footer /></div>
       <BottomNav />
     </AuthGuard>

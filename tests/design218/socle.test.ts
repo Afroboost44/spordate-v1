@@ -57,7 +57,7 @@ v('E2 252 : plus d’icône de chat dans l’en-tête (une seule : l’onglet Ch
 v('E3 emplacement des « ⋯ » dans les deux variantes de l’en-tête', (entete.match(/data-entete-points="(mobile|ordi)"/g) || []).length === 2);
 v('E4 sur téléphone le menu existe aussi en mode autonome (la barre ne porte plus Activités/Profil)', /\{!avecPlus && <MenuIntegre \/>\}/.test(entete));
 v('E5 sur téléphone, « Plus » (tiroirs 184) passe dans l’en-tête', /data-testid="ouvrir-plus-mobile"/.test(entete));
-v('E6 le menu porte Activités, Rencontres, Profil, Premium ; Messages et Notifications une seule fois (onglet Chat, cloche)', ['/activities', '/discovery', '/profile', '/premium', '/notifications'].every((h) => entete.includes(`"${h}"`)) && /DEJA_A_L_ECRAN = new Set\(\['\/chat', '\/notifications'\]\)/.test(entete));
+v('E6 le menu porte Rencontres, Profil, Premium ; Messages, Notifications et Activités une seule fois (onglet Chat, cloche, onglet Rencontre)', ['/activities', '/discovery', '/profile', '/premium', '/notifications'].every((h) => entete.includes(`"${h}"`)) && /DEJA_A_L_ECRAN = new Set\(\['\/chat', '\/notifications', '\/activities'\]\)/.test(entete));
 
 // F — le menu « ⋯ » : composant unique, accessible, SVG seulement
 const menu = src('components/design218/MenuPoints.tsx');

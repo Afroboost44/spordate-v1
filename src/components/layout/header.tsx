@@ -154,7 +154,9 @@ export default function Header() {
   // 252 — ZÉRO DOUBLON (règle du coach) : une fonction n'apparaît qu'une fois à l'écran.
   //   « Messages » (/chat) = l'onglet « Chat » de la barre du bas ;
   //   « Notifications » = la cloche, déjà dans ce même menu. Les routes existent toujours.
-  const DEJA_A_L_ECRAN = new Set(['/chat', '/notifications']);
+  // 257 — « Activités » (/activities) = l'onglet « Rencontre » de la barre (membre connecté, seul cas où
+  //   ce menu s'affiche) : il n'est plus répété ici.
+  const DEJA_A_L_ECRAN = new Set(['/chat', '/notifications', '/activities']);
   const liensMenuIntegre = [
     ...navLinks.filter((l) => l.href !== '/profile' && !DEJA_A_L_ECRAN.has(l.href)),
     { href: "/profile", label: t('nav_profile') || "Mon Profil" },
@@ -266,9 +268,8 @@ export default function Header() {
             )}
             <span className="contents md:hidden"><RetourAfroboost compact /></span>
             <span className="hidden md:contents"><RetourAfroboost compact zone="ordinateur" /></span>
-            <Link href={EN_MODE_INTEGRE ? '/discovery' : '/'} className="d218-titre-257" data-testid="entete-titre">
-              {NOM_VISIBLE}
-            </Link>
+            {/* 257 — le titre est un texte (maquette) : « Rencontres » (/discovery) est dans le menu, une seule fois. */}
+            <span className="d218-titre-257" data-testid="entete-titre">{NOM_VISIBLE}</span>
             {/* 218 — emplacement du menu « ⋯ » des pages qui en ont un (activités, profil). */}
             <span data-entete-points="mobile" className="contents" />
             <a href={`${origineAfroboost(EN_MODE_INTEGRE, process.env.NEXT_PUBLIC_AFROBOOST_ORIGIN)}/#mon-qr`}
