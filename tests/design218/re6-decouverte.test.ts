@@ -12,14 +12,14 @@ const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
 
 // A — /discovery
 const page = lire('app/discovery/page.tsx');
-v('A1 la page porte la classe d218 (mêmes jetons que /profile)', /<div className="d218 min-h-\[calc\(100vh-4rem\)\]"/.test(page));
+v('A1 la page porte la classe d218 (mêmes jetons que /profile)', /<div className=\{`d218 /.test(page));
 v('A2 titre en Newsreader (d218-titre-2) et texte au jeton papier', /<h1 className="d218-titre-2/.test(page) && /text-\[color:var\(--sv-papier\)\]/.test(page));
-v('A3 « Réserver » en pilule principale, câblée comme avant', /className="d218-pilule flex-\[4\]/.test(page) && page.includes('onClick={handleBookSession}'));
+v('A3 257 : « Réserver » rangé dans le « ⋯ » de la carte, câblé comme avant', /data-testid="discovery-points-reserver"/.test(page) && page.includes('handleBookSession();'));
 v('A4 plus de #E91E63 ni de #782a41', !/#E91E63|#782a41/i.test(page));
 const hex = [...page.matchAll(/#[0-9a-fA-F]{6}\b/g)].filter((m) => !/var\(--[a-z0-9-]+,\s*$/.test(page.slice(Math.max(0, m.index! - 40), m.index!)));
 v('A5 toute couleur hex restante est une valeur de repli dans un var()', hex.length === 0, hex.map((m) => m[0]));
 v('A6 Like et Passer traduits', /aria-label=\{t\('d218_decouverte_like'\)\}/.test(page) && /aria-label=\{t\('d218_decouverte_passer'\)\}/.test(page));
-v('A7 actions inchangées (Passer / Like / Chat direct)', ['onClick={handlePass}', 'onClick={handleLike}', 'onClick={handleDirectChat}'].every((x) => page.includes(x)));
+v('A7 actions inchangées (Passer / Like / Chat direct)', ['onClick={handlePass}', 'onClick={handleLike}', 'void handleDirectChat();'].every((x) => page.includes(x)));
 const sansCommentaires = page.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 v('A8 aucun émoji affiché (hors commentaires du code)', !EMOJI.test(sansCommentaires), sansCommentaires.match(new RegExp(EMOJI.source, 'gu')));
 v('A9 plus de gris zinc ; plus de vert/jaune vifs sur la carte du profil', !/zinc-\d|bg-green-500\/(80|10)|bg-yellow-500/.test(page));

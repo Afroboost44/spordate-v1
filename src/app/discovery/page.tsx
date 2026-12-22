@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import { SqueletteCarte218 } from '@/components/design218/Squelette218';
 import { X, Heart, MapPin, Undo2, Zap, Lock, CheckCircle, RefreshCcw, Handshake, Share2, CreditCard, Check, Ticket, Loader2, Building2, Navigation, Clock, Users, Calendar, MessageCircle, Send, ChevronRight, Download, Gift, BadgeCheck, Info } from 'lucide-react';
 import { SpordateurLogo } from '@/components/SpordateurLogo';
+import { Icone218 } from '@/components/design218/Icone218';
+import { computeAge } from '@/lib/profile/extras';
+import { DropdownMenu as Menu257, DropdownMenuContent as MenuContenu257, DropdownMenuItem as MenuLigne257, DropdownMenuTrigger as MenuBouton257 } from '@/components/ui/dropdown-menu';
 // Using regular img tags instead of next/image for external URLs reliability
 import { Badge } from "@/components/ui/badge";
 import { PlaceHolderImages } from '@/lib/placeholder-images';
@@ -151,6 +154,10 @@ function firestoreProfileToCard(user: UserProfile, index: number) {
     bio: user.bio || 'Passionné de sport, à la recherche de partenaires !',
     imageId: 'discovery-' + ((index % 3) + 1), // Cycle through placeholder images
     photoURL: user.photoURL || '',
+    // 257 — l'âge (déjà public sur la fiche) : « Léa, 29 » sur la carte, comme la maquette.
+    age: computeAge(user.birthDate as unknown as Parameters<typeof computeAge>[0]),
+    // 257 — vrais sports seulement (le repli « Sport » ne s'affiche pas sous le nom).
+    sportsReels: sportLabels,
     // BUG #84 — Propage le statut de vérification selfie pour afficher le
     // badge ✓ Vérifié sur la card Discovery.
     isVerified: user.selfieVerificationStatus === 'verified',
@@ -1894,10 +1901,12 @@ END:VCALENDAR`;
   }, [realActivities, elementsAfroboost, boostedPartnerIds, boostedActivityIds]);
 
   return (
-    <div className="d218 min-h-[calc(100vh-4rem)]" data-testid="discovery-d218">
+    <div className={`d218 ${currentProfile ? '' : 'min-h-[calc(100vh-4rem)]'}`} data-testid="discovery-d218">
       {/* 241 — nouveau design 218 : titre de page (Newsreader) + « Où pratiquer ? » en pilule
-          secondaire. BUG #10 — le bouton ouvre toujours le modal des activités boostées par ville. */}
-      <div className="max-w-6xl mx-auto px-4 md:px-6 pt-4 pb-2 flex items-center justify-between gap-3">
+          secondaire. BUG #10 — le bouton ouvre toujours le modal des activités boostées par ville.
+          257 — avec une carte à l'écran, la maquette n'a pas cette ligne : le titre est dans
+          l'en-tête (« Rencontre ») et « Où pratiquer ? » passe dans le « ⋯ » de la carte. */}
+      {!currentProfile && <div className="max-w-6xl mx-auto px-4 md:px-6 pt-4 pb-2 flex items-center justify-between gap-3">
         <h1 className="d218-titre-2 truncate">{t('d218_decouverte_titre')}</h1>
         <button
           onClick={() => setShowWherePracticeModal(true)}
@@ -1912,19 +1921,20 @@ END:VCALENDAR`;
             </span>
           )}
         </button>
-      </div>
+      </div>}
       {currentProfile ? (
-        <div className="relative w-full max-w-6xl mx-auto md:flex md:flex-row-reverse md:gap-6 md:px-6 md:py-6">
-          {/* Profile Card — clean photo + info below */}
-          <div className="md:flex-1 order-2 md:order-1 flex flex-col">
-
-            {/* === PHOTO ZONE === Only name + location on image
-                 BUG #18 — real user avec photoURL='' → initial avatar (jamais le
-                 placeholder moon, géré par resolveDiscoveryCardImage). Image +
-                 nom wrappés dans Link → /profile/[uid] si firestoreUid présent.
-                 Les boutons absolute z-20 capturent leur propre clic (au-dessus
-                 du Link absolute inset-0 du fond). */}
-            <div className="relative aspect-[3/4] md:aspect-[4/5] w-full max-h-[60vh] md:max-h-[70vh] overflow-hidden md:rounded-3xl">
+        /* 257 — MAQUETTE 10 « Rencontre » (validée par le coach le 22/12 à 19:09) : une carte qui
+           remplit l'écran entre l'en-tête et la barre du bas ; le nom au bas de la photo ; ✕ et cœur
+           centrés DANS la carte, donc toujours AU-DESSUS de la barre (jamais cachés), à 390 comme à
+           1280 ; une phrase d'aide dessous. Sur ordinateur, la carte garde un format portrait 3:4.
+           Rien n'est retiré : « Réserver », « Où pratiquer ? » et le chat direct passent dans le
+           « ⋯ » de la carte ; la bio et les sports restent sur la fiche (toucher la photo). */
+        <div
+          className="mx-auto w-full max-w-[760px] px-[18px] pt-1.5 pb-3 flex flex-col h-[calc(100dvh-var(--d218-entete-h)-var(--d218-barre-h))] min-h-[440px]"
+          data-testid="discovery-257"
+        >
+          <div className="flex-1 min-h-0 flex justify-center">
+            <div className="relative h-full w-full md:w-auto md:aspect-[3/4] max-w-full rounded-[20px] bg-[color:var(--sv-carte-2)] overflow-hidden" data-testid="discovery-carte">
               {/* Image / placeholder / initial — wrapped in Link if profileHref */}
               {profileHref ? (
                 <Link
@@ -1960,11 +1970,11 @@ END:VCALENDAR`;
                 </div>
               )}
 
-              {/* Subtle gradient — just enough for name readability */}
+              {/* Dégradé discret : juste assez pour lire le nom et les boutons. */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
 
               {/* Top badges */}
-              <div className="absolute top-5 left-5 right-5 z-20 flex justify-between items-start pointer-events-none">
+              <div className="absolute top-4 left-4 right-16 z-20 flex flex-wrap gap-2 items-start pointer-events-none">
                 {(currentProfile as any).matchScore > 0 && (
                   // 241 — nouveau design : pastille de verre sombre, texte papier ; un bon score
                   // (70 % et plus) prend le filet de l'accent réglable. Plus de vert/jaune vifs.
@@ -1983,6 +1993,28 @@ END:VCALENDAR`;
                 )}
               </div>
 
+              {/* 257 — le « ⋯ » de la carte : les actions secondaires, rangées (aucune n'est retirée). */}
+              <div className="absolute top-3 right-3 z-20">
+                <Menu257>
+                  <MenuBouton257 asChild>
+                    <button type="button" className="d218-btn-257 bg-[rgb(10_10_11/0.55)] backdrop-blur-md" aria-label={t('d218_points_aria')} data-testid="discovery-points">
+                      <Icone218 nom="pts" taille={22} trait={1.8} />
+                    </button>
+                  </MenuBouton257>
+                  <MenuContenu257 align="end" className="d218 d218-menu">
+                    <MenuLigne257 onSelect={() => { if (!hasTicket) handleBookSession(); }} disabled={!!hasTicket} data-testid="discovery-points-reserver" className="flex items-center cursor-pointer">
+                      <Icone218 nom="cal" /><span>{hasTicket ? 'Réservé' : t('discovery_reserve_button')}</span>
+                    </MenuLigne257>
+                    <MenuLigne257 onSelect={() => setShowWherePracticeModal(true)} data-testid="discovery-points-lieux" className="flex items-center cursor-pointer">
+                      <Icone218 nom="lieu" /><span>{t('discovery_where_to_practice')}</span>
+                    </MenuLigne257>
+                    <MenuLigne257 onSelect={() => { void handleDirectChat(); }} disabled={actionsConsommees} data-testid="discovery-action-chat" className="flex items-center cursor-pointer">
+                      <Icone218 nom="chat" /><span>{`${t('discovery_direct_chat_button')} — ${t('discovery_direct_chat_cost')}`}</span>
+                    </MenuLigne257>
+                  </MenuContenu257>
+                </Menu257>
+              </div>
+
               {/* LOT R1 — Bandeau de fin de pile. Discret, posé sur le BAS de la
                   photo (au-dessus du nom, sous le visage), non bloquant
                   (pointer-events-none) : la carte, ses infos et « Réserver »
@@ -1991,7 +2023,7 @@ END:VCALENDAR`;
                   profil » n'existe aujourd'hui, on ne promet donc pas d'alerte. */}
               {finDePile && (
                 <div
-                  className="absolute left-3 right-3 bottom-28 md:bottom-32 z-20 pointer-events-none flex justify-center"
+                  className="absolute left-3 right-3 bottom-[150px] z-20 pointer-events-none flex justify-center"
                   data-testid="discovery-fin-de-pile-bandeau"
                 >
                   <div className="w-full max-w-sm rounded-2xl bg-[rgb(10_10_11/0.82)] backdrop-blur-md border border-[color:var(--sv-filet-fort)] px-4 py-2.5">
@@ -2008,148 +2040,61 @@ END:VCALENDAR`;
                 </div>
               )}
 
-              {/* Name + Location — name cliquable vers /profile/[uid] (BUG #18).
-                  BUG #84 — Badge ✓ Vérifié à droite du nom si le user a passé
-                  la reconnaissance faciale (selfieVerificationStatus='verified').
-                  Fix débordement nom : max-w-[60%] + truncate pour éviter que les
-                  pseudos longs (ex "BASSI BASSI") ne passent derrière les boutons
-                  action (Pass/Like/Chat) ancrés en bottom-right. Taille de police
-                  adaptative text-2xl → md:text-3xl (avant text-4xl). */}
-              <div className="absolute bottom-0 left-0 right-0 p-6 pb-7 pr-44 z-10">
+              {/* Nom, âge et « ville · sports » (vraies données), au-dessus des deux boutons.
+                  BUG #18 — le nom mène à la fiche ; BUG #84 — badge « vérifié ». */}
+              <div className="absolute left-4 right-4 bottom-[84px] z-10 min-w-0" data-testid="discovery-identite">
                 {profileHref ? (
                   <Link href={profileHref} className="inline-flex items-center gap-2 hover:opacity-90 transition max-w-full">
-                    <h2 className="d218-titre-2 !text-[28px] md:!text-[34px] drop-shadow-2xl truncate min-w-0">{currentProfile.name}</h2>
+                    <h2 className="font-[family-name:var(--sv-serif)] font-normal text-[28px] leading-tight text-[color:var(--sv-papier)] drop-shadow-2xl truncate min-w-0">
+                      {currentProfile.name}{typeof (currentProfile as any).age === 'number' ? `, ${(currentProfile as any).age}` : ''}
+                    </h2>
                     {currentProfile.isVerified && (
-                      <BadgeCheck
-                        className="h-6 w-6 md:h-7 md:w-7 text-accent drop-shadow-2xl shrink-0"
-                        aria-label={t('profile_verified_aria')}
-                      />
+                      <BadgeCheck className="h-6 w-6 text-[color:var(--sv-violet)] drop-shadow-2xl shrink-0" aria-label={t('profile_verified_aria')} />
                     )}
                   </Link>
                 ) : (
                   <div className="inline-flex items-center gap-2 max-w-full">
-                    <h2 className="d218-titre-2 !text-[28px] md:!text-[34px] drop-shadow-2xl truncate min-w-0">{currentProfile.name}</h2>
+                    <h2 className="font-[family-name:var(--sv-serif)] font-normal text-[28px] leading-tight text-[color:var(--sv-papier)] drop-shadow-2xl truncate min-w-0">
+                      {currentProfile.name}{typeof (currentProfile as any).age === 'number' ? `, ${(currentProfile as any).age}` : ''}
+                    </h2>
                     {currentProfile.isVerified && (
-                      <BadgeCheck
-                        className="h-6 w-6 md:h-7 md:w-7 text-accent drop-shadow-2xl shrink-0"
-                        aria-label={t('profile_verified_aria')}
-                      />
+                      <BadgeCheck className="h-6 w-6 text-[color:var(--sv-violet)] drop-shadow-2xl shrink-0" aria-label={t('profile_verified_aria')} />
                     )}
                   </div>
                 )}
-                <p className="flex items-center gap-1.5 text-[rgb(244_242_238/0.7)] text-sm mt-1">
-                  <MapPin size={14} aria-hidden="true" />
-                  {currentProfile.location}
+                <p className="text-xs text-[color:var(--sv-papier)] truncate" data-testid="discovery-ligne-lieu">
+                  {[currentProfile.location, ((currentProfile as any).sportsReels || []).join(', ')].filter(Boolean).join(' · ')}
                 </p>
               </div>
 
-              {/* Like / Dislike / Chat Direct floating on photo */}
-              <div className="absolute bottom-6 right-6 z-20 flex items-center gap-3">
-                {/* BUG #25 — bouton X = handlePass (persist + advance) au lieu
-                    de handleNextProfile (advance local seul, le profil revenait). */}
+              {/* ✕ et cœur, centrés au bas de la carte (maquette). BUG #25 — ✕ = handlePass (persisté). */}
+              <div className="absolute left-0 right-0 bottom-4 z-20 flex justify-center gap-[18px]" data-testid="discovery-actions">
                 <button
                   onClick={handlePass}
                   disabled={actionsConsommees}
                   aria-disabled={actionsConsommees}
                   aria-label={t('d218_decouverte_passer')}
                   data-testid="discovery-action-pass"
-                  className="w-12 h-12 rounded-full bg-[rgb(10_10_11/0.55)] backdrop-blur-md border border-[color:var(--sv-filet-fort)] flex items-center justify-center text-[color:var(--sv-papier)] hover:border-[color:var(--sv-papier)] transition-all active:scale-90 disabled:opacity-40 disabled:pointer-events-none disabled:cursor-not-allowed"
+                  className="w-[52px] h-[52px] rounded-full bg-[color:var(--sv-encre)] border border-[color:var(--sv-trait)] flex items-center justify-center text-[color:var(--sv-papier)] transition-transform active:scale-90 disabled:opacity-40 disabled:pointer-events-none disabled:cursor-not-allowed"
                 >
-                  <X size={22} />
+                  <Icone218 nom="croix" taille={22} trait={1.8} />
                 </button>
-                {/* Fix #197 — Bouton Like. 241 : l'ancien bordeaux codé en dur est remplacé par la
-                    couleur d'accent réglable (variable + repli), en verre translucide : il reste
-                    distinct du bouton chat direct (accent plein). Backdrop-blur conservé.
-                    Fix #205 — Plus de référence statique `/spordateur-logo.png`
-                    (logo "S" hérité). On passe par <SpordateurLogo bare> qui
-                    suit settings/site.brand uploadé par l'admin (sinon SVG
-                    inline accent par fallback). */}
                 <button
                   onClick={handleLike}
                   disabled={actionsConsommees}
                   aria-disabled={actionsConsommees}
                   aria-label={t('d218_decouverte_like')}
                   data-testid="discovery-action-like"
-                  className="w-12 h-12 rounded-full bg-[rgb(var(--accent-color-rgb,217_28_210)/0.35)] backdrop-blur-md border border-[color:var(--accent-color,#D91CD2)] flex items-center justify-center text-white hover:scale-110 transition-all active:scale-90 disabled:opacity-40 disabled:pointer-events-none disabled:cursor-not-allowed disabled:hover:scale-100"
+                  className="w-[52px] h-[52px] rounded-full bg-[color:var(--sv-violet)] border-0 flex items-center justify-center text-white transition-transform active:scale-90 disabled:opacity-40 disabled:pointer-events-none disabled:cursor-not-allowed"
                 >
-                  <SpordateurLogo className="h-8 w-8 text-white" bare ariaLabel={t('d218_decouverte_like')} />
-                </button>
-                {/* Phase 9.5 c38b CH1 — 3e bouton : Chat direct payant (5 crédits) */}
-                <button
-                  onClick={handleDirectChat}
-                  disabled={actionsConsommees}
-                  aria-disabled={actionsConsommees}
-                  aria-label={`${t('discovery_direct_chat_button')} — ${t('discovery_direct_chat_cost')}`}
-                  title={`${t('discovery_direct_chat_button')} — ${t('discovery_direct_chat_cost')}`}
-                  data-testid="discovery-action-chat"
-                  className="w-12 h-12 rounded-full bg-[color:var(--accent-color,#D91CD2)] backdrop-blur-md border border-[color:var(--accent-color,#D91CD2)] flex items-center justify-center text-white hover:scale-110 transition-all active:scale-90 disabled:opacity-40 disabled:pointer-events-none disabled:cursor-not-allowed disabled:hover:scale-100"
-                >
-                  <MessageCircle size={20} />
-                </button>
-              </div>
-            </div>
-
-            {/* === INFO ZONE === Below photo, on pure black */}
-            <div className="d218-carte mx-4 md:mx-0 mt-4 px-5 md:px-7 pt-5 pb-5 space-y-5">
-
-              {/* Sports Tags */}
-              <div className="flex flex-wrap gap-2">
-                {currentProfile.sports.map((sport: string) => (
-                  <span key={sport} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] text-[color:var(--sv-papier)] border border-[color:var(--sv-filet-fort)]">
-                    {sport === 'Afroboost' && <Zap className="h-3 w-3" aria-hidden="true" />}
-                    {sport}
-                  </span>
-                ))}
-              </div>
-
-              {/* Bio — clean, on black, font-light */}
-              <p className="text-[color:var(--sv-papier)] text-[15px] leading-relaxed">
-                {currentProfile.bio}
-              </p>
-
-              {/* CTA Row — Réserver (80%) + Lieux (20%) */}
-              <div className="pt-2 flex items-center gap-3 px-0">
-                {!hasTicket ? (
-                  /* Bug fix Bassi 27/05 — Le bouton était bg-white/5 + texte
-                      blanc + icône rose : peu visible sur un profil sombre.
-                      Maintenant fond rose accent solide + texte + icône en
-                      blanc, plus visible et plus impactant (c'est le CTA
-                      principal qui vend l'activité). */
-                  <button
-                    onClick={handleBookSession}
-                    className="d218-pilule flex-[4] !h-14 active:scale-[0.98]"
-                  >
-                    <Zap className="h-4 w-4" aria-hidden="true" />
-                    {t('discovery_reserve_button')}
-                  </button>
-                ) : (
-                  <button
-                    disabled
-                    className="d218-pilule-2 flex-[4] !h-14 cursor-default"
-                  >
-                    <Check className="h-4 w-4" />
-                    Réservé
-                  </button>
-                )}
-                {/* Bouton MapPin — ouvre le même modal "Où pratiquer ?" que le bouton top-left
-                    (BUG #16 — décision UX : cohérence entre les 2 points d'entrée).
-                    L'ancienne sheet partenaires (setShowLocationsSheet) reste branchée
-                    sur d'autres flows (pre-select meeting place avant booking). */}
-                <button
-                  onClick={() => setShowWherePracticeModal(true)}
-                  aria-label={t('discovery_where_to_practice')}
-                  className="d218-pilule-2 flex-[1] !h-14 !px-0 active:scale-95"
-                >
-                  <MapPin className="h-5 w-5" />
+                  <Icone218 nom="coeur" taille={22} trait={1.8} />
                 </button>
               </div>
             </div>
           </div>
-
-          {/* BUG #19 — Sidebar desktop "Où pratiquer ?" supprimée (doublon visible
-              avec le bouton top-left déjà câblé fix #10 + #16). handlePartnerSelect
-              + selectedMeetingPlace + bottom-sheet mobile (Sheet shadcn fix #11)
-              restent en place pour le flow booking (pre-select meeting place). */}
+          <p className="mt-2 text-[11px] leading-snug text-[color:var(--sv-gris)] text-center" data-testid="discovery-legende">
+            {t('d218_decouverte_legende')}
+          </p>
         </div>
       ) : loadingProfiles || repliEnCours ? (
         /* LOT R1 — Chargement / résolution du repli : on ne montre AUCUN
