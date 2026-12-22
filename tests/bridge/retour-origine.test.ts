@@ -4,7 +4,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { origineDepuisReferent, adresseRetourSure, memoriserOrigine, lireAdresseRetour, CLE_RETOUR_ORIGINE, pileApres, cibleRetour } from '../../src/lib/bridge/retourOrigine';
+import { origineDepuisReferent, adresseRetourSure, memoriserOrigine, lireAdresseRetour, CLE_RETOUR_ORIGINE, pileApres, cibleRetour, adresseMonProfil, profilDansEspaceActif } from '../../src/lib/bridge/retourOrigine';
 
 let ok = 0, ko = 0;
 const v = (l: string, c: boolean, d?: unknown) => { if (c) { ok++; console.log(`PASS  ${l}`); } else { ko++; console.log(`FAIL  ${l}`, d ?? ''); } };
@@ -63,6 +63,17 @@ v('E5 pile illisible -> repart de zéro', JSON.stringify(pileApres(null as unkno
 v('E6 pile bornée à 30', pileApres(Array.from({ length: 40 }, (_, i) => '/p' + i), '/fin').length === 30);
 v('E7 en-tête : clic -> historique seulement si une page de Rencontre précède', /cibleRetour\(lirePile\(\)\) === 'historique' && window\.history\.length > 1/.test(r) && /router\.back\(\)/.test(r) && /noterPassage\(chemin\)/.test(r));
 v('E8 page du pont : la pile repart de zéro', /viderPile\(\)/.test(effet));
+
+// F — 252 : « Mon profil » vit dans l'espace membre (drapeau)
+v('F1 depuis un espace membre -> son « Mon profil »', adresseMonProfil('/espace/AFR-FICTIF245?x=1#y') === '/espace/AFR-FICTIF245#mon-profil');
+v('F2 origine inconnue ou autre page -> pas de départ (la page de Rencontre reste)', adresseMonProfil('/') === null && adresseMonProfil('/live') === null && adresseMonProfil('/espace/') === null && adresseMonProfil('/espace/a b') === null);
+v('F3 drapeau : éteint par défaut, intégré seulement', !profilDansEspaceActif(true, undefined) && !profilDansEspaceActif(false, '1') && profilDansEspaceActif(true, '1'));
+const pp = readFileSync(join(__dirname, '..', '..', 'src', 'app', 'profile', 'page.tsx'), 'utf8');
+v('F4 /profile (MON profil) part vers l\'espace AVANT tout affichage', /const departVersEspace = useRedirectionProfilEspace\(\);/.test(pp) && pp.indexOf('if (departVersEspace) return <DepartVersEspace />;') < pp.indexOf('if (!isLoaded) {'));
+v('F5 aucune sauvegarde au démontage avant chargement (pas d\'écrasement par des champs vides)', /if \(!chargeRef\.current\) return;\s*void saveSilentRef\.current\(\);/.test(pp));
+let autres = '';
+try { autres = readFileSync(join(__dirname, '..', '..', 'src', 'app', 'profile', '[uid]', 'page.tsx'), 'utf8'); } catch { autres = ''; }
+v('F6 le profil des AUTRES (/profile/[uid]) n\'est pas redirigé', autres.length > 0 && !/RedirectionProfilEspace/.test(autres));
 
 console.log(`\n${ok} PASS · ${ko} FAIL`);
 process.exit(ko ? 1 : 0);

@@ -85,3 +85,21 @@ export function noterPassage(chemin: string): string[] {
 export function viderPile(): void {
   try { window.sessionStorage.removeItem(CLE_PILE); } catch { /* rien */ }
 }
+
+/* ─────────────────────────────────────────────────────────────────────────────────────────────
+ * 252 — « Mon profil » vit dans l'espace membre d'Afroboost. Drapeau NEXT_PUBLIC_PROFIL_DANS_ESPACE
+ * (éteint par défaut : décision du coach sur les « infos perso », voir 252-BESOIN-COACH.txt).
+ * L'adresse n'est connue que si l'on vient d'un espace membre (/espace/<code>) ; sinon null et la page
+ * profil de Rencontre reste affichée — rien ne disparaît.
+ * ───────────────────────────────────────────────────────────────────────────────────────────── */
+export const ANCRE_MON_PROFIL = '#mon-profil';
+
+export function profilDansEspaceActif(integre: boolean, drapeau: string | undefined): boolean {
+  return integre && drapeau === '1';
+}
+
+/** Depuis une adresse de retour (déjà sûre) : l'espace membre + l'ancre « Mon profil », ou null. */
+export function adresseMonProfil(retour: string): string | null {
+  const m = /^\/espace\/([A-Za-z0-9_-]{2,64})(?=[/?#]|$)/.exec(retour || '');
+  return m ? `/espace/${m[1]}${ANCRE_MON_PROFIL}` : null;
+}

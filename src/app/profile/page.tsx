@@ -40,6 +40,7 @@ import type { UserProfile, SportEntry } from "@/types/firestore";
 import { Switch } from "@/components/ui/switch";
 import { DANCE_ACTIVITIES, DANCE_LEVELS } from "@/types/firestore";
 import type { DanceCategory, DanceLevel } from "@/types/firestore";
+import { useRedirectionProfilEspace, DepartVersEspace } from '@/components/profile/RedirectionProfilEspace';
 import BackButton from '@/components/BackButton';
 import { useLanguage } from '@/context/LanguageContext';
 import { MenuPoints } from '@/components/design218/MenuPoints';
@@ -81,6 +82,8 @@ export default function ProfilePage() {
   const { toast } = useToast();
   const { user, userProfile, refreshProfile } = useAuth();
   const { t } = useLanguage();
+  // 252 — « Mon profil » dans l'espace membre (drapeau, mode intégré) : départ vers l'espace.
+  const departVersEspace = useRedirectionProfilEspace();
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
   // Fix #163 — flag de navigation pour montrer un loader pendant le save
@@ -522,9 +525,14 @@ export default function ProfilePage() {
   // pas les cleanups async. C'est best-effort.
   const saveSilentRef = useRef(saveProfileSilent);
   saveSilentRef.current = saveProfileSilent;
+  // 252 — garde : on ne sauve au démontage QUE ce qui a été chargé. Un démontage avant chargement
+  // (départ vers l'espace membre, navigation rapide) écrivait sinon des champs vides : perte.
+  const chargeRef = useRef(false);
+  chargeRef.current = isLoaded;
   useEffect(() => {
     return () => {
       if (!user) return;
+      if (!chargeRef.current) return;
       void saveSilentRef.current();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -541,6 +549,8 @@ export default function ProfilePage() {
   void lastSavedSnapshotRef;
   void autoSaveState;
   void setAutoSaveState;
+
+  if (departVersEspace) return <DepartVersEspace />;
 
   if (!isLoaded) {
     return (
