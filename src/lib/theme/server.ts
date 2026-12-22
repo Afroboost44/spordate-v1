@@ -25,6 +25,7 @@
 import { unstable_cache } from 'next/cache';
 import { getAdminDb } from '@/lib/firebase/admin';
 import { hexToHsl, hexToRgb, isValidHexColor } from './colorConversion';
+import { couleurImposee } from './espace';
 
 /** Couleur par défaut Spordateur — synchro avec globals.css :root. */
 const DEFAULT_HEX = '#D91CD2';
@@ -66,7 +67,8 @@ const getCachedPrimaryColor = unstable_cache(
  * variables côté serveur. Cache 60s via unstable_cache (revalidate).
  */
 export async function getServerTheme(): Promise<ServerTheme> {
-  const hex = await getCachedPrimaryColor();
+  // 262 — sous afroboost.com/rencontre : le violet de l'espace, sans lire le thème Firestore.
+  const hex = couleurImposee() || await getCachedPrimaryColor();
   return {
     hex,
     rgb: hexToRgb(hex),

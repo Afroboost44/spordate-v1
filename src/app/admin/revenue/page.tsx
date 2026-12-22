@@ -40,7 +40,7 @@ interface DailyRevenue {
   count: number;
 }
 
-const COLORS = ['var(--accent-color)', '#E91E63', '#9C27B0', '#7B1FA2', '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0'];
+const COLORS = ['var(--accent-color)', '#7A2FA8', '#9C27B0', '#7B1FA2', '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0'];
 
 function formatCHF(amount: number): string {
   return (amount / 100).toFixed(2) + ' CHF';
@@ -322,7 +322,7 @@ export default function RevenueDashboardPage() {
                     <XAxis type="number" tick={{ fill: '#ffffff40', fontSize: 11 }} />
                     <YAxis type="category" dataKey="name" tick={{ fill: '#ffffff60', fontSize: 11 }} width={100} />
                     <Tooltip contentStyle={{ background: '#1A1A1A', border: '1px solid #ffffff15', borderRadius: 12 }} formatter={(v: number) => [`${v} CHF`]} />
-                    <Bar dataKey="value" fill="#E91E63" radius={[0, 4, 4, 0]} />
+                    <Bar dataKey="value" fill="var(--accent-color)" radius={[0, 4, 4, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               )}

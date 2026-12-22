@@ -46,7 +46,7 @@ export function useCredits() {
       toast({
         title: `\u2764\uFE0F ${t('credits_insufficient')}`,
         description: t('credits_need_activity_reservation'),
-        className: "bg-[#1A1A1A] border-[#D91CD2]/40 text-white",
+        className: "bg-[#1A1A1A] border-accent/40 text-white",
       });
       router.push("/payment");
       return false;
@@ -85,7 +85,7 @@ export function useCredits() {
           toast({
             title: `\u2764\uFE0F ${t('credits_insufficient')}`,
             description: t('credits_need_activity_reservation'),
-            className: "bg-[#1A1A1A] border-[#D91CD2]/40 text-white",
+            className: "bg-[#1A1A1A] border-accent/40 text-white",
           });
           router.push("/payment");
           return false;
@@ -112,7 +112,7 @@ export function useCredits() {
       toast({
         title: "\u26A1 Acces bloque",
         description: "Tu dois reserver une activite pour discuter.",
-        className: "bg-[#1A1A1A] border-[#D91CD2]/40 text-white",
+        className: "bg-[#1A1A1A] border-accent/40 text-white",
       });
       router.push("/payment");
       return false;

@@ -112,7 +112,7 @@ export default function AdminBroadcastModal() {
       >
         <div className="bg-gradient-to-b from-accent/30 to-transparent p-6 pb-4">
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-accent to-[#E91E63] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-accent to-[rgb(var(--accent-color-rgb,176_79_224)/0.6)] flex items-center justify-center">
               <Megaphone className="h-5 w-5 text-white" />
             </div>
             <span className="text-xs uppercase tracking-[0.18em] text-accent font-semibold">
@@ -134,7 +134,7 @@ export default function AdminBroadcastModal() {
           <Button
             onClick={handleAck}
             disabled={submitting}
-            className="w-full h-12 bg-gradient-to-br from-accent to-[#E91E63] text-white font-semibold disabled:opacity-70"
+            className="w-full h-12 bg-gradient-to-br from-accent to-[rgb(var(--accent-color-rgb,176_79_224)/0.6)] text-white font-semibold disabled:opacity-70"
           >
             {submitting ? 'Validation…' : 'OK, compris'}
           </Button>

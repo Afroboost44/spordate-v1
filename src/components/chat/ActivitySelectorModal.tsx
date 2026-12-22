@@ -304,7 +304,7 @@ export function ActivitySelectorModal({ open, onOpenChange, onSelect }: Activity
                         className="w-12 h-12 rounded-lg object-cover flex-shrink-0 bg-zinc-900 pointer-events-none"
                       />
                     ) : (
-                      <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-accent to-[#E91E63] flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                      <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-accent to-[rgb(var(--accent-color-rgb,176_79_224)/0.6)] flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
                         {cardTitle.charAt(0)}
                       </div>
                     )}

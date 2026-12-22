@@ -165,7 +165,7 @@ video[controlslist*="nofullscreen"]::-webkit-media-controls-overflow-menu-button
   background-color: rgba(63, 63, 70, 0.6);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(217, 28, 210, 0.8);
+  background-color: rgb(var(--accent-color-rgb, 176 79 224) / 0.8);
 }
 /* Backward-compat : .scrollbar-thin existant garde le même style (no-op) */
 .scrollbar-thin {
@@ -177,15 +177,15 @@ video[controlslist*="nofullscreen"]::-webkit-media-controls-overflow-menu-button
    Usage : className="credits-badge-pulse" pendant 1.2s après increment. */
 @keyframes credits-badge-pulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(217, 28, 210, 0.6);
+    box-shadow: 0 0 0 0 rgb(var(--accent-color-rgb, 176 79 224) / 0.6);
     transform: scale(1);
   }
   40% {
-    box-shadow: 0 0 0 8px rgba(217, 28, 210, 0);
+    box-shadow: 0 0 0 8px rgb(var(--accent-color-rgb, 176 79 224) / 0);
     transform: scale(1.08);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(217, 28, 210, 0);
+    box-shadow: 0 0 0 0 rgb(var(--accent-color-rgb, 176 79 224) / 0);
     transform: scale(1);
   }
 }
@@ -198,13 +198,13 @@ video[controlslist*="nofullscreen"]::-webkit-media-controls-overflow-menu-button
    ring accent. Pattern UX : guider l'œil de l'admin vers la zone modifiée. */
 @keyframes preview-flash {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(217, 28, 210, 0);
+    box-shadow: 0 0 0 0 rgb(var(--accent-color-rgb, 176 79 224) / 0);
   }
   30% {
-    box-shadow: 0 0 0 4px rgba(217, 28, 210, 0.5), 0 0 30px 8px rgba(217, 28, 210, 0.25);
+    box-shadow: 0 0 0 4px rgb(var(--accent-color-rgb, 176 79 224) / 0.5), 0 0 30px 8px rgb(var(--accent-color-rgb, 176 79 224) / 0.25);
   }
   70% {
-    box-shadow: 0 0 0 2px rgba(217, 28, 210, 0.3), 0 0 20px 4px rgba(217, 28, 210, 0.15);
+    box-shadow: 0 0 0 2px rgb(var(--accent-color-rgb, 176 79 224) / 0.3), 0 0 20px 4px rgb(var(--accent-color-rgb, 176 79 224) / 0.15);
   }
 }
 .preview-flash {
@@ -220,7 +220,7 @@ video[controlslist*="nofullscreen"]::-webkit-media-controls-overflow-menu-button
 .d218, .d218-barre, .d218-entete, .d218-entete-257 {
   --sv-encre: #0A0A0B; --sv-carte: #121214; --sv-papier: #F4F2EE; --sv-gris: #A19E98;
   --sv-carte-2: #1D1D20; --sv-filet: rgba(244, 242, 238, 0.10); --sv-filet-fort: rgba(244, 242, 238, 0.20);
-  --sv-lumiere: var(--accent-color, #D91CD2); --sv-alerte: #FF8A80;
+  --sv-lumiere: var(--accent-color, var(--sv-violet)); --sv-alerte: #FF8A80;
   /* 257 — violet des maquettes de l'espace membre (validées le 22/12) : un JETON, réglable par le
      même nom que sur le site (--accueil-accent) ; #B04FE0 n'est que la valeur de secours. */
   --sv-violet: var(--accueil-accent, #B04FE0); --sv-trait: #2a2a2e;

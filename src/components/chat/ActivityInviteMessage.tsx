@@ -261,7 +261,7 @@ export function ActivityInviteMessage({ msg, matchId, currentUserId }: ActivityI
         </div>
         {/* BUG #36 C4 — Badge spécial Duo (sponsor a payé) */}
         {isDuoSponsored && (
-          <div className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-gradient-to-r from-accent/15 to-[#E91E63]/15 border border-accent/40 text-accent">
+          <div className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-gradient-to-r from-accent/15 to-accent/15 border border-accent/40 text-accent">
             <Sparkles className="h-2.5 w-2.5" />
             {view.isReceiver ? 'Ton ami a payé pour toi 💝' : 'Tu paies pour les 2 ✓'}
           </div>

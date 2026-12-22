@@ -57,7 +57,7 @@ export function UnverifiedBanner({ className = '' }: { className?: string }) {
   return (
     <div
       role="status"
-      className={`relative rounded-2xl border border-accent/30 bg-gradient-to-r from-accent/15 via-pink-500/10 to-accent/15 p-4 sm:p-5 flex items-start gap-3 ${className}`}
+      className={`relative rounded-2xl border border-accent/30 bg-gradient-to-r from-accent/15 via-accent/10 to-accent/15 p-4 sm:p-5 flex items-start gap-3 ${className}`}
     >
       <div className="rounded-full bg-accent/20 border border-accent/40 p-2 shrink-0">
         <BadgeCheck className="h-5 w-5 text-accent" aria-hidden="true" />

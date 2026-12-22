@@ -152,7 +152,7 @@ export default function ActiverProfilSocial() {
 
 const btnPrimaire: React.CSSProperties = {
   display: 'block', width: '100%', marginTop: '16px', padding: '12px 16px',
-  background: '#D91CD2', color: '#fff', border: 'none', borderRadius: '10px',
+  background: 'var(--accent-color, #B04FE0)', color: '#fff', border: 'none', borderRadius: '10px',
   fontSize: '14px', fontWeight: 600, cursor: 'pointer',
 };
 const btnSecondaire: React.CSSProperties = {

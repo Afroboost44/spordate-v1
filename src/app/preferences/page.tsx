@@ -438,7 +438,7 @@ export default function PreferencesPage() {
               <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black via-black/95 to-transparent">
                 <Link
                   href="/premium"
-                  className="flex items-center justify-center gap-2 h-12 rounded-full bg-gradient-to-r from-accent to-pink-500 text-white font-medium text-sm hover:opacity-90 transition-opacity"
+                  className="flex items-center justify-center gap-2 h-12 rounded-full bg-gradient-to-r from-accent to-[rgb(var(--accent-color-rgb,176_79_224)/0.6)] text-white font-medium text-sm hover:opacity-90 transition-opacity"
                 >
                   <Sparkles className="h-4 w-4" />
                   Débloquer avec Spordateur Premium

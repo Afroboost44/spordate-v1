@@ -143,7 +143,7 @@ function ReviewPageContent() {
         {user && user.uid !== activity.partnerId ? (
           <Button
             onClick={() => setFormOpen(true)}
-            className="bg-gradient-to-br from-accent to-[#E91E63] text-white font-semibold px-8 h-12"
+            className="bg-gradient-to-br from-accent to-[rgb(var(--accent-color-rgb,176_79_224)/0.6)] text-white font-semibold px-8 h-12"
           >
             Laisser un avis
           </Button>

@@ -81,7 +81,7 @@ export default function SharePage() {
         <div className="text-center pt-8 pb-4">
           <div className="relative inline-block mb-6">
             <div className="absolute inset-0 bg-accent/20 rounded-full blur-3xl" />
-            <div className="relative w-24 h-24 rounded-full bg-gradient-to-br from-accent to-[#E91E63] flex items-center justify-center">
+            <div className="relative w-24 h-24 rounded-full bg-gradient-to-br from-accent to-[rgb(var(--accent-color-rgb,176_79_224)/0.6)] flex items-center justify-center">
               <Share2 className="h-10 w-10 text-white" />
             </div>
           </div>
@@ -95,7 +95,7 @@ export default function SharePage() {
         <Card className="bg-[#1A1A1A] border-white/5">
           <CardContent className="p-5">
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-accent to-[#E91E63] flex items-center justify-center text-xl">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-accent to-[rgb(var(--accent-color-rgb,176_79_224)/0.6)] flex items-center justify-center text-xl">
                 {sport.includes('Danse') || sport.includes('Zumba') ? '💃' :
                  sport.includes('Fitness') ? '🏋️' :
                  sport.includes('Running') ? '🏃' :

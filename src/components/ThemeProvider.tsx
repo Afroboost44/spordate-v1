@@ -24,6 +24,7 @@ import { useEffect } from 'react';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from '@/lib/firebase';
 import { hexToHsl, hexToRgb, isValidHexColor } from '@/lib/theme/colorConversion';
+import { couleurImposee } from '@/lib/theme/espace';
 
 function applyAccentColor(hex: string): void {
   if (typeof document === 'undefined') return;
@@ -44,6 +45,9 @@ function applyAccentColor(hex: string): void {
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
+    // 262 — mode intégré : le violet de l'espace, jamais réécrit par le thème Firestore.
+    const imposee = couleurImposee();
+    if (imposee) { applyAccentColor(imposee); return; }
     if (!db || !isFirebaseConfigured) return;
     const ref = doc(db, 'settings', 'site');
     const unsub = onSnapshot(

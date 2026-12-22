@@ -49,7 +49,7 @@ const VISUAL_CONFIG: Record<string, Omit<CreditPackage, 'id' | 'credits' | 'pric
   },
   'pack_confort': {
     subtitle: 'payment_pack_confort_subtitle',
-    color: 'from-accent to-[#E91E63]',
+    color: 'from-accent to-[rgb(var(--accent-color-rgb,176_79_224)/0.6)]',
     icon: <Star className="h-6 w-6" />,
     features: ['payment_pack_confort_feat_1', 'payment_pack_confort_feat_2', 'payment_pack_confort_feat_3'],
     cta: 'payment_pack_confort_cta',
@@ -65,7 +65,7 @@ const VISUAL_CONFIG: Record<string, Omit<CreditPackage, 'id' | 'credits' | 'pric
   },
   'pack_vip': {
     subtitle: 'payment_pack_vip_subtitle',
-    color: 'from-purple-500 to-fuchsia-500',
+    color: 'from-purple-500 to-accent',
     icon: <Crown className="h-6 w-6" />,
     badge: 'payment_badge_best_price',
     features: ['payment_pack_vip_feat_1', 'payment_pack_vip_feat_2', 'payment_pack_vip_feat_3'],
@@ -81,7 +81,7 @@ const VISUAL_CONFIG: Record<string, Omit<CreditPackage, 'id' | 'credits' | 'pric
   },
   '3_dates': {
     subtitle: 'payment_legacy_3dates_subtitle',
-    color: 'from-accent to-[#E91E63]',
+    color: 'from-accent to-[rgb(var(--accent-color-rgb,176_79_224)/0.6)]',
     icon: <Star className="h-6 w-6" />,
     badge: 'payment_badge_popular',
     features: ['payment_legacy_3dates_feat_1', 'payment_legacy_3dates_feat_2', 'payment_legacy_3dates_feat_3'],

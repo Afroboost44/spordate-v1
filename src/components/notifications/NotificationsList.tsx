@@ -43,7 +43,7 @@ function iconForType(type: NotificationType) {
     case 'payment':
       return <DollarSign className="h-6 w-6 text-green-400" />;
     case 'match':
-      return <Heart className="h-6 w-6 text-rose-500 fill-rose-500" />;
+      return <Heart className="h-6 w-6 text-accent fill-accent" />;
     case 'booking':
       return <CheckCircle className="h-6 w-6 text-cyan-400" />;
     case 'message':

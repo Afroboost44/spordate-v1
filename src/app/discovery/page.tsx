@@ -1979,7 +1979,7 @@ END:VCALENDAR`;
                   // 241 — nouveau design : pastille de verre sombre, texte papier ; un bon score
                   // (70 % et plus) prend le filet de l'accent réglable. Plus de vert/jaune vifs.
                   <Badge data-testid="discovery-badge-match" className={`px-3 py-1.5 flex items-center gap-1.5 backdrop-blur-md text-sm font-normal bg-[rgb(10_10_11/0.6)] text-[color:var(--sv-papier,#F4F2EE)] hover:bg-[rgb(10_10_11/0.6)] border ${
-                    (currentProfile as any).matchScore >= 70 ? 'border-[color:var(--accent-color,#D91CD2)]' : 'border-[rgb(244_242_238/0.2)]'
+                    (currentProfile as any).matchScore >= 70 ? 'border-[color:var(--accent-color,#B04FE0)]' : 'border-[rgb(244_242_238/0.2)]'
                   }`}>
                     <Zap className="h-3.5 w-3.5" />
                     {(currentProfile as any).matchScore}% match
@@ -2507,10 +2507,10 @@ END:VCALENDAR`;
             {/* ─── ÉTAPE 2 : Solo ou Duo + invitee ──────────────────── */}
             {currentStep === 2 && (
               <div data-testid="wizard-step-2" className="space-y-4 animate-in fade-in duration-200">
-                <div data-testid="duo-option-toggle" className="bg-[rgb(var(--accent-color-rgb,217_28_210)/0.14)] rounded-xl p-4 border border-[rgb(var(--accent-color-rgb,217_28_210)/0.35)]">
+                <div data-testid="duo-option-toggle" className="bg-[rgb(var(--accent-color-rgb,176_79_224)/0.14)] rounded-xl p-4 border border-[rgb(var(--accent-color-rgb,176_79_224)/0.35)]">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-[color:var(--accent-color,#D91CD2)] flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-full bg-[color:var(--accent-color,#B04FE0)] flex items-center justify-center">
                         <Gift className="h-5 w-5 text-white" />
                       </div>
                       <div>
@@ -2521,7 +2521,7 @@ END:VCALENDAR`;
                     <Switch
                       checked={isDuoTicket}
                       onCheckedChange={setIsDuoTicket}
-                      className="data-[state=checked]:bg-[color:var(--accent-color,#D91CD2)]"
+                      className="data-[state=checked]:bg-[color:var(--accent-color,#B04FE0)]"
                     />
                   </div>
                   {isDuoTicket && (
@@ -2674,7 +2674,7 @@ END:VCALENDAR`;
                   </div>
                 )}
 
-                <div className="bg-[rgb(var(--accent-color-rgb,217_28_210)/0.08)] rounded-xl p-3 border border-[color:var(--sv-filet)]">
+                <div className="bg-[rgb(var(--accent-color-rgb,176_79_224)/0.08)] rounded-xl p-3 border border-[color:var(--sv-filet)]">
                   <div className="flex items-center gap-3">
                     <CreditCard className="h-4 w-4 text-accent" />
                     <div>
@@ -2709,7 +2709,7 @@ END:VCALENDAR`;
                 data-testid="wizard-next"
                 onClick={() => setCurrentStep((prev) => (prev < 3 ? ((prev + 1) as 1 | 2 | 3) : prev))}
                 disabled={!canAdvanceStep()}
-                className="bg-[color:var(--accent-color,#D91CD2)] hover:opacity-90 text-white font-semibold px-6 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="bg-[color:var(--accent-color,#B04FE0)] hover:opacity-90 text-white font-semibold px-6 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {t('common_next') || 'Suivant'} →
               </Button>
@@ -2721,7 +2721,7 @@ END:VCALENDAR`;
                   isProcessing ||
                   (isDuoTicket && invitationMethod === 'match' && !selectedInviteeUid)
                 }
-                className="bg-[color:var(--accent-color,#D91CD2)] hover:opacity-90 text-white font-semibold px-5 h-11 disabled:opacity-70 disabled:cursor-not-allowed"
+                className="bg-[color:var(--accent-color,#B04FE0)] hover:opacity-90 text-white font-semibold px-5 h-11 disabled:opacity-70 disabled:cursor-not-allowed"
               >
                 {isProcessing ? (
                   <div className="flex items-center gap-2">
@@ -2928,7 +2928,7 @@ END:VCALENDAR`;
                 setShowTicketSuccess(false);
                 router.push(`/share?sport=${encodeURIComponent(lastBooking?.profile || 'Sport Date')}&partner=${encodeURIComponent(lastBooking?.partner || '')}`);
               }}
-              className="w-full bg-[color:var(--accent-color,#D91CD2)] hover:opacity-90 text-white"
+              className="w-full bg-[color:var(--accent-color,#B04FE0)] hover:opacity-90 text-white"
             >
               <Share2 className="mr-2 h-4 w-4" />
               Partager mon Sport Date
@@ -3003,8 +3003,8 @@ END:VCALENDAR`;
                 >
                   <div className={`w-11 h-11 rounded-xl flex items-center justify-center text-white font-bold text-sm flex-shrink-0 ${
                     isBoosted
-                      ? 'bg-[color:var(--accent-color,#D91CD2)] ring-2 ring-[rgb(var(--accent-color-rgb,217_28_210)/0.4)]'
-                      : 'bg-[color:var(--accent-color,#D91CD2)]'
+                      ? 'bg-[color:var(--accent-color,#B04FE0)] ring-2 ring-[rgb(var(--accent-color-rgb,176_79_224)/0.4)]'
+                      : 'bg-[color:var(--accent-color,#B04FE0)]'
                   }`}>
                     {partner.name.charAt(0)}
                   </div>
@@ -3172,7 +3172,7 @@ END:VCALENDAR`;
                               />
                             ) : null}
                             <div
-                              className="w-14 h-14 rounded-lg bg-[color:var(--accent-color,#D91CD2)] flex-shrink-0 items-center justify-center text-white text-xs font-semibold"
+                              className="w-14 h-14 rounded-lg bg-[color:var(--accent-color,#B04FE0)] flex-shrink-0 items-center justify-center text-white text-xs font-semibold"
                               style={{ display: thumb || videoThumb ? 'none' : 'flex' }}
                             >
                               <Zap className="h-5 w-5" />

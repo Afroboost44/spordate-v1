@@ -489,9 +489,9 @@ export default function AdminDashboard() {
               </CardContent>
             </Card>
 
-            <Card className="bg-gradient-to-br from-pink-900/20 to-pink-900/5 border-pink-800/30">
+            <Card className="bg-gradient-to-br from-accent/20 to-accent/5 border-accent/30">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium text-pink-400 flex items-center gap-2">
+                <CardTitle className="text-sm font-medium text-accent flex items-center gap-2">
                   <ArrowUp className="h-4 w-4" />
                   Creators
                 </CardTitle>
@@ -500,7 +500,7 @@ export default function AdminDashboard() {
                 <div className="text-2xl md:text-3xl font-bold">
                   {analytics?.totalCreators || 0}
                 </div>
-                <p className="text-xs text-pink-400/70 mt-1">Active creators</p>
+                <p className="text-xs text-accent/70 mt-1">Active creators</p>
               </CardContent>
             </Card>
           </div>
