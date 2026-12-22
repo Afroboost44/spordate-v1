@@ -24,7 +24,8 @@ export function origineAfroboost(integre: boolean, origine?: string | null): str
  * le routeur Next) : ce sont des pages d'afroboost.com, déjà existantes :
  *   - Accueil       : `/`
  *   - Publications  : `/#mur-publications` (l'ancre du mur de publications de l'accueil)
- *   - Chat          : `/?chat=1` (ouvre le chat de l'accueil, consigne 224)
+ *   - Chat          : `/?chat=1` (ouvre le chat de l'accueil, consigne 224) — 252 : connecté, `/chat`
+ *                     de Rencontre (conversations Rencontre), dans l'application
  *   - Live          : `/live`
  * « Rencontre » reste dans l'application : les activités pour un membre connecté, l'accueil sinon.
  */
@@ -33,7 +34,12 @@ export function ongletsBarre(ctx: { integre: boolean; origine?: string | null; c
   return [
     { id: 'accueil', cle: 'd218_barre_accueil', label: 'Accueil', icone: 'maison', href: `${o}/`, dehors: true },
     { id: 'publications', cle: 'd218_barre_publications', label: 'Publications', icone: 'video', href: `${o}/#mur-publications`, dehors: true },
-    { id: 'chat', cle: 'd218_barre_chat', label: 'Chat', icone: 'chat', href: `${o}/?chat=1`, dehors: true },
+    // 252 — UNE SEULE icône Chat : dans Rencontre (membre connecté), l'onglet ouvre les conversations
+    // de Rencontre (/chat, routeur de l'application) ; l'icône de chat de l'en-tête est retirée.
+    // Hors connexion, il ouvre le chat d'Afroboost comme avant (Rencontre /chat exige une session).
+    ctx.connecte
+      ? { id: 'chat', cle: 'd218_barre_chat', label: 'Chat', icone: 'chat', href: '/chat', dehors: false }
+      : { id: 'chat', cle: 'd218_barre_chat', label: 'Chat', icone: 'chat', href: `${o}/?chat=1`, dehors: true },
     { id: 'live', cle: 'd218_barre_live', label: 'Live', icone: 'casque', href: `${o}/live`, dehors: true },
     { id: 'rencontre', cle: 'd218_barre_rencontre', label: 'Rencontre', icone: 'coeur', href: ctx.connecte ? '/activities' : '/', dehors: false },
   ];

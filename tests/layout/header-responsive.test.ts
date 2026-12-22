@@ -53,7 +53,7 @@ vrai('A0 le groupe d\'actions est lisible', GROUPE.length > 0);
 faux('A1 Espace Partenaire n\'est plus dans la barre', /header_partner_space|href="\/partner\/offers"/.test(GROUPE));
 faux('A2 Console admin n\'est plus dans la barre', /<AdminMenuLink variant="desktop" \/>/.test(GROUPE));
 faux('A3 Deconnexion n\'est plus dans la barre', /onClick=\{handleLogout\}/.test(GROUPE));
-vrai('A4 connecte : messages + menu seulement', /\{isLoggedIn && <LienMessages \/>\}/.test(GROUPE) && /\{isLoggedIn && !avecPlus && <MenuIntegre \/>\}/.test(GROUPE));
+vrai('A4 connecte : menu seulement (252 : plus d\'icone chat, c\'est l\'onglet Chat)', !/LienMessages/.test(SRC) && /\{isLoggedIn && !avecPlus && <MenuIntegre \/>\}/.test(GROUPE));
 
 section('B — rien n\'est retire : le menu porte les trois');
 const MI_D = SRC.indexOf('const MenuIntegre = () => (');
@@ -86,7 +86,7 @@ vrai('E2 notifications dans le menu, a toutes les largeurs', /<NotificationBadge
 vrai('E3 langue dans le menu', /menu-langue-\$\{code\}/.test(MENU_INTEGRE));
 vrai('E3b hors connexion, la langue reste dans la barre', /Changer de langue/.test(GROUPE));
 vrai('E4 retour Afroboost', /<RetourAfroboost \/>/.test(SRC));
-vrai('E6 connecte, le menu porte TOUS les liens de l\'ancienne barre (Activites, Rencontres, Profil, Premium, Notifications) + Messages', /\.\.\.navLinks\.filter\(/.test(SRC) && /\.\.\.authenticatedLinks,/.test(SRC) && /href: "\/chat"/.test(SRC) && /isLoggedIn && liensMenuIntegre\.map/.test(MENU_INTEGRE));
+vrai('E6 connecte, le menu porte les liens de l\'ancienne barre ; 252 : Messages (onglet Chat) et Notifications (cloche) une seule fois', /\.\.\.navLinks\.filter\(/.test(SRC) && /\.\.\.authenticatedLinks\.filter\(/.test(SRC) && !/href: "\/chat"/.test(SRC) && /DEJA_A_L_ECRAN/.test(SRC) && /isLoggedIn && liensMenuIntegre\.map/.test(MENU_INTEGRE));
 vrai('E5 le mini-header mobile existe toujours', /md:hidden sticky top-0 z-40/.test(SRC));
 
 section('F — LA PORTEE : rien d\'autre n\'a bouge');

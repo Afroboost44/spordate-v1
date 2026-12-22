@@ -17,6 +17,7 @@
  * ordinaire (<a>), jamais le routeur Next, qui chercherait la page dans Rencontre.
  */
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { EN_MODE_INTEGRE } from '@/lib/bridge/destination';
 import { useAuth } from '@/context/AuthContext';
 import { ongletsBarre } from '@/lib/design218/navigation';
@@ -26,6 +27,7 @@ import { useLanguage } from '@/context/LanguageContext';
 export default function BottomNav() {
   const { isLoggedIn } = useAuth();
   const { t } = useLanguage();
+  const chemin = usePathname() || '';
   const onglets = ongletsBarre({
     integre: EN_MODE_INTEGRE,
     origine: process.env.NEXT_PUBLIC_AFROBOOST_ORIGIN,
@@ -37,7 +39,9 @@ export default function BottomNav() {
       <div className="d218-barre-espace" aria-hidden="true" />
       <nav className="d218-barre" aria-label={t('d218_barre_aria')} data-testid="barre-218">
         {onglets.map((o) => {
-          const courant = o.id === 'rencontre';
+          // 252 — l'onglet actif suit la page : Chat sur les conversations de Rencontre, Rencontre ailleurs.
+          const surChat = chemin === '/chat' || chemin.startsWith('/chat/');
+          const courant = o.id === (surChat ? 'chat' : 'rencontre');
           const contenu = (
             <>
               <Icone218 nom={o.icone} taille={22} />

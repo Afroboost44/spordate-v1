@@ -17,8 +17,9 @@ const EMOJI = /\p{Extended_Pictographic}/u;
 const integre = ongletsBarre({ integre: true, connecte: true });
 v('A1 cinq onglets, dans l’ordre du nouveau design', integre.map((o) => o.label).join(',') === 'Accueil,Publications,Chat,Live,Rencontre', integre.map((o) => o.label));
 v('A2 jamais « BoostTribe » ni « Spordateur » dans la barre', !integre.some((o) => /boosttribe|spordateur/i.test(o.label)));
-v('A3 mode intégré : pages d’afroboost.com en chemins relatifs', integre[0].href === '/' && integre[1].href === '/#mur-publications' && integre[2].href === '/?chat=1' && integre[3].href === '/live');
-v('A4 les quatre premiers quittent l’application, « Rencontre » y reste', integre.slice(0, 4).every((o) => o.dehors) && !integre[4].dehors);
+const integreHors = ongletsBarre({ integre: true, connecte: false });
+v('A3 mode intégré : pages d’afroboost.com en chemins relatifs (252 : Chat connecté = /chat de Rencontre)', integre[0].href === '/' && integre[1].href === '/#mur-publications' && integre[2].href === '/chat' && integreHors[2].href === '/?chat=1' && integre[3].href === '/live');
+v('A4 Accueil, Publications, Live quittent l’application ; Chat (connecté) et « Rencontre » y restent', [0, 1, 3].every((i) => integre[i].dehors) && !integre[2].dehors && integreHors[2].dehors && !integre[4].dehors);
 v('A5 Rencontre : activités si connecté, accueil sinon', integre[4].href === '/activities' && ongletsBarre({ integre: true, connecte: false })[4].href === '/');
 const autonome = ongletsBarre({ integre: false, connecte: true, origine: 'https://exemple.invalid/' });
 v('A6 domaine autonome : afroboost.com en adresse complète', autonome[0].href === 'https://exemple.invalid/' && autonome[3].href === 'https://exemple.invalid/live');
@@ -52,11 +53,11 @@ v('D7 les pages d’afroboost.com s’ouvrent par un lien ordinaire, pas le rout
 // E — l'en-tête : « Rencontre », chat, emplacement « ⋯ », menu ; rien de retiré
 const entete = src('components/layout/header.tsx');
 v('E1 libellé visible « Rencontre » (jamais « Spordateur » ni « Rencontres » en titre)', /'Rencontre'/.test(entete) && !/\? 'Rencontres' : 'Spordateur'/.test(entete));
-v('E2 icône de chat vers les messages', /href="\/chat"[\s\S]{0,200}aria-label=\{libelle\}/.test(entete) && /t\('nav_messages'\)/.test(entete));
+v('E2 252 : plus d’icône de chat dans l’en-tête (une seule : l’onglet Chat)', !/LienMessages/.test(entete) && !/Icone218 nom="chat"/.test(entete));
 v('E3 emplacement des « ⋯ » dans les deux variantes de l’en-tête', (entete.match(/data-entete-points="(mobile|ordi)"/g) || []).length === 2);
 v('E4 sur téléphone le menu existe aussi en mode autonome (la barre ne porte plus Activités/Profil)', /\{!avecPlus && <MenuIntegre \/>\}/.test(entete));
 v('E5 sur téléphone, « Plus » (tiroirs 184) passe dans l’en-tête', /data-testid="ouvrir-plus-mobile"/.test(entete));
-v('E6 le menu porte toujours Activités, Rencontres, Messages, Profil, Premium, Notifications', ['/activities', '/discovery', '/chat', '/profile', '/premium', '/notifications'].every((h) => entete.includes(`"${h}"`)));
+v('E6 le menu porte Activités, Rencontres, Profil, Premium ; Messages et Notifications une seule fois (onglet Chat, cloche)', ['/activities', '/discovery', '/profile', '/premium', '/notifications'].every((h) => entete.includes(`"${h}"`)) && /DEJA_A_L_ECRAN = new Set\(\['\/chat', '\/notifications'\]\)/.test(entete));
 
 // F — le menu « ⋯ » : composant unique, accessible, SVG seulement
 const menu = src('components/design218/MenuPoints.tsx');
