@@ -4,7 +4,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { origineDepuisReferent, adresseRetourSure, memoriserOrigine, lireAdresseRetour, CLE_RETOUR_ORIGINE } from '../../src/lib/bridge/retourOrigine';
+import { origineDepuisReferent, adresseRetourSure, memoriserOrigine, lireAdresseRetour, CLE_RETOUR_ORIGINE, pileApres, cibleRetour } from '../../src/lib/bridge/retourOrigine';
 
 let ok = 0, ko = 0;
 const v = (l: string, c: boolean, d?: unknown) => { if (c) { ok++; console.log(`PASS  ${l}`); } else { ko++; console.log(`FAIL  ${l}`, d ?? ''); } };
@@ -52,7 +52,17 @@ v('D2 icône SVG au trait, plus de flèche en caractère', /<Icone218 nom="retou
 v('D3 toujours réservé au mode intégré', /if \(!EN_MODE_INTEGRE\) return null;/.test(r));
 const pont = readFileSync(join(__dirname, '..', '..', 'src', 'components', 'BridgeAutoLogin.tsx'), 'utf8');
 const effet = pont.slice(pont.indexOf('useEffect(() => {'));
-v('D4 l\'origine est retenue dès la page du pont, AVANT de nettoyer l\'URL et de rediriger', /if \(EN_MODE_INTEGRE\) memoriserOrigine\(/.test(effet) && effet.indexOf('memoriserOrigine(') < effet.indexOf('replaceState') && effet.indexOf('memoriserOrigine(') < effet.indexOf('location.replace'));
+v('D4 l\'origine est retenue dès la page du pont, AVANT de nettoyer l\'URL et de rediriger', /if \(EN_MODE_INTEGRE\) \{ memoriserOrigine\(/.test(effet) && effet.indexOf('memoriserOrigine(') < effet.indexOf('replaceState') && effet.indexOf('memoriserOrigine(') < effet.indexOf('location.replace'));
+
+// E — 252 : retour dans les sous-pages (pile des pages de Rencontre)
+v('E1 première page -> retour vers Afroboost', cibleRetour(pileApres([], '/discovery')) === 'origine');
+v('E2 sous-page -> retour à la page précédente de Rencontre', cibleRetour(pileApres(['/discovery'], '/chat')) === 'historique');
+v('E3 retour arrière détecté : on dépile', JSON.stringify(pileApres(['/discovery', '/chat'], '/discovery')) === '["/discovery"]');
+v('E4 même page (re-rendu) : pile inchangée', JSON.stringify(pileApres(['/discovery'], '/discovery')) === '["/discovery"]');
+v('E5 pile illisible -> repart de zéro', JSON.stringify(pileApres(null as unknown as string[], '/x')) === '["/x"]');
+v('E6 pile bornée à 30', pileApres(Array.from({ length: 40 }, (_, i) => '/p' + i), '/fin').length === 30);
+v('E7 en-tête : clic -> historique seulement si une page de Rencontre précède', /cibleRetour\(lirePile\(\)\) === 'historique' && window\.history\.length > 1/.test(r) && /router\.back\(\)/.test(r) && /noterPassage\(chemin\)/.test(r));
+v('E8 page du pont : la pile repart de zéro', /viderPile\(\)/.test(effet));
 
 console.log(`\n${ok} PASS · ${ko} FAIL`);
 process.exit(ko ? 1 : 0);

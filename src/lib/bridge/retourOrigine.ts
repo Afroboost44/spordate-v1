@@ -48,3 +48,40 @@ export function memoriserOrigine(basePath: string): void {
 export function lireAdresseRetour(): string {
   try { return adresseRetourSure(window.sessionStorage.getItem(CLE_RETOUR_ORIGINE)); } catch { return '/'; }
 }
+
+/* ─────────────────────────────────────────────────────────────────────────────────────────────
+ * 252 — RETOUR DANS LES SOUS-PAGES : la pile des pages de Rencontre visitées dans cet onglet.
+ * Sur la première page de Rencontre, le retour ramène à Afroboost (l'origine) ; plus loin, il
+ * revient à la page de Rencontre précédente (historique du navigateur), jamais à l'accueil.
+ * ───────────────────────────────────────────────────────────────────────────────────────────── */
+export const CLE_PILE = 'rencontre-pile';
+const PILE_MAX = 30;
+
+/** Nouvelle pile après l'arrivée sur `chemin` : retour arrière détecté (= avant-dernier) -> on dépile. */
+export function pileApres(pile: string[], chemin: string): string[] {
+  const p = Array.isArray(pile) ? pile.filter((x) => typeof x === 'string') : [];
+  if (!chemin) return p;
+  if (p[p.length - 1] === chemin) return p;
+  if (p.length >= 2 && p[p.length - 2] === chemin) return p.slice(0, -1);
+  return [...p, chemin].slice(-PILE_MAX);
+}
+
+/** Où mène le bouton retour : la page précédente de Rencontre, sinon l'origine (Afroboost). */
+export function cibleRetour(pile: string[]): 'historique' | 'origine' {
+  return Array.isArray(pile) && pile.length >= 2 ? 'historique' : 'origine';
+}
+
+export function lirePile(): string[] {
+  try { const v = JSON.parse(window.sessionStorage.getItem(CLE_PILE) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
+}
+
+export function noterPassage(chemin: string): string[] {
+  const p = pileApres(lirePile(), chemin);
+  try { window.sessionStorage.setItem(CLE_PILE, JSON.stringify(p)); } catch { /* sans stockage : origine */ }
+  return p;
+}
+
+/** Nouvelle entrée dans Rencontre (page du pont) : la pile repart de zéro. */
+export function viderPile(): void {
+  try { window.sessionStorage.removeItem(CLE_PILE); } catch { /* rien */ }
+}

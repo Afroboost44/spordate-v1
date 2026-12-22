@@ -1,7 +1,7 @@
 "use client";
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Menu, Bell, Languages, LogOut, Crown, Building } from 'lucide-react';
@@ -27,22 +27,12 @@ import { AdminMenuLink } from '@/components/layout/AdminMenuLink';
 import { SpordateurLogo } from '@/components/SpordateurLogo';
 import { EN_MODE_INTEGRE } from '@/lib/bridge/destination';
 import { Icone218 } from '@/components/design218/Icone218';
-import { memoriserOrigine, lireAdresseRetour } from '@/lib/bridge/retourOrigine';
+import { memoriserOrigine, lireAdresseRetour, noterPassage, lirePile, cibleRetour } from '@/lib/bridge/retourOrigine';
+import { usePathname, useRouter } from 'next/navigation';
 
 // 218 — nouveau design : le nom visible est « Rencontre » dans les deux modes (jamais
 // « Spordateur »). L'en-tête porte, comme sur les maquettes : logo, chat, « ⋯ » de la page, menu.
 const NOM_VISIBLE = 'Rencontre';
-
-/** 218 — icône de chat : les Messages, qui vivaient dans l'ancienne barre du bas. */
-function LienMessages() {
-  const { t } = useLanguage();
-  const libelle = t('nav_messages');
-  return (
-    <Link href="/chat" className="d218-rond" aria-label={libelle} title={libelle} data-testid="entete-messages">
-      <Icone218 nom="chat" />
-    </Link>
-  );
-}
 
 /** 218 — point de non-lues sur l'icône du menu (téléphone : la cloche est rangée dans le menu). */
 function PointNonLues() {
@@ -84,16 +74,28 @@ function RetourAfroboost({ compact = false }: { compact?: boolean }) {
   // 241 — retour « là d'où l'on vient » : la page d'Afroboost qui a ouvert Rencontre (espace
   // membre, publications…), retenue à l'entrée ; repli « / » (comportement d'avant). Bouton rond
   // au nouveau design, icône SVG au trait (plus de flèche en caractère).
+  // 252 — dans une sous-page de Rencontre, le retour revient à la page de Rencontre précédente
+  // (historique) ; sur la première page de Rencontre, à Afroboost.
+  const chemin = usePathname() || '';
+  const router = useRouter();
   const [adresse, setAdresse] = useState('/');
   useEffect(() => {
     if (!EN_MODE_INTEGRE) return;
     memoriserOrigine(process.env.NEXT_PUBLIC_BASE_PATH || '');
     setAdresse(lireAdresseRetour());
   }, []);
+  useEffect(() => {
+    if (!EN_MODE_INTEGRE || !chemin) return;
+    noterPassage(chemin);
+  }, [chemin]);
   if (!EN_MODE_INTEGRE) return null;
+  const surClic = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (cibleRetour(lirePile()) === 'historique' && window.history.length > 1) { e.preventDefault(); router.back(); }
+  };
   return (
     <a
       href={adresse}
+      onClick={surClic}
       aria-label="Retour"
       title="Retour"
       className={`d218-rond shrink-0 ${compact ? '' : 'mr-2'}`}
@@ -144,11 +146,14 @@ export default function Header() {
   // « Messages » y figure alors qu'il n'est pas dans `navLinks` : il vivait
   // seulement dans la barre du bas, donc invisible sur desktop. Ajouter le lien
   // ICI plutôt que dans `navLinks` laisse le mode autonome strictement inchangé.
+  // 252 — ZÉRO DOUBLON (règle du coach) : une fonction n'apparaît qu'une fois à l'écran.
+  //   « Messages » (/chat) = l'onglet « Chat » de la barre du bas ;
+  //   « Notifications » = la cloche, déjà dans ce même menu. Les routes existent toujours.
+  const DEJA_A_L_ECRAN = new Set(['/chat', '/notifications']);
   const liensMenuIntegre = [
-    ...navLinks.filter((l) => l.href !== '/profile'),
-    { href: "/chat", label: t('nav_messages') || "Messages" },
+    ...navLinks.filter((l) => l.href !== '/profile' && !DEJA_A_L_ECRAN.has(l.href)),
     { href: "/profile", label: t('nav_profile') || "Mon Profil" },
-    ...authenticatedLinks,
+    ...authenticatedLinks.filter((l) => !DEJA_A_L_ECRAN.has(l.href)),
   ];
 
   const handleLogout = async () => {
@@ -263,7 +268,7 @@ export default function Header() {
             <div className="flex items-center gap-0.5">
               {/* 241 — en-tête réduit : 2 actions visibles (messages + menu) ; crédits, cloche et
                   langue sont rangés dans le menu (218 : mesure à 360 px). */}
-              <LienMessages />
+              {/* 252 — une seule icône Chat : c'est l'onglet « Chat » de la barre du bas. */}
               <span data-entete-points="mobile" className="contents" />
               {/* 218 — la barre du bas est devenue la barre commune : le menu (ou « Plus » si
                   les tiroirs sont allumés) passe ici, dans les DEUX modes, sur téléphone. */}
@@ -338,7 +343,7 @@ export default function Header() {
         )}
 
         <div className="hidden items-center space-x-2 md:flex">
-            {isLoggedIn && <LienMessages />}
+            {/* 252 — plus d'icône Chat ici : l'onglet « Chat » de la barre du bas ouvre les conversations. */}
             <span data-entete-points="ordi" className="contents" />
             {/* 241 — EN-TÊTE RÉDUIT : retour + titre + 2 actions (messages + menu). Tout le reste
                 (crédits, cloche, langue, Espace Partenaire, Console admin, Déconnexion) est rangé
