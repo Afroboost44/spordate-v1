@@ -836,13 +836,13 @@ export default function DiscoveryPage() {
       if (res.ok && data.mutual === true && data.matchId) {
         setCurrentMatchId(data.matchId);
         toast({
-          title: "💖 C'est un match !",
+          title: "C'est un match !",
           description: `Tu peux maintenant discuter avec ${currentProfile.name.split(',')[0]}.`,
           className: 'bg-zinc-900 border-accent/40 text-white',
         });
       } else {
         toast({
-          title: 'Like envoyé 💌',
+          title: 'Like envoyé',
           description: "Si l'intérêt est mutuel, vous serez notifiés.",
         });
       }
@@ -1014,7 +1014,7 @@ export default function DiscoveryPage() {
     
     const userCode = localStorage.getItem('spordate_user_code') || 'SPORT-USER';
     const shareUrl = `${window.location.origin}/discovery?ref=${userCode}&profile=${currentProfile?.id}`;
-    const shareText = `Regarde ce profil sur Spordateur, on va faire une séance ensemble ? 💪🔥`;
+    const shareText = `Regarde ce profil sur Spordateur, on va faire une séance ensemble ?`;
 
     if (navigator.share) {
       try {
@@ -1029,7 +1029,7 @@ export default function DiscoveryPage() {
     } else {
       await navigator.clipboard.writeText(`${shareText}\n${shareUrl}`);
       toast({
-        title: "Lien copié ! 📋",
+        title: "Lien copié !",
         description: "Partage ce profil avec tes amis WhatsApp !",
       });
     }
@@ -1220,7 +1220,7 @@ export default function DiscoveryPage() {
         setShowTicketSuccess(true);
         
         toast({
-          title: "Réservation confirmée ! 🎉",
+          title: "Réservation confirmée !",
           description: `Séance d'essai ${booking.isDuo ? 'Duo' : 'Solo'} réservée avec succès`,
         });
       }
@@ -1285,7 +1285,7 @@ export default function DiscoveryPage() {
             setShowTicketSuccess(true);
             
             toast({
-              title: "Paiement confirmé ! ✅",
+              title: "Paiement confirmé !",
               description: `Séance ${booking.isDuo ? 'Duo' : 'Solo'} réservée avec succès`,
             });
           }
@@ -1463,7 +1463,7 @@ export default function DiscoveryPage() {
       if (res.ok && data?.bookingId) {
         setShowPaymentModal(false);
         toast({
-          title: t('discovery_credits_success_title') || 'Réservation confirmée ! 🎉',
+          title: t('discovery_credits_success_title') || 'Réservation confirmée !',
           description: t('discovery_credits_success_desc', { cost })
             || `${cost} crédits débités. Il te reste ${data.creditsRemaining} crédits.`,
           className: 'bg-zinc-900 border-accent/40 text-white',
@@ -1556,7 +1556,7 @@ export default function DiscoveryPage() {
         localStorage.removeItem('pending_booking');
 
         toast({
-          title: "Réservation confirmée ! 🎉",
+          title: "Réservation confirmée !",
           description: "Le chat est débloqué, commencez à discuter !",
         });
 
@@ -1638,7 +1638,7 @@ export default function DiscoveryPage() {
         localStorage.removeItem('pending_booking');
         
         toast({
-          title: "Réservation confirmée ! 🎉",
+          title: "Réservation confirmée !",
           description: "Votre séance d'essai a été réservée avec succès.",
         });
         return;
@@ -1668,12 +1668,12 @@ export default function DiscoveryPage() {
     if (lastBooking.isDuo) {
       // Duo ticket message - inviting partner
       message = encodeURIComponent(
-        `🎁 Je t'offre une séance Afroboost avec ${lastBooking.profile} !\n\n📍 RDV à ${lastBooking.partner}\n💪 C'est gratuit pour toi, je t'ai déjà payé ta place !\n\nDétails sur Spordateur\n${baseUrl}/discovery`
+        `Je t'offre une séance Afroboost avec ${lastBooking.profile} !\n\nRDV à ${lastBooking.partner}\nC'est gratuit pour toi, je t'ai déjà payé ta place !\n\nDétails sur Spordateur\n${baseUrl}/discovery`
       );
     } else {
       // Solo ticket message
       message = encodeURIComponent(
-        `Je vais m'entraîner à ${lastBooking.partner}, rejoins-moi ! 💪🔥\n\nRDV avec ${lastBooking.profile} sur Spordateur\n${baseUrl}/discovery`
+        `Je vais m'entraîner à ${lastBooking.partner}, rejoins-moi !\n\nRDV avec ${lastBooking.profile} sur Spordateur\n${baseUrl}/discovery`
       );
     }
     window.open(`https://wa.me/?text=${message}`, '_blank');
@@ -1689,7 +1689,7 @@ export default function DiscoveryPage() {
       ? encodeURIComponent(lastBooking.partnerAddress)
       : encodeURIComponent('Spordateur');
     const priceLabel = lastBooking.amount === 0 ? 'OFFERT' : `${lastBooking.amount} CHF`;
-    const details = encodeURIComponent(`🎟️ Ticket ${ticketType} - ${priceLabel}\nPartenaire: ${lastBooking.profile}\nLieu: ${lastBooking.partner}\n\nRéservé via Spordateur`);
+    const details = encodeURIComponent(`Ticket ${ticketType} - ${priceLabel}\nPartenaire: ${lastBooking.profile}\nLieu: ${lastBooking.partner}\n\nRéservé via Spordateur`);
     
     // Create event for tomorrow at 19:00
     const startDate = new Date();
@@ -1703,7 +1703,7 @@ export default function DiscoveryPage() {
     const calendarUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${formatDate(startDate)}/${formatDate(endDate)}&location=${location}&details=${details}`;
     
     window.open(calendarUrl, '_blank');
-    toast({ title: "Google Calendar ouvert 📅", description: "Ajoutez l'événement à votre agenda !" });
+    toast({ title: "Google Calendar ouvert", description: "Ajoutez l'événement à votre agenda !" });
   };
 
   // Download .ics calendar file
@@ -1734,7 +1734,7 @@ BEGIN:VEVENT
 DTSTART:${formatIcsDate(startDate)}
 DTEND:${formatIcsDate(endDate)}
 SUMMARY:Séance Afroboost ${ticketType} avec ${lastBooking.profile}
-DESCRIPTION:🎟️ Ticket ${ticketType} - ${lastBooking.amount === 0 ? 'OFFERT' : lastBooking.amount + ' CHF'}\\nPartenaire: ${lastBooking.profile}\\nLieu: ${lastBooking.partner}\\n\\nRéservé via Spordateur
+DESCRIPTION:Ticket ${ticketType} - ${lastBooking.amount === 0 ? 'OFFERT' : lastBooking.amount + ' CHF'}\\nPartenaire: ${lastBooking.profile}\\nLieu: ${lastBooking.partner}\\n\\nRéservé via Spordateur
 LOCATION:${location}
 STATUS:CONFIRMED
 END:VEVENT
@@ -1750,7 +1750,7 @@ END:VCALENDAR`;
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
     
-    toast({ title: "Fichier téléchargé 📅", description: "Ouvrez-le pour l'ajouter à votre calendrier !" });
+    toast({ title: "Fichier téléchargé", description: "Ouvrez-le pour l'ajouter à votre calendrier !" });
   };
 
   // Select partner from "Où pratiquer?" list - pre-select for booking
@@ -1763,7 +1763,7 @@ END:VCALENDAR`;
       // Select this partner as meeting place
       setSelectedMeetingPlace(partner.id!);
       toast({
-        title: `${partner.name} sélectionné ✓`,
+        title: `${partner.name} sélectionné`,
         description: "Ce lieu sera pré-sélectionné pour votre réservation",
       });
     }
@@ -2894,7 +2894,7 @@ END:VCALENDAR`;
                 variant="outline"
                 className="border-gray-700"
                 onClick={() => {
-                  const msg = encodeURIComponent(`Découvre ${selectedPartner?.name} sur Spordateur ! 💪\n${window.location.origin}/discovery`);
+                  const msg = encodeURIComponent(`Découvre ${selectedPartner?.name} sur Spordateur !\n${window.location.origin}/discovery`);
                   window.open(`https://wa.me/?text=${msg}`, '_blank');
                 }}
               >

@@ -14,6 +14,7 @@ const FICHIERS = [
   'components/design218/MenuPoints.tsx', 'components/layout/bottom-nav.tsx', 'components/layout/header.tsx',
   'components/landing/LandingPageClient.tsx', 'app/activities/page.tsx', 'app/profile/page.tsx',
   'app/login/page.tsx', 'app/signup/page.tsx', 'app/invite/[id]/not-found.tsx', 'lib/design218/navigation.ts',
+  'app/discovery/page.tsx', 'components/PWARegister.tsx',
 ];
 const utilisees = new Set<string>();
 for (const f of FICHIERS) for (const m of lire(f).matchAll(/'(d218_[a-z_]+)'/g)) utilisees.add(m[1]);
