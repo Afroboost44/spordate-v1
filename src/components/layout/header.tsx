@@ -28,6 +28,7 @@ import { AdminMenuLink } from '@/components/layout/AdminMenuLink';
 import { SpordateurLogo } from '@/components/SpordateurLogo';
 import { EN_MODE_INTEGRE } from '@/lib/bridge/destination';
 import { Icone218 } from '@/components/design218/Icone218';
+import { origineAfroboost } from '@/lib/design218/navigation';
 import { memoriserOrigine, lireAdresseRetour, noterPassage, lirePile, cibleRetour } from '@/lib/bridge/retourOrigine';
 import { usePathname, useRouter } from 'next/navigation';
 
@@ -71,9 +72,10 @@ function SLogo({ className = "h-7 w-7" }: { className?: string }) {
 // `<a>` et non `<Link>` : on QUITTE l'application Next, on ne navigue pas
 // dedans. Un `Link` tenterait une navigation cliente vers une route qui
 // n'existe pas de ce côté.
-function RetourAfroboost({ compact = false }: { compact?: boolean }) {
+function RetourAfroboost({ compact = false, zone }: { compact?: boolean; zone?: 'mobile' | 'ordinateur' }) {
   // 252 — une seule flèche : si la page montre la sienne, celle de l'en-tête se retire.
-  const flecheDeLaPage = useFlechePageActive(compact ? 'mobile' : 'ordinateur');
+  // 257 — l'en-tête unique porte deux flèches (téléphone / ordinateur, l'une cachée par CSS) : `zone` dit laquelle.
+  const flecheDeLaPage = useFlechePageActive(zone ?? (compact ? 'mobile' : 'ordinateur'));
   // 241 — retour « là d'où l'on vient » : la page d'Afroboost qui a ouvert Rencontre (espace
   // membre, publications…), retenue à l'entrée ; repli « / » (comportement d'avant). Bouton rond
   // au nouveau design, icône SVG au trait (plus de flèche en caractère).
@@ -101,7 +103,7 @@ function RetourAfroboost({ compact = false }: { compact?: boolean }) {
       onClick={surClic}
       aria-label="Retour"
       title="Retour"
-      className={`d218-rond shrink-0 ${compact ? '' : 'mr-2'}`}
+      className={`d218-retour-257 ${compact ? '' : 'mr-2'}`}
       data-testid="retour-afroboost"
       data-retour={adresse}
     >
@@ -167,13 +169,12 @@ export default function Header() {
   const MenuIntegre = () => (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Menu" data-testid="menu-integre" className="d218-rond hover:bg-transparent relative">
-          <Icone218 nom="menu" />
-          {nonLues > 0 && <PointNonLues />}
-          <span className="sr-only">Menu</span>
-        </Button>
+        {/* 257 — ☰ à GAUCHE (maquettes) ; le point de non-lues est sur la cloche, visible dans l'en-tête. */}
+        <button type="button" aria-label="Menu" data-testid="menu-integre" className="d218-btn-257">
+          <Icone218 nom="menu" taille={22} trait={1.8} />
+        </button>
       </SheetTrigger>
-      <SheetContent side="right" className="d218 pt-12 w-[min(20rem,85vw)]">
+      <SheetContent side="left" className="d218 pt-12 w-[min(20rem,85vw)]">
         <SheetHeader>
           <SheetTitle className="sr-only">Menu</SheetTitle>
         </SheetHeader>
@@ -210,10 +211,9 @@ export default function Header() {
             </Link>
           )}
           {isLoggedIn && <AdminMenuLink variant="mobile" />}
-          {/* 218 — sur téléphone, la cloche et la langue vivent ici (l'en-tête débordait à 360 px).
-              241 — en-tête réduit : c'est vrai aussi sur ordinateur, à toutes les largeurs. */}
-          <div className="px-4 py-3 flex items-center justify-between gap-2 border-t border-[color:var(--sv-filet)] mt-1">
-            {isLoggedIn ? <NotificationBadge nonLues={nonLues} /> : <span />}
+          {/* 218 — la langue vit ici. 257 — la cloche est revenue dans l'en-tête (maquettes) :
+              elle n'est plus répétée dans ce menu (zéro doublon). */}
+          <div className="px-4 py-3 flex items-center justify-end gap-2 border-t border-[color:var(--sv-filet)] mt-1">
             <div className="flex items-center gap-1" role="group" aria-label="Langue">
               <Languages className="h-4 w-4 text-[color:var(--sv-gris)]" aria-hidden="true" />
               {(['fr', 'en', 'de'] as const).map((code) => (
@@ -247,47 +247,45 @@ export default function Header() {
 
   return (
     <>
-      {/* BUG #115 — Mini-header mobile (md:hidden) car le header desktop est
-          hidden md:block → totalement invisible sur mobile. Bassi ne voyait
-          donc PAS la cloche notifications sur PWA mobile. Ce mini-header
-          affiche les 3 essentials : crédits, cloche, langue + petit logo. */}
+      {/* 257 — L'EN-TÊTE DE L'ESPACE (maquettes validées par le coach le 22/12 à 19:09), le même sur
+          téléphone et sur ordinateur (colonne de 760 px) : ☰ à gauche, puis ← et le titre ; « Mon QR
+          code » et la cloche à droite. Une seule fois chaque fonction à l'écran :
+            - Chat        -> l'onglet Chat de la barre du bas (aucune icône de chat ici) ;
+            - Notifications -> la cloche (plus dans le menu) ;
+            - Mon QR code -> l'espace membre d'Afroboost (son QR d'accès y vit, `#mon-qr`) ;
+            - crédits, langue, partenaire, admin, déconnexion -> le menu ☰.
+          Remplace le mini-en-tête mobile (BUG #115) ET l'en-tête ordinateur pour un membre connecté. */}
       {!loading && isLoggedIn && (
-        <header
-          className="md:hidden sticky top-0 z-40 w-full d218-entete"
-          style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
-        >
-          <div className="flex items-center justify-between h-14 px-3">
-            <div className="flex items-center gap-2 min-w-0">
-              <RetourAfroboost compact />
-              <Link
-                href={EN_MODE_INTEGRE ? '/discovery' : '/'}
-                className="flex items-center gap-1.5 min-w-0"
-              >
-                <SLogo className="h-5 w-5" />
-                {/* 218 — sous 400 px, le carré du logo suffit (mesure à 360 px : l'en-tête débordait). */}
-                <span className="hidden min-[400px]:inline text-base font-semibold truncate">{NOM_VISIBLE}</span>
+        <header className="sticky top-0 z-40 w-full d218-entete-257" data-testid="entete-257">
+          <div>
+            {!avecPlus && <MenuIntegre />}
+            {avecPlus && (
+              <Link href="/plus" className="d218-btn-257" aria-label="Menu" data-testid="ouvrir-plus-mobile">
+                <Icone218 nom="menu" taille={22} trait={1.8} />
               </Link>
-            </div>
-            <div className="flex items-center gap-0.5">
-              {/* 241 — en-tête réduit : 2 actions visibles (messages + menu) ; crédits, cloche et
-                  langue sont rangés dans le menu (218 : mesure à 360 px). */}
-              {/* 252 — une seule icône Chat : c'est l'onglet « Chat » de la barre du bas. */}
-              <span data-entete-points="mobile" className="contents" />
-              {/* 218 — la barre du bas est devenue la barre commune : le menu (ou « Plus » si
-                  les tiroirs sont allumés) passe ici, dans les DEUX modes, sur téléphone. */}
-              {!avecPlus && <MenuIntegre />}
-              {avecPlus && (
-                <Link href="/plus" className="d218-rond relative" aria-label="Plus" data-testid="ouvrir-plus-mobile">
-                  <Icone218 nom="menu" />
-                  {nonLues > 0 && <PointNonLues />}
-                </Link>
-              )}
-            </div>
+            )}
+            <span className="contents md:hidden"><RetourAfroboost compact /></span>
+            <span className="hidden md:contents"><RetourAfroboost compact zone="ordinateur" /></span>
+            <Link href={EN_MODE_INTEGRE ? '/discovery' : '/'} className="d218-titre-257" data-testid="entete-titre">
+              {NOM_VISIBLE}
+            </Link>
+            {/* 218 — emplacement du menu « ⋯ » des pages qui en ont un (activités, profil). */}
+            <span data-entete-points="mobile" className="contents" />
+            <a href={`${origineAfroboost(EN_MODE_INTEGRE, process.env.NEXT_PUBLIC_AFROBOOST_ORIGIN)}/#mon-qr`}
+              className="d218-btn-257" aria-label="Mon QR code" title="Mon QR code" data-testid="entete-qr">
+              <Icone218 nom="qr" taille={22} trait={1.8} />
+            </a>
+            <Link href="/notifications" className="d218-btn-257"
+              aria-label={nonLues > 0 ? `Notifications (${nonLues} non lues)` : 'Notifications'} title="Notifications" data-testid="entete-cloche">
+              <Icone218 nom="cloche" taille={22} trait={1.8} />
+              {nonLues > 0 && <PointNonLues />}
+            </Link>
           </div>
         </header>
       )}
 
-    <header className="hidden md:block sticky top-0 z-50 w-full d218-entete">
+    {/* 257 — l'en-tête ordinateur ne sert plus qu'hors connexion (et pendant le chargement). */}
+    <header className={`${!loading && isLoggedIn ? 'hidden' : 'hidden md:block'} sticky top-0 z-50 w-full d218-entete`}>
       <div className="container flex h-14 items-center">
         <div className="flex items-center md:flex-1">
           <RetourAfroboost />

@@ -82,15 +82,15 @@ vrai('D2 le menu coupe le nom au lieu de pousser', /<p className="text-sm font-m
 
 section('E — l\'essentiel reste atteignable');
 vrai('E1 credits dans le menu', /<CreditsBadge \/>/.test(MENU_INTEGRE));
-vrai('E2 notifications dans le menu, a toutes les largeurs', /<NotificationBadge nonLues=\{nonLues\} \/>/.test(MENU_INTEGRE) && !/<div className="md:hidden px-4 py-3/.test(MENU_INTEGRE));
+vrai('E2 257 : notifications = la cloche de l\'en-tete (maquettes), plus dans le menu (zero doublon)', !/<NotificationBadge/.test(MENU_INTEGRE) && /data-testid="entete-cloche"/.test(SRC) && !/<div className="md:hidden px-4 py-3/.test(MENU_INTEGRE));
 vrai('E3 langue dans le menu', /menu-langue-\$\{code\}/.test(MENU_INTEGRE));
 vrai('E3b hors connexion, la langue reste dans la barre', /Changer de langue/.test(GROUPE));
 vrai('E4 retour Afroboost', /<RetourAfroboost \/>/.test(SRC));
 vrai('E6 connecte, le menu porte les liens de l\'ancienne barre ; 252 : Messages (onglet Chat) et Notifications (cloche) une seule fois', /\.\.\.navLinks\.filter\(/.test(SRC) && /\.\.\.authenticatedLinks\.filter\(/.test(SRC) && !/href: "\/chat"/.test(SRC) && /DEJA_A_L_ECRAN/.test(SRC) && /isLoggedIn && liensMenuIntegre\.map/.test(MENU_INTEGRE));
-vrai('E5 le mini-header mobile existe toujours', /md:hidden sticky top-0 z-40/.test(SRC));
+vrai('E5 257 : un en-tete connecte unique, telephone ET ordinateur', /<header className="sticky top-0 z-40 w-full d218-entete-257"/.test(SRC));
 
 section('F — LA PORTEE : rien d\'autre n\'a bouge');
-vrai('F1 le header desktop garde son seuil d\'apparition', /className="hidden md:block sticky top-0 z-50/.test(SRC));
+vrai('F1 le header desktop garde son seuil d\'apparition (hors connexion)', /'hidden' : 'hidden md:block'\} sticky top-0 z-50/.test(SRC));
 vrai('F2 la nav reste masquee en mode integre et une fois connecte', /\$\{EN_MODE_INTEGRE \|\| isLoggedIn \? 'hidden' : 'hidden md:flex'\}/.test(SRC));
 vrai('F3 la deconnexion passe toujours par le meme appel', (SRC.match(/handleLogout/g) || []).length >= 3);
 faux('F4 aucun second composant de navigation cree', /function\s+(NouvelleNav|TabletNav|MenuTablette)/.test(SRC));

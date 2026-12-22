@@ -1,8 +1,9 @@
 "use client";
 
 /**
- * 218 — LA BARRE DU BAS COMMUNE (décision du coach, 21/12 10:01) : Accueil, Publications, Chat,
- * Live, Rencontre — la même barre que sur afroboost.com, collée en bas de l'écran.
+ * 218 — LA BARRE DU BAS COMMUNE (décision du coach, 21/12 10:01), collée en bas de l'écran.
+ * 257 — maquettes validées le 22/12 : QUATRE onglets centrés (Accueil, Chat, Live, Rencontre),
+ * la même barre que l'espace membre du site, sur téléphone comme sur ordinateur.
  *
  * Collée en bas : `position: fixed` + zone sûre (iPhone) + un espaceur de même hauteur posé
  * avant elle, pour que la fin du contenu ne passe jamais dessous. Sur ordinateur : pastille
@@ -44,8 +45,8 @@ export default function BottomNav() {
           const courant = o.id === (surChat ? 'chat' : 'rencontre');
           const contenu = (
             <>
-              <Icone218 nom={o.icone} taille={22} />
-              <span className="truncate max-w-full px-1">{t(o.cle)}</span>
+              <Icone218 nom={o.icone} taille={24} trait={1.8} />
+              <span className="truncate max-w-full">{t(o.cle)}</span>
             </>
           );
           return o.dehors ? (

@@ -9,9 +9,10 @@
 
 export type NomIcone =
   | 'maison' | 'video' | 'chat' | 'casque' | 'coeur' | 'menu' | 'pts' | 'reglages' | 'partager' | 'aide'
-  | 'bouclier' | 'personne' | 'cle' | 'camera' | 'lieu' | 'recherche' | 'fleche' | 'retour' | 'cloche' | 'cal';
+  | 'bouclier' | 'personne' | 'cle' | 'camera' | 'lieu' | 'recherche' | 'fleche' | 'retour' | 'cloche' | 'cal'
+  | 'croix' | 'qr';
 
-export type Onglet = { id: 'accueil' | 'publications' | 'chat' | 'live' | 'rencontre'; label: string; cle: string; icone: NomIcone; href: string; dehors: boolean };
+export type Onglet = { id: 'accueil' | 'chat' | 'live' | 'rencontre'; label: string; cle: string; icone: NomIcone; href: string; dehors: boolean };
 
 /** L'adresse d'afroboost.com. En mode intégré, c'est le même site : chemins relatifs. */
 export function origineAfroboost(integre: boolean, origine?: string | null): string {
@@ -20,7 +21,11 @@ export function origineAfroboost(integre: boolean, origine?: string | null): str
 }
 
 /**
- * Les cinq onglets de la barre du bas. Les quatre premiers QUITTENT Rencontre (lien ordinaire, pas
+ * 257 — QUATRE onglets (maquettes validées par le coach le 22/12 à 19:09) : Accueil, Chat, Live,
+ * Rencontre — la même barre que l'espace membre du site. « Publications » n'est plus un onglet :
+ * le mur des publications est sur l'Accueil de l'espace (rien n'est retiré, la page existe).
+ *
+ * Avant 257 : les cinq onglets de la barre du bas. Les quatre premiers QUITTENT Rencontre (lien ordinaire, pas
  * le routeur Next) : ce sont des pages d'afroboost.com, déjà existantes :
  *   - Accueil       : `/`
  *   - Publications  : `/#mur-publications` (l'ancre du mur de publications de l'accueil)
@@ -33,7 +38,6 @@ export function ongletsBarre(ctx: { integre: boolean; origine?: string | null; c
   const o = origineAfroboost(ctx.integre, ctx.origine);
   return [
     { id: 'accueil', cle: 'd218_barre_accueil', label: 'Accueil', icone: 'maison', href: `${o}/`, dehors: true },
-    { id: 'publications', cle: 'd218_barre_publications', label: 'Publications', icone: 'video', href: `${o}/#mur-publications`, dehors: true },
     // 252 — UNE SEULE icône Chat : dans Rencontre (membre connecté), l'onglet ouvre les conversations
     // de Rencontre (/chat, routeur de l'application) ; l'icône de chat de l'en-tête est retirée.
     // Hors connexion, il ouvre le chat d'Afroboost comme avant (Rencontre /chat exige une session).

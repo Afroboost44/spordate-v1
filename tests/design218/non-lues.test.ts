@@ -18,8 +18,8 @@ v('N3 le badge accepte un compteur fourni et n’écoute pas alors', /nonLues\?:
 v('N4 l’en-tête lit le compteur une seule fois', (h.match(/useNotificationsNonLues\(/g) || []).length === 1);
 const badges = h.match(/<NotificationBadge[^>]*\/>/g) || [];
 v('N5 chaque cloche de l’en-tête reçoit ce compteur (pas d’écoute en double)', badges.length >= 1 && badges.every((b) => /nonLues=\{nonLues\}/.test(b)));
-v('N6 point de non-lues sur l’icône du menu', /data-testid="menu-integre"[\s\S]{0,400}nonLues > 0 && <PointNonLues \/>/.test(h));
-v('N7 point de non-lues sur « Plus » (tiroirs allumés)', /data-testid="ouvrir-plus-mobile"[\s\S]{0,300}nonLues > 0 && <PointNonLues \/>/.test(h));
+v('N6 257 : point de non-lues sur la cloche de l’en-tête (plus sur le menu)', /data-testid="entete-cloche"[\s\S]{0,200}nonLues > 0 && <PointNonLues \/>/.test(h) && !/data-testid="menu-integre"[\s\S]{0,200}PointNonLues/.test(h));
+v('N7 257 : la cloche est dans l’en-tête, que les tiroirs soient allumés ou non', /data-testid="ouvrir-plus-mobile"[\s\S]{0,1600}data-testid="entete-cloche"/.test(h));
 const point = h.slice(h.indexOf('function PointNonLues'), h.indexOf('function PointNonLues') + 600);
 v('N8 couleur par variable CSS (aucune couleur en dur), annoncé aux lecteurs d’écran', /bg-\[color:var\(--/.test(point) && !/#[0-9a-fA-F]{3,6}/.test(point) && /data-testid="point-non-lues"/.test(point) && /sr-only/.test(point));
 console.log(`\n${ok} PASS · ${ko} FAIL`);

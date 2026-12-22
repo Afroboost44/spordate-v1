@@ -15,14 +15,14 @@ const EMOJI = /\p{Extended_Pictographic}/u;
 
 // A — la barre du bas commune (décision du coach 21/12 10:01)
 const integre = ongletsBarre({ integre: true, connecte: true });
-v('A1 cinq onglets, dans l’ordre du nouveau design', integre.map((o) => o.label).join(',') === 'Accueil,Publications,Chat,Live,Rencontre', integre.map((o) => o.label));
+v('A1 257 : quatre onglets, dans l’ordre des maquettes', integre.map((o) => o.label).join(',') === 'Accueil,Chat,Live,Rencontre', integre.map((o) => o.label));
 v('A2 jamais « BoostTribe » ni « Spordateur » dans la barre', !integre.some((o) => /boosttribe|spordateur/i.test(o.label)));
 const integreHors = ongletsBarre({ integre: true, connecte: false });
-v('A3 mode intégré : pages d’afroboost.com en chemins relatifs (252 : Chat connecté = /chat de Rencontre)', integre[0].href === '/' && integre[1].href === '/#mur-publications' && integre[2].href === '/chat' && integreHors[2].href === '/?chat=1' && integre[3].href === '/live');
-v('A4 Accueil, Publications, Live quittent l’application ; Chat (connecté) et « Rencontre » y restent', [0, 1, 3].every((i) => integre[i].dehors) && !integre[2].dehors && integreHors[2].dehors && !integre[4].dehors);
-v('A5 Rencontre : activités si connecté, accueil sinon', integre[4].href === '/activities' && ongletsBarre({ integre: true, connecte: false })[4].href === '/');
+v('A3 mode intégré : pages d’afroboost.com en chemins relatifs (252 : Chat connecté = /chat de Rencontre)', integre[0].href === '/' && integre[1].href === '/chat' && integreHors[1].href === '/?chat=1' && integre[2].href === '/live');
+v('A4 Accueil, Live quittent l’application ; Chat (connecté) et « Rencontre » y restent', [0, 2].every((i) => integre[i].dehors) && !integre[1].dehors && integreHors[1].dehors && !integre[3].dehors);
+v('A5 Rencontre : activités si connecté, accueil sinon', integre[3].href === '/activities' && ongletsBarre({ integre: true, connecte: false })[3].href === '/');
 const autonome = ongletsBarre({ integre: false, connecte: true, origine: 'https://exemple.invalid/' });
-v('A6 domaine autonome : afroboost.com en adresse complète', autonome[0].href === 'https://exemple.invalid/' && autonome[3].href === 'https://exemple.invalid/live');
+v('A6 domaine autonome : afroboost.com en adresse complète', autonome[0].href === 'https://exemple.invalid/' && autonome[2].href === 'https://exemple.invalid/live');
 v('A7 origine par défaut', origineAfroboost(false) === 'https://afroboost.com' && origineAfroboost(true, 'https://x.invalid') === '');
 
 // B — les « ⋯ » ne mènent qu'à des pages EXISTANTES (aucune page inventée)
@@ -44,8 +44,8 @@ const barre = src('components/layout/bottom-nav.tsx');
 const css = src('app/globals.css');
 v('D1 la barre utilise la barre commune 218', /ongletsBarre\(/.test(barre) && /className="d218-barre"/.test(barre));
 v('D2 position fixe + zone sûre', /\.d218-barre \{ position: fixed;[^}]*bottom: 0;/.test(css) && /\.d218-barre \{[^}]*env\(safe-area-inset-bottom/.test(css));
-v('D3 marge au bas du contenu (rien caché sous la barre)', /d218-barre-espace/.test(barre) && /\.d218-barre-espace \{ height: calc\(84px/.test(css));
-v('D4 visible aussi sur ordinateur (pastille centrée)', !/md:hidden/.test(barre) && /@media \(min-width: 900px\)[\s\S]*\.d218-barre \{ left: 50%/.test(css));
+v('D3 marge au bas du contenu (rien caché sous la barre)', /d218-barre-espace/.test(barre) && /\.d218-barre-espace \{ height: var\(--d218-barre-h\)/.test(css) && /--d218-barre-h: calc\(77px/.test(css));
+v('D4 257 : la même barre sur ordinateur, 4 onglets centrés (plus de pastille flottante)', !/md:hidden/.test(barre) && /\.d218-barre \{[^}]*justify-content: center; gap: 40px/.test(css) && !/\.d218-barre \{ left: 50%/.test(css));
 v('D5 onglet courant annoncé (aria-current)', /aria-current=\{/.test(barre));
 v('D6 aucune couleur en dur ni émoji dans la barre', !/#[0-9a-f]{6}/i.test(barre) && !EMOJI.test(barre));
 v('D7 les pages d’afroboost.com s’ouvrent par un lien ordinaire, pas le routeur', /<a\b[\s\S]{0,80}href=\{o\.href\}/.test(barre));
@@ -72,11 +72,13 @@ v('F4 icônes au trait, sans émoji ni couleur en dur', /stroke="currentColor"/.
   const css = readFileSync(join(__dirname, '..', '..', 'src', 'app', 'globals.css'), 'utf8');
   const chat = readFileSync(join(__dirname, '..', '..', 'src', 'app', 'chat', 'page.tsx'), 'utf8');
   const h = readFileSync(join(__dirname, '..', '..', 'src', 'components', 'layout', 'header.tsx'), 'utf8');
-  v('G1 /chat retire la hauteur de la barre (zone de saisie visible)', /--d218-barre-h:/.test(css) && /h-\[calc\(100dvh-4rem-var\(--d218-barre-h\)\)\]/.test(chat));
-  // 241 — en-tête réduit : la ligne d'actions du téléphone ne porte plus que messages + menu.
-  const debut = h.indexOf('md:hidden sticky top-0 z-40');
-  const ligne = h.slice(debut, h.indexOf('data-entete-points="mobile"'));
-  v('G2 téléphone : crédits, cloche et langue rangées dans le menu, nom masqué sous 400 px', debut > 0 && !/NotificationBadge|<CreditsBadge/.test(ligne) && /menu-langue-\$\{code\}/.test(h) && /hidden min-\[400px\]:inline/.test(h));
+  v('G1 /chat retire la hauteur de la barre (zone de saisie visible)', /--d218-barre-h:/.test(css) && /h-\[calc\(100dvh-var\(--d218-entete-h\)-var\(--d218-barre-h\)\)\]/.test(chat));
+  // 257 — en-tête des maquettes : ☰, ←, titre, puis QR et cloche ; crédits et langue dans le menu.
+  const debut = h.indexOf('data-testid="entete-257"');
+  const ligne = h.slice(debut, h.indexOf('</header>', debut));
+  const ordre = ['data-testid="menu-integre"', '<RetourAfroboost compact />', 'data-testid="entete-titre"', 'data-testid="entete-qr"', 'data-testid="entete-cloche"'];
+  const pos = ordre.map((x) => (x.includes('menu-integre') ? h.indexOf(x) : ligne.indexOf(x)));
+  v('G2 257 : ☰ (menu, à gauche), ←, titre, QR, cloche — crédits et langue dans le menu', debut > 0 && /<MenuIntegre \/>/.test(ligne) && pos.slice(1).every((p, i, a) => p > 0 && (i === 0 || p > a[i - 1])) && !/<CreditsBadge|NotificationBadge/.test(ligne) && /menu-langue-\$\{code\}/.test(h) && /side="left"/.test(h));
 }
 console.log(`\n${ok} PASS · ${ko} FAIL`);
 process.exit(ko ? 1 : 0);
