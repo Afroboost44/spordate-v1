@@ -35,6 +35,8 @@ import { usePathname, useRouter } from 'next/navigation';
 // 218 — nouveau design : le nom visible est « Rencontre » dans les deux modes (jamais
 // « Spordateur »). L'en-tête porte, comme sur les maquettes : logo, chat, « ⋯ » de la page, menu.
 const NOM_VISIBLE = 'Rencontre';
+// 259 — maquettes R2-R6 : le titre de l'en-tête nomme la page (« Réserver », « Où pratiquer ? »).
+const TITRE_DE_PAGE: Record<string, string> = { '/reserver': 'r259_reserver', '/lieux': 'discovery_where_to_practice' };
 
 /** 218 — point de non-lues sur l'icône du menu (téléphone : la cloche est rangée dans le menu). */
 function PointNonLues() {
@@ -114,6 +116,7 @@ function RetourAfroboost({ compact = false, zone }: { compact?: boolean; zone?: 
 
 export default function Header() {
   const { t, setLanguage, language } = useLanguage();
+  const cheminEntete = (usePathname() || '').replace(/\/+$/, '');
   const { isLoggedIn, loading, logout, user, userProfile } = useAuth();
   // Phase 9.5 c21 — utilise discoveryMode 3-state (vs ancien boolean discoveryEnabled).
   // L'item nav 'Rencontres' apparaît si mode !== 'disabled' (préserve comportement c8).
@@ -269,7 +272,7 @@ export default function Header() {
             <span className="contents md:hidden"><RetourAfroboost compact /></span>
             <span className="hidden md:contents"><RetourAfroboost compact zone="ordinateur" /></span>
             {/* 257 — le titre est un texte (maquette) : « Rencontres » (/discovery) est dans le menu, une seule fois. */}
-            <span className="d218-titre-257" data-testid="entete-titre">{NOM_VISIBLE}</span>
+            <span className="d218-titre-257" data-testid="entete-titre">{TITRE_DE_PAGE[cheminEntete] ? t(TITRE_DE_PAGE[cheminEntete]) : NOM_VISIBLE}</span>
             {/* 218 — emplacement du menu « ⋯ » des pages qui en ont un (activités, profil). */}
             <span data-entete-points="mobile" className="contents" />
             <a href={`${origineAfroboost(EN_MODE_INTEGRE, process.env.NEXT_PUBLIC_AFROBOOST_ORIGIN)}/#mon-qr`}

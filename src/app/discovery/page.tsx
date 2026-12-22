@@ -109,6 +109,7 @@ import { useCredits } from '@/hooks/useCredits';
 import { useFeatureFlags } from '@/lib/site/useFeatureFlags';
 import BackButton from '@/components/BackButton';
 import ProfileActions from '@/components/ProfileActions';
+import { enEspaceMembre } from '@/lib/duo259/espace';
 
 // Revenue storage key for admin sync (kept for backward compatibility)
 const TICKETS_STORAGE_KEY = 'spordate_tickets';
@@ -247,6 +248,9 @@ export default function DiscoveryPage() {
   const [showLocationsSheet, setShowLocationsSheet] = useState(false);
   // BUG #10 — modal "Où pratiquer ?" : activités boostées groupées par ville
   const [showWherePracticeModal, setShowWherePracticeModal] = useState(false);
+  // 259 — espace membre : lu APRÈS le montage (localStorage), jamais pendant le rendu serveur.
+  const [espaceMembre259, setEspaceMembre259] = useState(false);
+  useEffect(() => { setEspaceMembre259(enEspaceMembre()); }, []);
   const [selectedMeetingPlace, setSelectedMeetingPlace] = useState<string>('');
   const [showTicketSuccess, setShowTicketSuccess] = useState(false);
   const [lastBooking, setLastBooking] = useState<{profile: string, partner: string, partnerAddress?: string, isDuo: boolean, amount: number} | null>(null);
@@ -1993,7 +1997,8 @@ END:VCALENDAR`;
                 )}
               </div>
 
-              {/* 257 — le « ⋯ » de la carte : les actions secondaires, rangées (aucune n'est retirée). */}
+              {/* 257 — le « ⋯ » de la carte : les actions secondaires. 259 (maquette R1) : « Réserver un cours »
+                  et « Où pratiquer ? » sortent du « ⋯ » et passent SOUS la carte (une seule fois chacun). */}
               <div className="absolute top-3 right-3 z-20">
                 <Menu257>
                   <MenuBouton257 asChild>
@@ -2002,12 +2007,6 @@ END:VCALENDAR`;
                     </button>
                   </MenuBouton257>
                   <MenuContenu257 align="end" className="d218 d218-menu">
-                    <MenuLigne257 onSelect={() => { if (!hasTicket) handleBookSession(); }} disabled={!!hasTicket} data-testid="discovery-points-reserver" className="flex items-center cursor-pointer">
-                      <Icone218 nom="cal" /><span>{hasTicket ? 'Réservé' : t('discovery_reserve_button')}</span>
-                    </MenuLigne257>
-                    <MenuLigne257 onSelect={() => setShowWherePracticeModal(true)} data-testid="discovery-points-lieux" className="flex items-center cursor-pointer">
-                      <Icone218 nom="lieu" /><span>{t('discovery_where_to_practice')}</span>
-                    </MenuLigne257>
                     <MenuLigne257 onSelect={() => { void handleDirectChat(); }} disabled={actionsConsommees} data-testid="discovery-action-chat" className="flex items-center cursor-pointer">
                       <Icone218 nom="chat" /><span>{`${t('discovery_direct_chat_button')} — ${t('discovery_direct_chat_cost')}`}</span>
                     </MenuLigne257>
@@ -2091,6 +2090,25 @@ END:VCALENDAR`;
                 </button>
               </div>
             </div>
+          </div>
+          {/* 259 — MAQUETTE R1 : sous la carte, « Réserver un cours » (principal) et « Où pratiquer ? ».
+              Dans l'espace membre (Rencontre intégrée + session d'espace), ils mènent aux pages des cours
+              et des lieux de SON coach ; sinon, comportement d'avant (réservation et lieux boostés). */}
+          <div className="mt-3 flex gap-2.5" data-testid="discovery-actions-259">
+            <button type="button" data-testid="discovery-points-reserver" disabled={!!hasTicket}
+              onClick={() => {
+                if (hasTicket) return;
+                if (espaceMembre259) router.push(`/reserver?avec=${encodeURIComponent((currentProfile.name || '').split(' ')[0].slice(0, 40))}`);
+                else handleBookSession();
+              }}
+              className="flex-1 h-[50px] rounded-full bg-[color:var(--sv-papier)] text-[color:var(--sv-encre)] text-[15px] font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-60">
+              <Icone218 nom="cal" taille={18} /><span>{hasTicket ? 'Réservé' : t('r259_reserver_cours')}</span>
+            </button>
+            <button type="button" data-testid="discovery-points-lieux"
+              onClick={() => { if (espaceMembre259) router.push('/lieux'); else setShowWherePracticeModal(true); }}
+              className="h-[50px] px-4 rounded-full border border-[color:var(--sv-trait)] bg-transparent text-[color:var(--sv-papier)] text-[13px] inline-flex items-center gap-1.5 shrink-0">
+              <Icone218 nom="lieu" taille={16} /><span>{t('discovery_where_to_practice')}</span>
+            </button>
           </div>
         </div>
       ) : loadingProfiles || repliEnCours ? (

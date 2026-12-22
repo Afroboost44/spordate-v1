@@ -23,14 +23,15 @@ v('A2 aucun hex codé en dur hors var() dans les fichiers touchés', [page, ente
 v('A3 palette des maquettes dans les jetons', ['#0A0A0B', '#121214', '#1D1D20', '#F4F2EE', '#A19E98'].every((x) => css.includes(x)));
 
 // B — la carte : ✕ et cœur DANS la carte, centrés en bas, donc au-dessus de la barre
-const carte = page.slice(page.indexOf('data-testid="discovery-carte"'), page.indexOf('data-testid="discovery-actions"') + 1600);
+const carte = page.slice(page.indexOf('data-testid="discovery-carte"'), page.indexOf('data-testid="discovery-actions-259"'));
+const sousCarte = page.slice(page.indexOf('data-testid="discovery-actions-259"'), page.indexOf('data-testid="discovery-actions-259"') + 2200);
 v('B1 la carte remplit l’écran entre l’en-tête et la barre', /h-\[calc\(100dvh-var\(--d218-entete-h\)-var\(--d218-barre-h\)\)\]/.test(page));
 v('B2 ✕ et cœur centrés au bas de la carte', /data-testid="discovery-actions"/.test(carte) && /absolute left-0 right-0 bottom-4[^"]*flex justify-center gap-\[18px\]/.test(carte) && carte.indexOf('discovery-action-pass') < carte.indexOf('discovery-action-like'));
 v('B3 cœur plein violet (jeton), icônes SVG au trait', /discovery-action-like"[\s\S]{0,200}bg-\[color:var\(--sv-violet\)\]/.test(carte) && /<Icone218 nom="coeur"/.test(carte) && /<Icone218 nom="croix"/.test(carte));
 v('B4 ✕ sur fond encre au filet', /discovery-action-pass"[\s\S]{0,200}bg-\[color:var\(--sv-encre\)\] border border-\[color:var\(--sv-trait\)\]/.test(carte));
 v('B5 nom + âge réels, « ville · sports » réels', /currentProfile\.name\}\{typeof \(currentProfile as any\)\.age === 'number'/.test(carte) && /sportsReels/.test(carte) && /computeAge\(user\.birthDate/.test(page));
-v('B6 260 : la note de maquette (« Ici, l’onglet Chat… ») n’est plus à l’écran ni traduite', !/d218_decouverte_legende|discovery-legende/.test(page) && !/d218_decouverte_legende|onglet Chat ouvre/.test(trad));
-v('B7 rien n’est retiré : Réserver, Où pratiquer, chat direct dans le « ⋯ » de la carte', ['discovery-points-reserver', 'discovery-points-lieux', 'discovery-action-chat'].every((x) => carte.includes(x)) && /handleBookSession\(\)/.test(carte) && /handleDirectChat\(\)/.test(carte));
+v('B6 259 (R1) : sous la carte, « Réserver un cours » + « Où pratiquer ? », traduits fr/en/de', /t\('r259_reserver_cours'\)/.test(sousCarte) && /t\('discovery_where_to_practice'\)/.test(sousCarte) && (trad.match(/r259_reserver_cours:/g) || []).length === 3);
+v('B7 rien n’est retiré : chat direct dans le « ⋯ » ; Réserver et Où pratiquer sous la carte, câblés comme avant hors espace membre', carte.includes('discovery-action-chat') && /handleDirectChat\(\)/.test(carte) && !carte.includes('discovery-points-reserver') && ['discovery-points-reserver', 'discovery-points-lieux'].every((x) => sousCarte.includes(x)) && /handleBookSession\(\)/.test(sousCarte) && /setShowWherePracticeModal\(true\)/.test(sousCarte) && /router\.push\(`\/reserver/.test(sousCarte) && /router\.push\('\/lieux'\)/.test(sousCarte));
 v('B8 portrait 3:4 sur ordinateur (pas de photo écrasée à 1280)', /md:w-auto md:aspect-\[3\/4\][^"]*" data-testid="discovery-carte"/.test(page));
 
 // C — la barre du bas : 4 onglets centrés, actif en violet, la même partout
