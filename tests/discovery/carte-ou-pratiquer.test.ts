@@ -106,7 +106,7 @@ vrai('G2 rangée au-delà de 380 px', /min-\[380px\]:flex-row/.test(CARTE));
 section('H/I/Q — la vignette');
 vrai('H1 la vignette de l\'offre fait 56 px', /className="w-14 h-14 rounded-lg object-cover/.test(CARTE));
 faux('H2 plus de vignette 48 px', /w-12 h-12 rounded-lg object-cover/.test(CARTE));
-vrai('I1 une carte sans image garde une vignette de secours', /w-14 h-14 rounded-lg bg-zinc-800/.test(CARTE));
+vrai('I1 une carte sans image garde une vignette de secours', /w-14 h-14 rounded-lg bg-\[color:var\(--sv-carte-2,#1D1D20\)\]/.test(CARTE) /* 241 : zinc-800 -> jeton #1D1D20 de la charte */);
 vrai('I2 le fallback image d\'origine est conservé (`o.image ?`)', /\{o\.image \? \(/.test(CARTE));
 vrai('Q1 la carte NATIVE garde sa vignette 56 px', /w-14 h-14/.test(NATIF));
 vrai('Q2 les deux listes utilisent la même forme de vignette', /w-14 h-14 rounded-lg/.test(NATIF) && /w-14 h-14 rounded-lg/.test(CARTE));

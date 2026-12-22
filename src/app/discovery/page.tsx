@@ -263,7 +263,7 @@ export default function DiscoveryPage() {
       toast({
         title: 'Bientôt disponible',
         description: 'La section Rencontres sera activée prochainement.',
-        className: 'bg-zinc-900 border-accent/40 text-white',
+        className: 'bg-[color:var(--sv-carte,#121214)] border-accent/40 text-white',
       });
       router.replace('/activities');
     }
@@ -838,7 +838,7 @@ export default function DiscoveryPage() {
         toast({
           title: "C'est un match !",
           description: `Tu peux maintenant discuter avec ${currentProfile.name.split(',')[0]}.`,
-          className: 'bg-zinc-900 border-accent/40 text-white',
+          className: 'bg-[color:var(--sv-carte,#121214)] border-accent/40 text-white',
         });
       } else {
         toast({
@@ -937,7 +937,7 @@ export default function DiscoveryPage() {
         toast({
           title: t('discovery_direct_chat_success'),
           description: `Tu peux maintenant discuter avec ${currentProfile.name.split(',')[0]}.`,
-          className: 'bg-zinc-900 border-accent/40 text-white',
+          className: 'bg-[color:var(--sv-carte,#121214)] border-accent/40 text-white',
         });
         // Fix #187 + #198 — Délai avant push pour laisser Firestore propager
         // le doc chats/{matchId} + matches/{matchId} (eventual consistency
@@ -1014,12 +1014,12 @@ export default function DiscoveryPage() {
     
     const userCode = localStorage.getItem('spordate_user_code') || 'SPORT-USER';
     const shareUrl = `${window.location.origin}/discovery?ref=${userCode}&profile=${currentProfile?.id}`;
-    const shareText = `Regarde ce profil sur Spordateur, on va faire une séance ensemble ?`;
+    const shareText = `Regarde ce profil sur Afroboost Rencontre, on va faire une séance ensemble ?`;
 
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `${currentProfile?.name} sur Spordateur`,
+          title: `${currentProfile?.name} sur Afroboost Rencontre`,
           text: shareText,
           url: shareUrl,
         });
@@ -1466,7 +1466,7 @@ export default function DiscoveryPage() {
           title: t('discovery_credits_success_title') || 'Réservation confirmée !',
           description: t('discovery_credits_success_desc', { cost })
             || `${cost} crédits débités. Il te reste ${data.creditsRemaining} crédits.`,
-          className: 'bg-zinc-900 border-accent/40 text-white',
+          className: 'bg-[color:var(--sv-carte,#121214)] border-accent/40 text-white',
         });
         router.push(`/sessions/${sessionId}?status=success`);
       } else if (data?.error === 'insufficient-credits') {
@@ -1513,7 +1513,7 @@ export default function DiscoveryPage() {
     toast({
       title: t('discovery_propose_needs_chat_title'),
       description: t('discovery_propose_needs_chat_desc'),
-      className: 'bg-zinc-900 border-accent/40 text-white',
+      className: 'bg-[color:var(--sv-carte,#121214)] border-accent/40 text-white',
     });
   };
 
@@ -1668,12 +1668,12 @@ export default function DiscoveryPage() {
     if (lastBooking.isDuo) {
       // Duo ticket message - inviting partner
       message = encodeURIComponent(
-        `Je t'offre une séance Afroboost avec ${lastBooking.profile} !\n\nRDV à ${lastBooking.partner}\nC'est gratuit pour toi, je t'ai déjà payé ta place !\n\nDétails sur Spordateur\n${baseUrl}/discovery`
+        `Je t'offre une séance Afroboost avec ${lastBooking.profile} !\n\nRDV à ${lastBooking.partner}\nC'est gratuit pour toi, je t'ai déjà payé ta place !\n\nDétails sur Afroboost Rencontre\n${baseUrl}/discovery`
       );
     } else {
       // Solo ticket message
       message = encodeURIComponent(
-        `Je vais m'entraîner à ${lastBooking.partner}, rejoins-moi !\n\nRDV avec ${lastBooking.profile} sur Spordateur\n${baseUrl}/discovery`
+        `Je vais m'entraîner à ${lastBooking.partner}, rejoins-moi !\n\nRDV avec ${lastBooking.profile} sur Afroboost Rencontre\n${baseUrl}/discovery`
       );
     }
     window.open(`https://wa.me/?text=${message}`, '_blank');
@@ -1687,9 +1687,9 @@ export default function DiscoveryPage() {
     const title = encodeURIComponent(`Séance Afroboost ${ticketType} avec ${lastBooking.profile}`);
     const location = lastBooking.partnerAddress 
       ? encodeURIComponent(lastBooking.partnerAddress)
-      : encodeURIComponent('Spordateur');
+      : encodeURIComponent('Afroboost Rencontre');
     const priceLabel = lastBooking.amount === 0 ? 'OFFERT' : `${lastBooking.amount} CHF`;
-    const details = encodeURIComponent(`Ticket ${ticketType} - ${priceLabel}\nPartenaire: ${lastBooking.profile}\nLieu: ${lastBooking.partner}\n\nRéservé via Spordateur`);
+    const details = encodeURIComponent(`Ticket ${ticketType} - ${priceLabel}\nPartenaire: ${lastBooking.profile}\nLieu: ${lastBooking.partner}\n\nRéservé via Afroboost Rencontre`);
     
     // Create event for tomorrow at 19:00
     const startDate = new Date();
@@ -1723,7 +1723,7 @@ export default function DiscoveryPage() {
       return d.toISOString().replace(/-|:|\.\d+/g, '').slice(0, -1) + 'Z';
     };
     
-    const location = lastBooking.partnerAddress || 'Spordateur';
+    const location = lastBooking.partnerAddress || 'Afroboost Rencontre';
     
     const icsContent = `BEGIN:VCALENDAR
 VERSION:2.0
@@ -1734,7 +1734,7 @@ BEGIN:VEVENT
 DTSTART:${formatIcsDate(startDate)}
 DTEND:${formatIcsDate(endDate)}
 SUMMARY:Séance Afroboost ${ticketType} avec ${lastBooking.profile}
-DESCRIPTION:Ticket ${ticketType} - ${lastBooking.amount === 0 ? 'OFFERT' : lastBooking.amount + ' CHF'}\\nPartenaire: ${lastBooking.profile}\\nLieu: ${lastBooking.partner}\\n\\nRéservé via Spordateur
+DESCRIPTION:Ticket ${ticketType} - ${lastBooking.amount === 0 ? 'OFFERT' : lastBooking.amount + ' CHF'}\\nPartenaire: ${lastBooking.profile}\\nLieu: ${lastBooking.partner}\\n\\nRéservé via Afroboost Rencontre
 LOCATION:${location}
 STATUS:CONFIRMED
 END:VEVENT
@@ -1965,17 +1965,17 @@ END:VCALENDAR`;
               {/* Top badges */}
               <div className="absolute top-5 left-5 right-5 z-20 flex justify-between items-start pointer-events-none">
                 {(currentProfile as any).matchScore > 0 && (
-                  <Badge className={`px-3 py-1.5 flex items-center gap-1.5 backdrop-blur-md text-sm ${
-                    (currentProfile as any).matchScore >= 70 ? 'bg-green-500/80 text-white' :
-                    (currentProfile as any).matchScore >= 40 ? 'bg-yellow-500/80 text-black' :
-                    'bg-white/20 text-white'
+                  // 241 — nouveau design : pastille de verre sombre, texte papier ; un bon score
+                  // (70 % et plus) prend le filet de l'accent réglable. Plus de vert/jaune vifs.
+                  <Badge data-testid="discovery-badge-match" className={`px-3 py-1.5 flex items-center gap-1.5 backdrop-blur-md text-sm font-normal bg-[rgb(10_10_11/0.6)] text-[color:var(--sv-papier,#F4F2EE)] hover:bg-[rgb(10_10_11/0.6)] border ${
+                    (currentProfile as any).matchScore >= 70 ? 'border-[color:var(--accent-color,#D91CD2)]' : 'border-[rgb(244_242_238/0.2)]'
                   }`}>
                     <Zap className="h-3.5 w-3.5" />
                     {(currentProfile as any).matchScore}% match
                   </Badge>
                 )}
                 {hasTicket && (
-                  <Badge className="bg-green-500/80 backdrop-blur-md text-white px-3 py-1.5 flex items-center gap-1.5">
+                  <Badge className="bg-[rgb(10_10_11/0.6)] hover:bg-[rgb(10_10_11/0.6)] border border-[rgb(244_242_238/0.2)] backdrop-blur-md text-[color:var(--sv-papier,#F4F2EE)] font-normal px-3 py-1.5 flex items-center gap-1.5">
                     <Ticket className="h-3.5 w-3.5" />
                     Réservé
                   </Badge>
@@ -2124,7 +2124,7 @@ END:VCALENDAR`;
                 ) : (
                   <button
                     disabled
-                    className="flex-[4] h-14 rounded-full bg-green-500/10 backdrop-blur-xl border border-green-500/30 text-green-400 font-light text-sm tracking-wider uppercase flex items-center justify-center gap-2.5 cursor-default"
+                    className="d218-pilule-2 flex-[4] !h-14 cursor-default"
                   >
                     <Check className="h-4 w-4" />
                     Réservé
@@ -2361,7 +2361,7 @@ END:VCALENDAR`;
                             'w-full flex gap-3 p-3 rounded-xl border transition-all text-left',
                             isSelected
                               ? 'border-accent bg-accent/10'
-                              : 'border-white/10 hover:border-white/30 bg-zinc-900/30'
+                              : 'border-white/10 hover:border-white/30 bg-[rgb(18_18_20/0.30)]'
                           )}
                         >
                           {thumbnail ? (
@@ -2369,13 +2369,13 @@ END:VCALENDAR`;
                             <img
                               src={thumbnail}
                               alt={act.name || act.title}
-                              className="w-14 h-14 rounded-lg object-cover flex-shrink-0 bg-zinc-800"
+                              className="w-14 h-14 rounded-lg object-cover flex-shrink-0 bg-[color:var(--sv-carte-2,#1D1D20)]"
                             />
                           ) : videoUrl ? (
                             /* BUG #113 — Aperçu vidéo miniature avec Media Fragments
                                #t=0.1 pour forcer le seek 1ère frame (idem fix #102 pour
                                les Firebase Storage URLs). */
-                            <div className="w-14 h-14 rounded-lg overflow-hidden flex-shrink-0 bg-zinc-800 relative">
+                            <div className="w-14 h-14 rounded-lg overflow-hidden flex-shrink-0 bg-[color:var(--sv-carte-2,#1D1D20)] relative">
                               {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
                               <video
                                 src={videoUrl.includes('#') ? videoUrl : `${videoUrl}#t=0.1`}
@@ -2389,7 +2389,7 @@ END:VCALENDAR`;
                               </span>
                             </div>
                           ) : (
-                            <div className="w-14 h-14 rounded-lg bg-zinc-800 flex items-center justify-center flex-shrink-0">
+                            <div className="w-14 h-14 rounded-lg bg-[color:var(--sv-carte-2,#1D1D20)] flex items-center justify-center flex-shrink-0">
                               <Zap className="h-5 w-5 text-white/30" />
                             </div>
                           )}
@@ -2493,9 +2493,9 @@ END:VCALENDAR`;
                                 />
                               ) : (
                                 // Meme forme que la vignette de secours d'une activite
-                                // NATIVE (w-14, rounded-lg, bg-zinc-800) : les deux
+                                // NATIVE (w-14, rounded-lg, bg-[color:var(--sv-carte-2,#1D1D20)]) : les deux
                                 // listes du meme ecran doivent se ressembler.
-                                <div className="w-14 h-14 rounded-lg bg-zinc-800 flex items-center justify-center flex-shrink-0">
+                                <div className="w-14 h-14 rounded-lg bg-[color:var(--sv-carte-2,#1D1D20)] flex items-center justify-center flex-shrink-0">
                                   <Building2 className="h-5 w-5 text-white/30" />
                                 </div>
                               )}
@@ -2537,7 +2537,7 @@ END:VCALENDAR`;
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   aria-label={`${t('discovery_reserve_button')} — ${o.titre}`}
-                                  className="flex-1 inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-full text-sm font-semibold bg-accent text-white hover:bg-accent/80 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900"
+                                  className="flex-1 inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-full text-sm font-semibold bg-accent text-white hover:bg-accent/80 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--sv-carte,#121214)]"
                                 >
                                   {t('discovery_reserve_button')}
                                 </a>
@@ -2549,7 +2549,7 @@ END:VCALENDAR`;
                                 type="button"
                                 onClick={() => handleProposerOffre(o.afroboostOfferId)}
                                 aria-label={`${t('discovery_propose_this_course')} — ${o.titre}`}
-                                className="flex-1 inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-full text-sm font-medium text-white/80 border border-white/20 hover:text-white hover:bg-white/10 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900"
+                                className="flex-1 inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-full text-sm font-medium text-white/80 border border-white/20 hover:text-white hover:bg-white/10 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--sv-carte,#121214)]"
                               >
                                 {t('discovery_propose_this_course')}
                               </button>
@@ -2586,7 +2586,7 @@ END:VCALENDAR`;
                   {isDuoTicket && (
                     <div className="mt-3 pt-3 border-t border-white/10 space-y-3">
                       <Tabs value={invitationMethod} onValueChange={(v) => setInvitationMethod(v as 'match' | 'link')}>
-                        <TabsList className="grid grid-cols-2 w-full bg-zinc-900 border border-white/10 rounded-lg p-1 h-auto">
+                        <TabsList className="grid grid-cols-2 w-full bg-[color:var(--sv-carte,#121214)] border border-white/10 rounded-lg p-1 h-auto">
                           <TabsTrigger value="match" className="data-[state=active]:bg-accent data-[state=active]:text-white text-white/60 rounded-md text-xs py-2">
                             {t('invitation_method_match') || 'Inviter un match'}
                           </TabsTrigger>
@@ -2623,12 +2623,12 @@ END:VCALENDAR`;
                                       'w-full flex items-center gap-2.5 p-2 rounded-lg border transition-all text-left',
                                       isSelectedInvitee
                                         ? 'border-accent bg-accent/15'
-                                        : 'border-white/10 hover:border-white/30 bg-zinc-900/40'
+                                        : 'border-white/10 hover:border-white/30 bg-[rgb(18_18_20/0.40)]'
                                     )}
                                   >
                                     <Avatar className="h-8 w-8">
                                       <AvatarImage src={profile.photoURL} />
-                                      <AvatarFallback className="bg-zinc-800 text-white/60 text-xs">
+                                      <AvatarFallback className="bg-[color:var(--sv-carte-2,#1D1D20)] text-white/60 text-xs">
                                         {profile.displayName.charAt(0).toUpperCase()}
                                       </AvatarFallback>
                                     </Avatar>
@@ -2654,7 +2654,7 @@ END:VCALENDAR`;
                   )}
                 </div>
                 {/* Mini-récap prix à l'étape 2 (déjà visible) */}
-                <div className="bg-zinc-900/50 rounded-xl p-3 border border-white/10 flex justify-between items-center">
+                <div className="bg-[rgb(18_18_20/0.50)] rounded-xl p-3 border border-white/10 flex justify-between items-center">
                   <span className="text-sm text-gray-400">
                     {isDuoTicket
                       ? (t('wizard_total_duo') || 'Total (Duo, 2 places)')
@@ -2671,7 +2671,7 @@ END:VCALENDAR`;
             {currentStep === 3 && (
               <div data-testid="wizard-step-3" className="space-y-4 animate-in fade-in duration-200">
                 {/* Récap complet read-only */}
-                <div className="bg-zinc-900/50 rounded-xl p-4 border border-white/10 space-y-2 text-sm">
+                <div className="bg-[rgb(18_18_20/0.50)] rounded-xl p-4 border border-white/10 space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-white/50">{t('wizard_recap_activity') || 'Activité'}</span>
                     <span className="text-white font-medium truncate ml-2">{selectedActivity?.name || selectedActivity?.title || '—'}</span>
@@ -2720,7 +2720,7 @@ END:VCALENDAR`;
                 {getCurrentPrice() > 0 && (
                   <div data-testid="payment-method-tabs">
                     <Tabs value={paymentMethod} onValueChange={(v) => setPaymentMethod(v as 'card' | 'twint')}>
-                      <TabsList className="grid grid-cols-2 w-full bg-zinc-900 border border-white/10 rounded-xl p-1 h-auto">
+                      <TabsList className="grid grid-cols-2 w-full bg-[color:var(--sv-carte,#121214)] border border-white/10 rounded-xl p-1 h-auto">
                         <TabsTrigger value="card" className="data-[state=active]:bg-accent data-[state=active]:text-white text-white/60 rounded-lg flex items-center gap-1.5 py-2.5">
                           <CreditCard className="h-4 w-4" />
                           <span className="text-xs sm:text-sm">Carte</span>
@@ -2748,7 +2748,7 @@ END:VCALENDAR`;
           </div>
 
           {/* Phase 9.5 c48 — Navigation footer (sticky bottom) */}
-          <div className="flex-shrink-0 p-4 border-t border-white/10 bg-zinc-900 flex items-center gap-2">
+          <div className="flex-shrink-0 p-4 border-t border-white/10 bg-[color:var(--sv-carte,#121214)] flex items-center gap-2">
             {currentStep > 1 && (
               <Button
                 type="button"
@@ -2894,7 +2894,7 @@ END:VCALENDAR`;
                 variant="outline"
                 className="border-gray-700"
                 onClick={() => {
-                  const msg = encodeURIComponent(`Découvre ${selectedPartner?.name} sur Spordateur !\n${window.location.origin}/discovery`);
+                  const msg = encodeURIComponent(`Découvre ${selectedPartner?.name} sur Afroboost Rencontre !\n${window.location.origin}/discovery`);
                   window.open(`https://wa.me/?text=${msg}`, '_blank');
                 }}
               >
@@ -3227,7 +3227,7 @@ END:VCALENDAR`;
                                 muted
                                 playsInline
                                 preload="metadata"
-                                className="w-14 h-14 rounded-lg object-cover flex-shrink-0 bg-zinc-900 pointer-events-none"
+                                className="w-14 h-14 rounded-lg object-cover flex-shrink-0 bg-[color:var(--sv-carte,#121214)] pointer-events-none"
                               />
                             ) : null}
                             <div

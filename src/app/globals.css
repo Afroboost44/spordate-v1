@@ -219,7 +219,7 @@ video[controlslist*="nofullscreen"]::-webkit-media-controls-overflow-menu-button
    Polices : Newsreader (titres) et Instrument Sans (texte), servies par le site (src/app/polices218). */
 .d218, .d218-barre, .d218-entete {
   --sv-encre: #0A0A0B; --sv-carte: #121214; --sv-papier: #F4F2EE; --sv-gris: #A19E98;
-  --sv-filet: rgba(244, 242, 238, 0.10); --sv-filet-fort: rgba(244, 242, 238, 0.20);
+  --sv-carte-2: #1D1D20; --sv-filet: rgba(244, 242, 238, 0.10); --sv-filet-fort: rgba(244, 242, 238, 0.20);
   --sv-lumiere: var(--accent-color, #D91CD2); --sv-alerte: #FF8A80;
   --sv-serif: var(--font-serif218), Georgia, serif;
   --sv-sans: var(--font-sans218), -apple-system, 'Segoe UI', Roboto, sans-serif;
