@@ -10,7 +10,7 @@ export default function Footer() {
   const { t } = useLanguage();
 
   return (
-    <footer className="border-t border-zinc-800 bg-black relative">
+    <footer className="border-t border-[rgb(244_242_238/0.10)] bg-[color:var(--sv-encre,#0A0A0B)] relative">
       <div className="container mx-auto px-4 py-8">
         <div className="flex flex-col md:flex-row justify-between items-center space-y-6 md:space-y-0">
           <div className="flex items-center space-x-2">
@@ -18,7 +18,8 @@ export default function Footer() {
                 via /admin "Couleur principale"). Remplace l'ancien <img PNG>
                 statique pour cohérence avec header + landing + PWA install. */}
             <SpordateurLogo className="h-7 w-7 text-accent" />
-            <span className="font-light text-lg text-white">Spordateur</span>
+            {/* 245 — nom visible : « Rencontre » (jamais « Spordateur ») ; la mention légale du bas garde la raison sociale. */}
+            <span className="font-light text-lg text-[color:var(--sv-papier,#F4F2EE)]">Rencontre</span>
           </div>
 
           <nav className="flex flex-wrap items-center justify-center gap-6 text-xs text-gray-500 font-light">
@@ -39,7 +40,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-6 pt-4 border-t border-zinc-800/50 text-center">
+        <div className="mt-6 pt-4 border-t border-[rgb(244_242_238/0.06)] text-center">
           <Link href="/admin/login" className="text-xs text-gray-700 hover:text-gray-500 transition-colors font-light" title="Admin">
             &copy; {new Date().getFullYear()} Spordateur — Neuchâtel, Suisse — IDE : CHE-407.097.646
           </Link>

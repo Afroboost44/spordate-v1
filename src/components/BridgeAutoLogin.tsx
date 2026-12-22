@@ -57,8 +57,9 @@
  * Une seule chose change : où l'on arrive.
  */
 import { useEffect } from 'react';
-import { destinationApresPont, drapeauActif } from '@/lib/bridge/destination';
+import { destinationApresPont, drapeauActif, EN_MODE_INTEGRE } from '@/lib/bridge/destination';
 import { cheminNextSur } from '@/lib/bridge/destinationNext';
+import { memoriserOrigine } from '@/lib/bridge/retourOrigine';
 
 /** La destination, décidée par une fonction PURE et éprouvée à part. */
 const DESTINATION = destinationApresPont({
@@ -78,6 +79,9 @@ function leverLeVoile() {
 export default function BridgeAutoLogin() {
   useEffect(() => {
     let annule = false;
+    // 241 — retenir la page d'Afroboost qui a ouvert Rencontre, DÈS la première page (la landing du
+    // pont n'affiche pas l'en-tête) : le bouton retour y ramènera. Lecture du référent, rien d'autre.
+    if (EN_MODE_INTEGRE) memoriserOrigine(process.env.NEXT_PUBLIC_BASE_PATH || '');
 
     const params = new URLSearchParams(window.location.search);
     const jeton = params.get('t');
