@@ -1,6 +1,7 @@
 "use client";
 
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Menu, Bell, Languages, LogOut, Crown, Building } from 'lucide-react';
@@ -26,6 +27,7 @@ import { AdminMenuLink } from '@/components/layout/AdminMenuLink';
 import { SpordateurLogo } from '@/components/SpordateurLogo';
 import { EN_MODE_INTEGRE } from '@/lib/bridge/destination';
 import { Icone218 } from '@/components/design218/Icone218';
+import { memoriserOrigine, lireAdresseRetour } from '@/lib/bridge/retourOrigine';
 
 // 218 — nouveau design : le nom visible est « Rencontre » dans les deux modes (jamais
 // « Spordateur »). L'en-tête porte, comme sur les maquettes : logo, chat, « ⋯ » de la page, menu.
@@ -79,18 +81,26 @@ function SLogo({ className = "h-7 w-7" }: { className?: string }) {
 // dedans. Un `Link` tenterait une navigation cliente vers une route qui
 // n'existe pas de ce côté.
 function RetourAfroboost({ compact = false }: { compact?: boolean }) {
+  // 241 — retour « là d'où l'on vient » : la page d'Afroboost qui a ouvert Rencontre (espace
+  // membre, publications…), retenue à l'entrée ; repli « / » (comportement d'avant). Bouton rond
+  // au nouveau design, icône SVG au trait (plus de flèche en caractère).
+  const [adresse, setAdresse] = useState('/');
+  useEffect(() => {
+    if (!EN_MODE_INTEGRE) return;
+    memoriserOrigine(process.env.NEXT_PUBLIC_BASE_PATH || '');
+    setAdresse(lireAdresseRetour());
+  }, []);
   if (!EN_MODE_INTEGRE) return null;
   return (
     <a
-      href="/"
-      aria-label="Retour à Afroboost"
-      title="Retour à Afroboost"
-      className={`flex items-center gap-1 text-white/60 hover:text-white transition-colors
-                  ${compact ? 'text-xs pr-1' : 'text-sm mr-4'}`}
+      href={adresse}
+      aria-label="Retour"
+      title="Retour"
+      className={`d218-rond shrink-0 ${compact ? '' : 'mr-2'}`}
       data-testid="retour-afroboost"
+      data-retour={adresse}
     >
-      <span aria-hidden="true">&larr;</span>
-      <span>Afroboost</span>
+      <Icone218 nom="retour" />
     </a>
   );
 }

@@ -86,6 +86,7 @@ vrai('E2 notifications dans le menu, a toutes les largeurs', /<NotificationBadge
 vrai('E3 langue dans le menu', /menu-langue-\$\{code\}/.test(MENU_INTEGRE));
 vrai('E3b hors connexion, la langue reste dans la barre', /Changer de langue/.test(GROUPE));
 vrai('E4 retour Afroboost', /<RetourAfroboost \/>/.test(SRC));
+vrai('E6 connecte, le menu porte TOUS les liens de l\'ancienne barre (Activites, Rencontres, Profil, Premium, Notifications) + Messages', /\.\.\.navLinks\.filter\(/.test(SRC) && /\.\.\.authenticatedLinks,/.test(SRC) && /href: "\/chat"/.test(SRC) && /isLoggedIn && liensMenuIntegre\.map/.test(MENU_INTEGRE));
 vrai('E5 le mini-header mobile existe toujours', /md:hidden sticky top-0 z-40/.test(SRC));
 
 section('F — LA PORTEE : rien d\'autre n\'a bouge');

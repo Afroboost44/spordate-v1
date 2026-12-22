@@ -1,0 +1,55 @@
+/**
+ * 241 — Le bouton retour de Rencontre ramène « là d'où l'on vient ».
+ * Exécution : npx tsx tests/bridge/retour-origine.test.ts — fonctions pures + faux navigateur, aucun réseau.
+ */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { origineDepuisReferent, adresseRetourSure, memoriserOrigine, lireAdresseRetour, CLE_RETOUR_ORIGINE } from '../../src/lib/bridge/retourOrigine';
+
+let ok = 0, ko = 0;
+const v = (l: string, c: boolean, d?: unknown) => { if (c) { ok++; console.log(`PASS  ${l}`); } else { ko++; console.log(`FAIL  ${l}`, d ?? ''); } };
+const O = 'https://afroboost.com';
+const B = '/rencontre';
+
+// A — choix du référent
+v('A1 espace membre retenu (chemin + requête + ancre)', origineDepuisReferent(`${O}/espace/AFR-X?onglet=1#a`, O, B) === '/espace/AFR-X?onglet=1#a');
+v('A2 accueil du site retenu', origineDepuisReferent(`${O}/`, O, B) === '/');
+v('A3 autre site refusé (aucune redirection ouverte)', origineDepuisReferent('https://exemple.invalid/espace', O, B) === null);
+v('A4 page de Rencontre refusée (on garde l\'origine d\'avant)', origineDepuisReferent(`${O}/rencontre/discovery`, O, B) === null && origineDepuisReferent(`${O}/rencontre`, O, B) === null);
+v('A5 /rencontrex n\'est pas Rencontre', origineDepuisReferent(`${O}/rencontrex`, O, B) === '/rencontrex');
+v('A6 passage /api refusé', origineDepuisReferent(`${O}/api/spordate/enter?next=%2Fdiscovery`, O, B) === null);
+v('A7 référent vide ou illisible', origineDepuisReferent('', O, B) === null && origineDepuisReferent('pas une url', O, B) === null);
+
+// B — relecture sûre
+v('B1 chemin local accepté', adresseRetourSure('/espace/AFR-X') === '/espace/AFR-X');
+v('B2 « //hote » refusé', adresseRetourSure('//exemple.invalid/x') === '/');
+v('B3 « /\\hote » refusé', adresseRetourSure('/\\exemple.invalid') === '/');
+v('B4 adresse absolue refusée', adresseRetourSure('https://exemple.invalid/') === '/');
+v('B5 rien de stocké -> accueil (comportement d\'avant)', adresseRetourSure(null) === '/');
+
+// C — parcours complet avec un faux navigateur
+const stock = new Map<string, string>();
+const g = globalThis as any;
+g.window = { location: { origin: O }, sessionStorage: { getItem: (k: string) => stock.get(k) ?? null, setItem: (k: string, x: string) => { stock.set(k, x); } } };
+g.document = { referrer: `${O}/espace/AFR-MEMBRE` };
+v('C0 aucun souvenir -> « / »', lireAdresseRetour() === '/');
+memoriserOrigine(B);
+v('C1 arrivée depuis l\'espace -> retour vers l\'espace', lireAdresseRetour() === '/espace/AFR-MEMBRE', stock.get(CLE_RETOUR_ORIGINE));
+g.document.referrer = `${O}/rencontre/profile`;
+memoriserOrigine(B);
+v('C2 rechargement dans Rencontre -> l\'origine est conservée', lireAdresseRetour() === '/espace/AFR-MEMBRE');
+g.document.referrer = 'https://exemple.invalid/';
+memoriserOrigine(B);
+v('C3 arrivée depuis un autre site -> l\'origine n\'est pas écrasée', lireAdresseRetour() === '/espace/AFR-MEMBRE');
+stock.set(CLE_RETOUR_ORIGINE, '//piege.invalid');
+v('C4 valeur trafiquée dans le stockage -> « / »', lireAdresseRetour() === '/');
+
+// D — branchement dans l'en-tête (lecture de la source)
+const h = readFileSync(join(__dirname, '..', '..', 'src', 'components', 'layout', 'header.tsx'), 'utf8');
+const r = h.slice(h.indexOf('function RetourAfroboost('), h.indexOf('export default function Header()'));
+v('D1 le retour lit l\'adresse retenue', /memoriserOrigine\(/.test(r) && /setAdresse\(lireAdresseRetour\(\)\)/.test(r) && /href=\{adresse\}/.test(r));
+v('D2 icône SVG au trait, plus de flèche en caractère', /<Icone218 nom="retour" \/>/.test(r) && !/&larr;|←/.test(r));
+v('D3 toujours réservé au mode intégré', /if \(!EN_MODE_INTEGRE\) return null;/.test(r));
+
+console.log(`\n${ok} PASS · ${ko} FAIL`);
+process.exit(ko ? 1 : 0);
