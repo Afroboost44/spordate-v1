@@ -1,5 +1,6 @@
 "use client";
 
+import { useFlecheDeLaPage } from '@/lib/design218/flechePage';
 import React, { useState, useEffect } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -57,6 +58,9 @@ function PublicProfileContent() {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [reviewerProfiles, setReviewerProfiles] = useState<Map<string, ReviewerProfile>>(new Map());
   const [loading, setLoading] = useState(true);
+  // 252 — le profil d'une autre personne a SA flèche retour (sauf pendant le chargement) :
+  // celle de l'en-tête se retire, pour n'en garder qu'une.
+  useFlecheDeLaPage('partout', !loading);
   // Phase 7 sub-chantier 2 commit 4/4 : check mutuel blocks (doctrine §9.sexies E)
   const [blocked, setBlocked] = useState<boolean | null>(null);
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useFlecheDeLaPage } from '@/lib/design218/flechePage';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
@@ -301,6 +302,8 @@ function ChatWindow({
   credits: number;
   onBack: () => void;
 }) {
+  // 252 — sur téléphone, la flèche de la conversation suffit : celle de l'en-tête se retire.
+  useFlecheDeLaPage('mobile');
   const router = useRouter();
   const { toast } = useToast();
   const { user } = useAuth(); // BUG #36 C3 — pour getIdToken Mode Duo

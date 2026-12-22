@@ -1,5 +1,6 @@
 "use client";
 
+import { useFlechePageActive } from '@/lib/design218/flechePage';
 import Link from 'next/link';
 import { useEffect, useState, type MouseEvent } from 'react';
 import { Button } from '@/components/ui/button';
@@ -71,6 +72,8 @@ function SLogo({ className = "h-7 w-7" }: { className?: string }) {
 // dedans. Un `Link` tenterait une navigation cliente vers une route qui
 // n'existe pas de ce côté.
 function RetourAfroboost({ compact = false }: { compact?: boolean }) {
+  // 252 — une seule flèche : si la page montre la sienne, celle de l'en-tête se retire.
+  const flecheDeLaPage = useFlechePageActive(compact ? 'mobile' : 'ordinateur');
   // 241 — retour « là d'où l'on vient » : la page d'Afroboost qui a ouvert Rencontre (espace
   // membre, publications…), retenue à l'entrée ; repli « / » (comportement d'avant). Bouton rond
   // au nouveau design, icône SVG au trait (plus de flèche en caractère).
@@ -88,7 +91,7 @@ function RetourAfroboost({ compact = false }: { compact?: boolean }) {
     if (!EN_MODE_INTEGRE || !chemin) return;
     noterPassage(chemin);
   }, [chemin]);
-  if (!EN_MODE_INTEGRE) return null;
+  if (!EN_MODE_INTEGRE || flecheDeLaPage) return null;
   const surClic = (e: MouseEvent<HTMLAnchorElement>) => {
     if (cibleRetour(lirePile()) === 'historique' && window.history.length > 1) { e.preventDefault(); router.back(); }
   };

@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ongletsBarre } from '../../src/lib/design218/navigation';
+import { flecheEnteteMasquee, signalerFlechePage, etatFleches } from '../../src/lib/design218/flechePage';
 
 let ok = 0, ko = 0;
 const v = (l: string, c: boolean) => { if (c) { ok++; console.log(`PASS  ${l}`); } else { ko++; console.log(`FAIL  ${l}`); } };
@@ -36,6 +37,20 @@ v('B4 toujours cinq onglets, dans le même ordre', c.map((o) => o.id).join() ===
 const barre = src('components/layout/bottom-nav.tsx');
 v('B5 l\'onglet actif suit la page (Chat sur /chat)', /const courant = o\.id === \(surChat \? 'chat' : 'rencontre'\);/.test(barre));
 v('B6 le menu ne répète plus Messages', !/href: "\/chat"/.test(entete) && /DEJA_A_L_ECRAN = new Set\(\['\/chat', '\/notifications'\]\)/.test(entete));
+
+// C — une seule flèche retour (décision du coach : garder celle de la page)
+v('C1 aucune page ne signale sa flèche : l\'en-tête garde la sienne', !flecheEnteteMasquee({ partout: 0, mobile: 0 }, 'mobile') && !flecheEnteteMasquee({ partout: 0, mobile: 0 }, 'ordinateur'));
+v('C2 conversation (flèche « md:hidden ») : en-tête sans flèche sur téléphone, flèche gardée sur ordinateur', flecheEnteteMasquee({ partout: 0, mobile: 1 }, 'mobile') && !flecheEnteteMasquee({ partout: 0, mobile: 1 }, 'ordinateur'));
+v('C3 profil d\'une autre personne : en-tête sans flèche partout', flecheEnteteMasquee({ partout: 1, mobile: 0 }, 'mobile') && flecheEnteteMasquee({ partout: 1, mobile: 0 }, 'ordinateur'));
+const fin = signalerFlechePage('partout'); const pendant = etatFleches().partout; fin(); fin();
+v('C4 démontage : le compteur revient à zéro, jamais négatif', pendant === 1 && etatFleches().partout === 0);
+v('C5 l\'en-tête lit le signal et se retire', /const flecheDeLaPage = useFlechePageActive\(compact \? 'mobile' : 'ordinateur'\);/.test(entete) && /if \(!EN_MODE_INTEGRE \|\| flecheDeLaPage\) return null;/.test(entete));
+const chat = src('app/chat/page.tsx');
+const fenetre = chat.slice(chat.indexOf('function ChatWindow('), chat.indexOf('function ChatWindow(') + 900);
+v('C6 la conversation signale sa flèche (téléphone seulement, comme sa flèche md:hidden)', /useFlecheDeLaPage\('mobile'\);/.test(fenetre) && /md:hidden[\s\S]{0,80}onClick=\{onBack\}/.test(chat));
+const autre = src('app/profile/[uid]/page.tsx');
+v('C7 le profil d\'une autre personne signale sa flèche une fois chargé', /useFlecheDeLaPage\('partout', !loading\);/.test(autre) && (autre.match(/router\.back\(\)/g) || []).length >= 3);
+v('C8 la flèche de l\'en-tête reste ailleurs (liste des conversations, découverte)', !/useFlecheDeLaPage/.test(src('app/discovery/page.tsx')) && (chat.match(/useFlecheDeLaPage\(/g) || []).length === 1);
 
 console.log(`\n${ok} PASS · ${ko} FAIL`);
 process.exit(ko ? 1 : 0);

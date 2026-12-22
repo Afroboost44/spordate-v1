@@ -49,7 +49,7 @@ const h = readFileSync(join(__dirname, '..', '..', 'src', 'components', 'layout'
 const r = h.slice(h.indexOf('function RetourAfroboost('), h.indexOf('export default function Header()'));
 v('D1 le retour lit l\'adresse retenue', /memoriserOrigine\(/.test(r) && /setAdresse\(lireAdresseRetour\(\)\)/.test(r) && /href=\{adresse\}/.test(r));
 v('D2 icône SVG au trait, plus de flèche en caractère', /<Icone218 nom="retour" \/>/.test(r) && !/&larr;|←/.test(r));
-v('D3 toujours réservé au mode intégré', /if \(!EN_MODE_INTEGRE\) return null;/.test(r));
+v('D3 toujours réservé au mode intégré', /if \(!EN_MODE_INTEGRE( \|\| flecheDeLaPage)?\) return null;/.test(r));
 const pont = readFileSync(join(__dirname, '..', '..', 'src', 'components', 'BridgeAutoLogin.tsx'), 'utf8');
 const effet = pont.slice(pont.indexOf('useEffect(() => {'));
 v('D4 l\'origine est retenue dès la page du pont, AVANT de nettoyer l\'URL et de rediriger', /if \(EN_MODE_INTEGRE\) \{ memoriserOrigine\(/.test(effet) && effet.indexOf('memoriserOrigine(') < effet.indexOf('replaceState') && effet.indexOf('memoriserOrigine(') < effet.indexOf('location.replace'));
