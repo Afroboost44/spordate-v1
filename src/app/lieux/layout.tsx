@@ -1,19 +1,16 @@
-import Footer from "@/components/layout/footer";
 import Header from "@/components/layout/header";
 import BottomNav from "@/components/layout/bottom-nav";
 import { AuthGuard } from "@/components/auth/AuthGuard";
 
-export default function Layout259({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+/**
+ * 259 — même cadre que l'espace membre (en-tête 257, barre du bas du site), SANS le pied de page
+ * public (les maquettes R2-R6 n'en ont pas) ; tout l'écran au fond encre, à 390 comme à 1280.
+ */
+export default function Layout259({ children }: { children: React.ReactNode }) {
   return (
     <AuthGuard>
       <Header />
-      {/* 259 — même cadre que Rencontre (en-tête 257, barre du bas). */}
-      <main>{children}</main>
-      <div className="hidden md:block"><Footer /></div>
+      <main className="d218 bg-[color:var(--sv-encre)] min-h-[calc(100dvh-var(--d218-entete-h)-var(--d218-barre-h))]">{children}</main>
       <BottomNav />
     </AuthGuard>
   );
