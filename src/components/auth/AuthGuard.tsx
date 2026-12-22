@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { Loader2 } from 'lucide-react';
+import { SquelettePage218 } from '@/components/design218/Squelette218';
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const { isLoggedIn, loading } = useAuth();
@@ -16,21 +16,10 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   }, [isLoggedIn, loading, router]);
 
   // Show loading spinner while Firebase is initializing
-  if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[calc(100vh-12rem)] gap-3">
-        <Loader2 className="h-8 w-8 animate-spin text-accent" />
-        <p className="text-sm text-muted-foreground">Chargement...</p>
-      </div>
-    );
-  }
-
-  if (!isLoggedIn) {
-    return (
-      <div className="flex items-center justify-center min-h-[calc(100vh-12rem)]">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-      </div>
-    );
+  // 252 — plus d'écran d'attente plein : la forme de la page s'affiche tout de suite (squelette
+  // au nouveau design) ; la redirection vers /login, elle, est inchangée.
+  if (loading || !isLoggedIn) {
+    return <SquelettePage218 />;
   }
 
   return <>{children}</>;

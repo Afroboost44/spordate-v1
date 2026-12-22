@@ -244,17 +244,18 @@ export default async function RootLayout({
         <style dangerouslySetInnerHTML={{ __html: `
 html[data-pont-afroboost] body > * { visibility: hidden !important; }
 html[data-pont-afroboost]::before {
-  content: ''; position: fixed; inset: 0; background: #000; z-index: 2147483646;
+  /* 252 — plus d'écran noir avec un rond qui tourne : le squelette de Rencontre (en-tête, carte,
+     boutons) au nouveau design, dès la première image, pendant que le pont ouvre la session. */
+  content: ''; position: fixed; inset: 0; z-index: 2147483646;
+  background:
+    radial-gradient(circle 22px at 34px 28px, #1D1D20 97%, transparent 100%),
+    radial-gradient(circle 22px at calc(100% - 34px) 28px, #1D1D20 97%, transparent 100%),
+    linear-gradient(#1D1D20, #1D1D20) 66px 20px / 96px 16px no-repeat,
+    linear-gradient(rgba(244,242,238,0.10), rgba(244,242,238,0.10)) 0 56px / 100% 1px no-repeat,
+    linear-gradient(#121214, #121214) center 72px / min(calc(100% - 32px), 416px) min(calc((100vw - 32px) * 1.333), 555px) no-repeat,
+    #0A0A0B;
   animation: pont-abandon 0s linear 8s forwards;
 }
-html[data-pont-afroboost]::after {
-  content: ''; position: fixed; top: 50%; left: 50%;
-  width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%;
-  border: 2px solid rgba(255,255,255,0.18); border-top-color: rgba(255,255,255,0.75);
-  z-index: 2147483647; animation: pont-tourne 0.7s linear infinite,
-                                  pont-abandon 0s linear 8s forwards;
-}
-@keyframes pont-tourne { to { transform: rotate(360deg); } }
 @keyframes pont-abandon { to { opacity: 0; visibility: hidden; } }
         `.trim() }} />
         <script dangerouslySetInnerHTML={{ __html: `

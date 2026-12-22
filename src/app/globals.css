@@ -254,6 +254,11 @@ video[controlslist*="nofullscreen"]::-webkit-media-controls-overflow-menu-button
 .d218-champ:focus { outline: none; border-color: var(--sv-papier); }
 .d218-sep { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: var(--sv-gris); font-size: 13px; }
 .d218-sep::before, .d218-sep::after { content: ''; flex: 1; height: 1px; background: var(--sv-filet); }
+.d218-squelette, .d218-squelette-page { --sv-encre: #0A0A0B; --sv-carte: #121214; --sv-carte-2: #1D1D20; --sv-filet: rgba(244, 242, 238, 0.10); }
+/* 252 — squelette : la forme de la page s'affiche tout de suite, les données arrivent ensuite. */
+.d218-squelette { background: linear-gradient(90deg, var(--sv-carte) 0%, var(--sv-carte-2) 50%, var(--sv-carte) 100%); background-size: 200% 100%; animation: d218-reflet 1.4s ease-in-out infinite; border-radius: 14px; }
+@keyframes d218-reflet { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .d218-squelette { animation: none; background: var(--sv-carte); } }
 .d218-rond { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; color: var(--sv-papier); }
 .d218-rond:hover, .d218-rond[aria-expanded="true"], .d218-rond[data-state="open"] { background: rgba(244, 242, 238, 0.08); }
 .d218-menu { background: var(--sv-carte) !important; border: 1px solid var(--sv-filet-fort) !important; border-radius: 16px !important; padding: 6px !important; color: var(--sv-papier) !important; font-family: var(--sv-sans); min-width: 240px; }

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { SqueletteCarte218 } from '@/components/design218/Squelette218';
 import { X, Heart, MapPin, Undo2, Zap, Lock, CheckCircle, RefreshCcw, Handshake, Share2, CreditCard, Check, Ticket, Loader2, Building2, Navigation, Clock, Users, Calendar, MessageCircle, Send, ChevronRight, Download, Gift, BadgeCheck, Info } from 'lucide-react';
 import { SpordateurLogo } from '@/components/SpordateurLogo';
 // Using regular img tags instead of next/image for external URLs reliability
@@ -2154,11 +2155,9 @@ END:VCALENDAR`;
         /* LOT R1 — Chargement / résolution du repli : on ne montre AUCUN
            message tant qu'on ne sait pas s'il existe une dernière carte.
            Annoncer « aucun profil » puis se dédire fait un écran qui clignote. */
-        <div
-          className="flex items-center justify-center py-16"
-          data-testid="discovery-chargement"
-        >
-          <Loader2 className="h-6 w-6 animate-spin text-[color:var(--sv-gris)]" />
+        /* 252 — squelette de la carte (même forme) au lieu d'un rond qui tourne. */
+        <div className="py-4" data-testid="discovery-chargement">
+          <SqueletteCarte218 />
         </div>
       ) : (
         /* LOT R1 — Ce cas ne se produit plus QUE pour un utilisateur qui n'a
