@@ -54,7 +54,7 @@ function IconeLien() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+      <rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" />
     </svg>
   );
 }
@@ -82,13 +82,15 @@ export function CarteLieu259({ titre, lieu }: { titre?: string; lieu: Cours259['
   );
 }
 
-export function BoutonGps259({ gps, testid }: { gps: Cours259['lieu']['gps']; testid?: string }) {
+export function BoutonGps259({ gps, testid, pleine }: { gps: Cours259['lieu']['gps']; testid?: string; pleine?: boolean }) {
   const { t } = useLanguage();
   const href = lienGps(gps);
   if (!href) return null;
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" data-testid={testid || 'r259-gps'}
-      className="r259-cible inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-[color:var(--sv-violet)] text-[13px] text-[color:var(--sv-papier)] no-underline self-start">
+      className={pleine /* R5 : bouton pleine largeur, 44 px */
+        ? 'flex items-center justify-center gap-2 h-11 rounded-full border border-[color:var(--sv-violet)] text-[13px] text-[color:var(--sv-papier)] no-underline'
+        : 'r259-cible inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-[color:var(--sv-violet)] text-[13px] text-[color:var(--sv-papier)] no-underline self-start'}>
       <IconeGps259 />{t('r259_gps')}
     </a>
   );
@@ -266,7 +268,7 @@ export default function ReserverDuo() {
         )}
         <div className={`${CARTE} !p-4 flex flex-col gap-3`}>
           <CarteLieu259 lieu={confirmation.lieu} />
-          <BoutonGps259 gps={confirmation.lieu.gps} />
+          <BoutonGps259 gps={confirmation.lieu.gps} pleine />
         </div>
       </div>
     );
@@ -365,7 +367,8 @@ export default function ReserverDuo() {
           </>
         )}
       </div>
-      <div className="px-[18px] pt-3 pb-2">
+      {/* R2 : « Suivant » reste visible au-dessus de la barre du bas, même avec une longue liste de cours. */}
+      <div className="sticky bottom-[var(--d218-barre-h)] z-10 px-[18px] pt-3 pb-2 bg-[color:var(--sv-encre)]">
         {etape < 3 ? (
           <button type="button" className={BOUTON} disabled={!peutSuivre} data-testid="r259-suivant"
             onClick={() => setEtape((e) => (e === 1 ? 2 : 3))}>{t('r259_suivant')}</button>

@@ -56,6 +56,8 @@ v('E3 aucune note de maquette copiée (« Un seul Où pratiquer », « Itinérai
 v('F1 accessibilité : zone tactile 44 px autour des pilules de 36 px, focus clavier visible, étapes en groupe',
   /\.d218-r259 \.r259-cible::after \{[^}]*inset: -4px/.test(require('fs').readFileSync('src/app/globals.css', 'utf8'))
   && /r259-cible/.test(comp) && /r259-cible/.test(lieux) && /role="group"/.test(comp) && !/h-10 text-\[13px\]/.test(comp));
+v('G1 R5 : « Itinéraire GPS » pleine largeur (maquette), icône « copier » à deux feuilles', /BoutonGps259 gps=\{confirmation\.lieu\.gps\} pleine/.test(comp) && /rect x="9" y="9" width="11" height="11"/.test(comp));
+v('G2 R2 : l’action principale reste visible (collée au-dessus de la barre du bas)', /sticky bottom-\[var\(--d218-barre-h\)\]/.test(comp));
 v('E2 l’en-tête nomme la page (« Réserver », « Où pratiquer ? »)', /'\/reserver': 'r259_reserver'/.test(lire('components/layout/header.tsx')));
 
 console.log(`\n${ok} PASS · ${ko} FAIL`);
