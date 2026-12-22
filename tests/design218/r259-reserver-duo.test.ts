@@ -53,6 +53,9 @@ const cles = [...new Set([...comp.matchAll(/t\('(r259_[a-z_]+)'/g), ...lieux.mat
 const manquantes = cles.filter((k) => (trad.match(new RegExp(`\\b${k}:`, 'g')) || []).length !== 3);
 v('E1 toutes les clés r259 utilisées existent en fr/en/de', manquantes.length === 0, manquantes);
 v('E3 aucune note de maquette copiée (« Un seul Où pratiquer », « Itinéraire GPS ouvre Plans… »)', !/Un seul « Où|ouvre Plans|r259_gps_aide/.test(comp + lieux + trad));
+v('F1 accessibilité : zone tactile 44 px autour des pilules de 36 px, focus clavier visible, étapes en groupe',
+  /\.d218-r259 \.r259-cible::after \{[^}]*inset: -4px/.test(require('fs').readFileSync('src/app/globals.css', 'utf8'))
+  && /r259-cible/.test(comp) && /r259-cible/.test(lieux) && /role="group"/.test(comp) && !/h-10 text-\[13px\]/.test(comp));
 v('E2 l’en-tête nomme la page (« Réserver », « Où pratiquer ? »)', /'\/reserver': 'r259_reserver'/.test(lire('components/layout/header.tsx')));
 
 console.log(`\n${ok} PASS · ${ko} FAIL`);

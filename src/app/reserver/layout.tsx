@@ -10,7 +10,7 @@ export default function Layout259({ children }: { children: React.ReactNode }) {
   return (
     <AuthGuard>
       <Header />
-      <main className="d218 bg-[color:var(--sv-encre)] min-h-[calc(100dvh-var(--d218-entete-h)-var(--d218-barre-h))]">{children}</main>
+      <main className="d218 d218-r259 bg-[color:var(--sv-encre)] min-h-[calc(100dvh-var(--d218-entete-h)-var(--d218-barre-h))]">{children}</main>
       <BottomNav />
     </AuthGuard>
   );

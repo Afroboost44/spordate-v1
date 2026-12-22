@@ -55,7 +55,7 @@ export default function LieuxCoach() {
           <div className="flex gap-2 flex-wrap">
             <BoutonGps259 gps={l.gps} testid="r259-lieu-gps" />
             <Link href={`/reserver?cours=${encodeURIComponent(l.course_ids.join(','))}`} data-testid="r259-lieu-reserver"
-              className="inline-flex items-center h-9 px-3.5 rounded-full bg-[color:var(--sv-papier)] text-[color:var(--sv-encre)] text-[13px] font-semibold no-underline">
+              className="r259-cible inline-flex items-center h-9 px-3.5 rounded-full bg-[color:var(--sv-papier)] text-[color:var(--sv-encre)] text-[13px] font-semibold no-underline">
               {t('r259_reserver')}
             </Link>
           </div>

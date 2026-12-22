@@ -301,3 +301,9 @@ video[controlslist*="nofullscreen"]::-webkit-media-controls-overflow-menu-button
 @media (min-width: 900px) {
   .d218-titre { font-size: 56px; }
 }
+
+/* 259 — « Réserver pour deux » / « Où pratiquer ? » : focus clavier visible, et zone tactile de 44 px
+   autour des pilules de 36 px des maquettes (le dessin ne change pas). */
+.d218-r259 a:focus-visible, .d218-r259 button:focus-visible, .d218-r259 input:focus-visible { outline: 2px solid var(--sv-violet); outline-offset: 2px; }
+.d218-r259 .r259-cible { position: relative; }
+.d218-r259 .r259-cible::after { content: ''; position: absolute; inset: -4px; }

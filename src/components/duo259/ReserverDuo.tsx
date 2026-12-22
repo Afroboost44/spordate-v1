@@ -88,7 +88,7 @@ export function BoutonGps259({ gps, testid }: { gps: Cours259['lieu']['gps']; te
   if (!href) return null;
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" data-testid={testid || 'r259-gps'}
-      className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-[color:var(--sv-violet)] text-[13px] text-[color:var(--sv-papier)] no-underline self-start">
+      className="r259-cible inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-[color:var(--sv-violet)] text-[13px] text-[color:var(--sv-papier)] no-underline self-start">
       <IconeGps259 />{t('r259_gps')}
     </a>
   );
@@ -98,7 +98,7 @@ function Etapes({ n }: { n: 1 | 2 | 3 }) {
   const { t } = useLanguage();
   const items: [number, string][] = [[1, t('r259_etape_cours')], [2, t('r259_etape_invite')], [3, t('r259_etape_paiement')]];
   return (
-    <div className="flex items-center gap-2 px-[18px] pt-1 pb-3.5" data-testid="r259-etapes" aria-label={`${n} / 3`}>
+    <div className="flex items-center gap-2 px-[18px] pt-1 pb-3.5" data-testid="r259-etapes" role="group" aria-label={`${n} / 3`}>
       {items.map(([i, nom]) => (
         <div key={i} className={`flex items-center gap-1.5 ${i < 3 ? 'flex-1' : ''}`}>
           <span className={`w-6 h-6 rounded-full text-xs leading-6 text-center ${i <= n
@@ -374,7 +374,7 @@ export default function ReserverDuo() {
             onClick={() => void payer()}>{t('r259_payer', { montant: cours ? montant(cours.prix_place * places, cours.devise) : '' })}</button>
         )}
         {etape > 1 && (
-          <button type="button" className="w-full mt-2 h-10 text-[13px] text-[color:var(--sv-gris)]" data-testid="r259-precedent"
+          <button type="button" className="w-full mt-2 h-11 text-[13px] text-[color:var(--sv-gris)]" data-testid="r259-precedent"
             onClick={() => setEtape((e) => (e === 3 ? 2 : 1))}>{t('r259_retour')}</button>
         )}
       </div>
