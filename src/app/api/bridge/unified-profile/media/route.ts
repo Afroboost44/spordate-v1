@@ -7,6 +7,13 @@
  *   - e-mail -> bridge_identity_index -> uid : une liaison EXISTANTE seulement (jamais de création) ;
  *   - écriture par le SDK Admin dans le dossier du membre (Storage) puis users/{uid} (merge).
  * Aucun nouveau secret ; règles Firestore et Storage inchangées.
+ *
+ * 252 (revue) — ordre imposé pour qu'un inconnu ne puisse pas saturer la mémoire :
+ *   1. jeton dans l'en-tête Authorization, vérifié AVANT de lire le moindre octet du corps ;
+ *   2. type dans l'adresse (?type=photo|video), donc la limite est connue avant le corps ;
+ *   3. Content-Length obligatoire (411 sinon) et sous la limite (413 sinon) ;
+ *   4. flux lu en comptant les octets, arrêté dès la limite dépassée (413) ;
+ *   5. seulement ensuite : lecture du formulaire, puis contrôle du fichier.
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { randomUUID } from 'node:crypto';
@@ -15,7 +22,9 @@ import { cleIndexEmail, COLLECTION_INDEX } from '@/lib/bridge/identityLink';
 import { emailDepuisJetonProfil } from '@/lib/bridge/jetonProfil';
 import { versProfilSocial, type ReponseProfilUnifie } from '@/lib/bridge/profilSocial';
 import { rangerMedia } from '@/lib/bridge/rangeurMedia';
-import { formatReel, tailleMax, cheminMedia, PHOTOS_MAX_MEDIA, type TypeMedia } from '@/lib/bridge/profilMedia';
+import {
+  formatReel, tailleMax, cheminMedia, corpsMax, verifierAnnonce, lireFluxBorne, PHOTOS_MAX_MEDIA, type TypeMedia,
+} from '@/lib/bridge/profilMedia';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -26,15 +35,28 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const secret = process.env.AFRO_SPORDATE_SHARED_SECRET || '';
   if (!secret) return NextResponse.json({ error: 'bridge_not_configured' }, { status: 503 });
 
-  let form: FormData;
-  try { form = await req.formData(); } catch { return NextResponse.json({ error: 'bad_request' }, { status: 400 }); }
-  const jeton = String(form.get('t') || '').trim();
-  if (!jeton) return NextResponse.json({ error: 'missing_token' }, { status: 400 });
+  const auth = req.headers.get('authorization') || '';
+  const jeton = /^Bearer\s+(\S+)$/i.exec(auth.trim())?.[1] || '';
+  if (!jeton) return NextResponse.json({ error: 'missing_token' }, { status: 401 });
   const email = emailDepuisJetonProfil(jeton, secret, Date.now());
   if (!email) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
 
-  const type = String(form.get('type') || '') as TypeMedia;
+  const type = String(req.nextUrl.searchParams.get('type') || '') as TypeMedia;
   if (type !== 'photo' && type !== 'video') return NextResponse.json({ error: 'bad_type' }, { status: 400 });
+
+  const limite = corpsMax(type);
+  const annonce = verifierAnnonce(req.headers.get('content-length'), limite);
+  if (annonce === 'absente') return NextResponse.json({ error: 'length_required' }, { status: 411 });
+  if (annonce === 'trop_lourde') return NextResponse.json({ error: 'too_large' }, { status: 413 });
+
+  let corps: Buffer | null;
+  try { corps = await lireFluxBorne(req.body, limite); } catch { return NextResponse.json({ error: 'bad_request' }, { status: 400 }); }
+  if (!corps) return NextResponse.json({ error: 'too_large' }, { status: 413 });
+
+  let form: FormData;
+  try {
+    form = await new Response(new Uint8Array(corps), { headers: { 'content-type': req.headers.get('content-type') || '' } }).formData();
+  } catch { return NextResponse.json({ error: 'bad_request' }, { status: 400 }); }
   const fichier = form.get('fichier');
   if (!fichier || typeof fichier === 'string') return NextResponse.json({ error: 'missing_file' }, { status: 400 });
   const blob = fichier as Blob;

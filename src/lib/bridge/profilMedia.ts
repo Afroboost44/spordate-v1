@@ -55,3 +55,47 @@ export function adresseLecture(bucket: string, chemin: string, jeton: string, em
   const base = emulateur ? `http://${emulateur}` : 'https://firebasestorage.googleapis.com';
   return `${base}/v0/b/${bucket}/o/${encodeURIComponent(chemin)}?alt=media&token=${jeton}`;
 }
+
+/** 252 (revue) — enveloppe multipart tolérée au-delà du fichier lui-même (bornes, en-têtes de partie). */
+export const MARGE_MULTIPART = 64 * 1024;
+
+/** Ce que le corps de la requête peut peser au plus pour ce type (fichier + enveloppe). */
+export function corpsMax(type: TypeMedia): number {
+  return tailleMax(type) + MARGE_MULTIPART;
+}
+
+/**
+ * 252 (revue) — l'annonce Content-Length, lue AVANT le corps.
+ * 'absente' si l'en-tête manque ou n'est pas un entier positif ; 'trop_lourde' au-delà de la limite.
+ */
+export function verifierAnnonce(entete: string | null, limite: number): 'ok' | 'absente' | 'trop_lourde' {
+  const brut = (entete || '').trim();
+  if (!/^\d{1,12}$/.test(brut)) return 'absente';
+  const n = Number(brut);
+  if (!Number.isSafeInteger(n) || n <= 0) return 'absente';
+  return n > limite ? 'trop_lourde' : 'ok';
+}
+
+/**
+ * 252 (revue) — lit le flux en COMPTANT les octets et s'arrête dès que la limite est dépassée
+ * (une annonce Content-Length mensongère ne suffit donc pas à saturer la mémoire).
+ * Renvoie null au-delà de la limite ; le flux est alors annulé.
+ */
+export async function lireFluxBorne(flux: ReadableStream<Uint8Array> | null, limite: number): Promise<Buffer | null> {
+  if (!flux) return Buffer.alloc(0);
+  const lecteur = flux.getReader();
+  const morceaux: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await lecteur.read();
+    if (done) break;
+    if (!value) continue;
+    total += value.byteLength;
+    if (total > limite) {
+      try { await lecteur.cancel(); } catch { /* flux déjà fermé */ }
+      return null;
+    }
+    morceaux.push(value);
+  }
+  return Buffer.concat(morceaux, total);
+}

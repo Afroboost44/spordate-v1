@@ -66,12 +66,39 @@ function reinitialiser() {
 }
 const doc = () => donnees.get(`users/${UID}`);
 const patch = (corps: any) => PATCH(new NextRequest('http://banc/api/bridge/unified-profile', { method: 'PATCH', body: JSON.stringify(corps), headers: { 'content-type': 'application/json' } }));
-function media(t: string | null, type: string, octets: Uint8Array | null, nom = 'f.bin') {
+// 252 (revue) — jeton dans l'en-tête Authorization, type dans l'adresse, Content-Length réel.
+async function corpsMultipart(octets: Uint8Array | null, nom: string) {
   const f = new FormData();
-  if (t !== null) f.set('t', t);
-  f.set('type', type);
   if (octets) f.set('fichier', new Blob([octets]), nom);
-  return POST_MEDIA(new NextRequest('http://banc/api/bridge/unified-profile/media', { method: 'POST', body: f }));
+  const rep = new Response(f);
+  return { octets: new Uint8Array(await rep.arrayBuffer()), contentType: rep.headers.get('content-type') || '' };
+}
+async function media(t: string | null, type: string, octets: Uint8Array | null, nom = 'f.bin') {
+  const c = await corpsMultipart(octets, nom);
+  const headers: Record<string, string> = { 'content-type': c.contentType, 'content-length': String(c.octets.byteLength) };
+  if (t !== null) headers.authorization = `Bearer ${t}`;
+  return POST_MEDIA(new NextRequest(`http://banc/api/bridge/unified-profile/media?type=${encodeURIComponent(type)}`, { method: 'POST', body: c.octets, headers }));
+}
+/** Un flux qui note chaque morceau réellement lu : prouve que le corps n'est PAS lu (ou est coupé). */
+function fluxEspion(taille: number, morceau = 1024 * 1024) {
+  const etat = { lus: 0, annule: false };
+  let envoye = 0;
+  const flux = new ReadableStream<Uint8Array>({
+    pull(ctrl) {
+      if (envoye >= taille) { ctrl.close(); return; }
+      const n = Math.min(morceau, taille - envoye);
+      envoye += n; etat.lus += n;
+      ctrl.enqueue(new Uint8Array(n));
+    },
+    cancel() { etat.annule = true; },
+  });
+  return { flux, etat };
+}
+function mediaBrut(type: string, flux: ReadableStream<Uint8Array>, headers: Record<string, string>) {
+  return POST_MEDIA(new NextRequest(`http://banc/api/bridge/unified-profile/media?type=${type}`, {
+    method: 'POST', body: flux, headers, // @ts-expect-error — option Node pour un corps en flux
+    duplex: 'half',
+  }));
 }
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1, 1, 0, 0, 1]);
 const MP4 = new Uint8Array([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d, 0, 0, 2, 0]);
@@ -128,7 +155,7 @@ const HTML = new TextEncoder().encode('<html><script>alert(1)</script></html>');
   r = await media(jeton(EMAIL), 'photo', HTML, 'x.png');
   v('C5 faux fichier image (HTML) refusé (415), rien rangé', r.status === 415 && stockage.length === n);
   r = await media(null, 'photo', JPEG);
-  v('C6 sans jeton : 400, rien rangé', r.status === 400 && stockage.length === n);
+  v('C6 sans jeton : 401, rien rangé', r.status === 401 && stockage.length === n);
   r = await media(jeton(EMAIL, 'spordate'), 'photo', JPEG);
   v('C7 jeton d\'accès (autre audience) : 401', r.status === 401 && stockage.length === n);
   r = await media(jeton('inconnu@banc.invalid'), 'photo', JPEG); j = await r.json();
@@ -137,6 +164,22 @@ const HTML = new TextEncoder().encode('<html><script>alert(1)</script></html>');
   v('C9 vidéo trop lourde : 413', r.status === 413 && stockage.length === n);
   r = await media(jeton(EMAIL), 'autre', JPEG);
   v('C10 type inconnu : 400', r.status === 400);
+  // C12-C16 — revue : la mémoire ne peut pas être saturée par un inconnu
+  let e = fluxEspion(200 * 1024 * 1024);
+  r = await mediaBrut('video', e.flux, { 'content-type': 'multipart/form-data; boundary=x', 'content-length': '1000' });
+  v('C12 sans jeton : 401 AVANT de lire le corps (0 octet lu)', r.status === 401 && e.etat.lus <= 1024 * 1024 && stockage.length === n, e.etat);
+  e = fluxEspion(1000);
+  r = await mediaBrut('photo', e.flux, { authorization: `Bearer ${jeton(EMAIL)}`, 'content-type': 'multipart/form-data; boundary=x' });
+  v('C13 Content-Length absent : 411, corps non lu', r.status === 411 && e.etat.lus <= 1000 && stockage.length === n);
+  e = fluxEspion(1000);
+  r = await mediaBrut('photo', e.flux, { authorization: `Bearer ${jeton(EMAIL)}`, 'content-type': 'multipart/form-data; boundary=x', 'content-length': 'abc' });
+  v('C14 Content-Length invalide : 411', r.status === 411 && stockage.length === n);
+  e = fluxEspion(1000);
+  r = await mediaBrut('photo', e.flux, { authorization: `Bearer ${jeton(EMAIL)}`, 'content-type': 'multipart/form-data; boundary=x', 'content-length': String(200 * 1024 * 1024) });
+  v('C15 Content-Length annoncé trop grand : 413 sans lire le corps', r.status === 413 && stockage.length === n);
+  e = fluxEspion(200 * 1024 * 1024);
+  r = await mediaBrut('photo', e.flux, { authorization: `Bearer ${jeton(EMAIL)}`, 'content-type': 'multipart/form-data; boundary=x', 'content-length': '1000' });
+  v('C16 annonce mensongère (1000) + flux de 200 Mo : 413, lecture coupée près de la limite', r.status === 413 && e.etat.lus < 8 * 1024 * 1024 && stockage.length === n, e.etat);
   v('C11 AUCUNE PERTE après les ajouts', doc().credits === 40 && doc().profileExtras.height === 180 && doc().profilePrompts.length === 1 && doc().voicePromptDuration === 12);
 
   // D — lecture : catalogue des phrases (public), jamais un champ interne
