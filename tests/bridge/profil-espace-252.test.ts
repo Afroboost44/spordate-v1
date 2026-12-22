@@ -96,9 +96,8 @@ function fluxEspion(taille: number, morceau = 1024 * 1024) {
 }
 function mediaBrut(type: string, flux: ReadableStream<Uint8Array>, headers: Record<string, string>) {
   return POST_MEDIA(new NextRequest(`http://banc/api/bridge/unified-profile/media?type=${type}`, {
-    method: 'POST', body: flux, headers, // @ts-expect-error — option Node pour un corps en flux
-    duplex: 'half',
-  }));
+    method: 'POST', body: flux, headers, duplex: 'half', // option Node pour un corps en flux
+  } as ConstructorParameters<typeof NextRequest>[1]));
 }
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1, 1, 0, 0, 1]);
 const MP4 = new Uint8Array([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d, 0, 0, 2, 0]);
@@ -140,6 +139,20 @@ const HTML = new TextEncoder().encode('<html><script>alert(1)</script></html>');
   donnees.delete(`users/${UID}`);
   r = await patch({ t: jeton(EMAIL), profil: { bio: 'x' } }); j = await r.json();
   v('B10 liaison sans profil : jamais créé par le pont', j.motif === 'introuvable' && !donnees.has(`users/${UID}`));
+
+  // B11-B13 — 252 (17:03) : l'ordre des photos choisi dans l'espace s'applique aussi à l'ordre des blocs
+  reinitialiser();
+  donnees.set(`users/${UID}`, { ...doc(), profileBlocksOrder: [{ type: 'photo', id: P[0] }, { type: 'audio', id: 'audio' }, { type: 'photo', id: P[1] }, { type: 'video', id: 'video' }, { type: 'photo', id: P[2] }] });
+  r = await patch({ t: jeton(EMAIL), profil: { photos: [P[2], P[0], P[1]] } });
+  v('B11 photos réordonnées : l\'ordre des blocs suit, vocale et vidéo gardent leur place',
+    r.status === 200 && JSON.stringify(doc().profileBlocksOrder) === JSON.stringify([{ type: 'photo', id: P[2] }, { type: 'audio', id: 'audio' }, { type: 'photo', id: P[0] }, { type: 'video', id: 'video' }, { type: 'photo', id: P[1] }]) && doc().photoURL === P[2], doc().profileBlocksOrder);
+  r = await patch({ t: jeton(EMAIL), profil: { bio: 'sans photos' } });
+  v('B12 sans photos dans la demande : l\'ordre des blocs n\'est pas touché', doc().profileBlocksOrder.length === 5);
+  r = await patch({ t: jeton(EMAIL), profil: { profileBlocksOrder: [{ type: 'video', id: 'video' }] } });
+  v('B13 l\'ordre des blocs ne s\'écrit jamais depuis le navigateur', doc().profileBlocksOrder.length === 5 && doc().profileBlocksOrder[1].type === 'audio');
+  reinitialiser();
+  r = await patch({ t: jeton(EMAIL), profil: { photos: [P[1], P[0], P[2]] } });
+  v('B14 profil sans ordre des blocs : aucun ordre créé (ordre historique gardé)', !('profileBlocksOrder' in doc()));
 
   // C — ajout de média réel
   reinitialiser();

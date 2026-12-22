@@ -30,6 +30,7 @@
  * écrit le résultat — jamais le corps brut.
  */
 
+import { ordreAvecPhotos, type ProfileBlockType } from '@/lib/profile/profileBlocks';
 import { getPromptById, PROMPT_ANSWER_MAX_LENGTH, REQUIRED_PROMPT_COUNT } from '@/lib/profile/prompts';
 
 /** Les sports proposés par l'éditeur Spordateur (`AVAILABLE_SPORTS`), plus les
@@ -119,6 +120,8 @@ export type Phrase = { questionId: string; question: string; answer: string };
 export type ProfilModifiable252 = ProfilModifiable & {
   photos?: string[];
   photoURL?: string | null;
+  /** Recalculé par le serveur seulement (jamais lu depuis le navigateur). */
+  profileBlocksOrder?: Array<{ type: ProfileBlockType; id: string }>;
   profilePrompts?: Phrase[];
   /** null = retirer l'accroche (la route le traduit en suppression du champ). */
   videoPromptUrl?: null;
@@ -153,6 +156,12 @@ export function versEcritureProfil252(brut: unknown, actuel: Record<string, unkn
     }
     patch.photos = out;
     patch.photoURL = out[0] || null;
+    // 252 (17:03) — l'ordre des photos se choisit ici ; s'il existe un ordre des blocs (photo / vocale /
+    // vidéo), on y range les photos dans leurs emplacements : vocale et vidéo gardent leur place.
+    const ordre = (actuel || {}).profileBlocksOrder;
+    if (Array.isArray(ordre) && ordre.length > 0) {
+      patch.profileBlocksOrder = ordreAvecPhotos(ordre as Array<{ type: ProfileBlockType; id: string }>, out);
+    }
   }
 
   if (Array.isArray(o.profilePrompts)) {

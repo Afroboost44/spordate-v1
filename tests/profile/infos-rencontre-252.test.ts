@@ -32,6 +32,10 @@ const arr = lire('components/profile/ProfileMediaArranger.tsx');
 v('B4 l\'arrangeur : pas d\'ajout de photo ni de vidéo, pas de croix, pas de crayon vidéo en mode infos',
   /const canAddPhoto = !ordreEtVocaleSeulement && /.test(arr) && /const proposerVideo = !ordreEtVocaleSeulement && !videoUrl;/.test(arr)
   && /\{!figee && <button/.test(arr) && /sansEdition=\{figee\}/.test(arr) && /\{!sansEdition && <EditButton/.test(arr));
+v('B6 photos : ni déplaçables ni réordonnées ici (l\'ordre des photos se choisit dans l\'espace)',
+  /const photoFigee = figee && block\.type === 'photo';/.test(arr) && /disabled: photoFigee \? \{ draggable: true, droppable: false \} : false/.test(arr)
+  && /if \(ordreEtVocaleSeulement\) \{[\s\S]{0,400}ordreAvecPhotos\(reordered\.map[\s\S]{0,120}, photos\);[\s\S]{0,80}void persistOrdre\(ordre\);\s*return;/.test(arr));
+v('B7 « Infos Rencontre » n\'écrit que l\'ordre des blocs (jamais photos ni photoURL)', /setDoc\(doc\(db, 'users', uid\), \{ profileBlocksOrder: nextOrder, updatedAt: serverTimestamp\(\) \}, \{ merge: true \}\)/.test(arr));
 v('B5 l\'accroche vocale reste ajoutable et modifiable ici (elle n\'est pas dans l\'espace)', /\{!voice\.url && \(\s*<button\s*type="button"\s*onClick=\{onEditVoice\}/.test(arr) && /<VoicePromptRecorder/.test(pp));
 
 // C — rien n'est écrasé : « Infos Rencontre » n'écrit jamais bio, ville, photos

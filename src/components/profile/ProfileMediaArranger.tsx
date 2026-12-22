@@ -44,6 +44,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { VoicePromptPlayer } from './VoicePromptPlayer';
 import {
   buildProfileBlocks,
+  ordreAvecPhotos,
   type ProfileBlock,
 } from '@/lib/profile/profileBlocks';
 import { formatVideoTime } from '@/lib/profile/videoPrompt';
@@ -208,8 +209,12 @@ function SortableBlock({
   onEditVideo: () => void;
   t: (k: string, p?: Record<string, string | number>) => string;
 }) {
+  // 252 (17:03) — en « Infos Rencontre », une photo ne se déplace pas (son ordre se choisit dans l'espace) ;
+  // elle reste un emplacement où poser l'accroche vocale ou la vidéo.
+  const photoFigee = figee && block.type === 'photo';
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: blockKey(block),
+    disabled: photoFigee ? { draggable: true, droppable: false } : false,
   });
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -222,7 +227,7 @@ function SortableBlock({
       style={style}
       {...attributes}
       {...listeners}
-      className={`relative aspect-square rounded-lg overflow-hidden border touch-none cursor-grab active:cursor-grabbing ${
+      className={`relative aspect-square rounded-lg overflow-hidden border touch-none ${photoFigee ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'} ${
         isDragging ? 'border-dashed border-accent' : isPrimary ? 'border-accent ring-2 ring-accent/30' : 'border-gray-700'
       }`}
       aria-label={t('arranger_reorder_aria')}
@@ -317,6 +322,18 @@ export function ProfileMediaArranger({
     }
   };
 
+  const persistOrdre = async (nextOrder: Array<{ type: 'photo' | 'audio' | 'video'; id: string }>) => {
+    try {
+      const { default: app, db } = await import('@/lib/firebase');
+      if (!app || !db) return;
+      const { doc, setDoc, serverTimestamp } = await import('firebase/firestore');
+      await setDoc(doc(db, 'users', uid), { profileBlocksOrder: nextOrder, updatedAt: serverTimestamp() }, { merge: true });
+    } catch (err) {
+      console.error('[ProfileMediaArranger] persist order failed', err);
+      toast({ variant: 'destructive', title: t('arranger_save_failed') });
+    }
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
     setActiveId(null);
     const { active, over } = event;
@@ -325,6 +342,14 @@ export function ProfileMediaArranger({
     const newIndex = blockIds.indexOf(String(over.id));
     if (oldIndex < 0 || newIndex < 0) return;
     const reordered = arrayMove(blocks, oldIndex, newIndex);
+    if (ordreEtVocaleSeulement) {
+      // 252 (17:03) — seules la vocale et la vidéo changent de place : les photos gardent l'ordre choisi
+      // dans l'espace (emplacements remplis par photos[]). photos / photoURL ne sont pas réécrits.
+      const ordre = ordreAvecPhotos(reordered.map((b) => ({ type: b.type, id: b.id })), photos);
+      onOrderChange(ordre);
+      void persistOrdre(ordre);
+      return;
+    }
     const nextOrder = reordered.map((b) => ({ type: b.type, id: b.id }));
     const nextPhotos = reordered.filter((b) => b.type === 'photo').map((b) => b.id);
     onPhotosChange(nextPhotos);

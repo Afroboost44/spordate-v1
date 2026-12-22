@@ -92,3 +92,32 @@ export function buildProfileBlocks(input: BuildProfileBlocksInput): ProfileBlock
 
   return blocks;
 }
+
+/**
+ * 252 — décision du coach (22/12, 17:03) : l'ordre des PHOTOS se choisit dans « Mon profil » de l'espace
+ * membre ; la place de l'accroche vocale et de la vidéo parmi elles reste choisie dans Rencontre.
+ *
+ * `profileBlocksOrder` garde donc des « emplacements » : on remplit les emplacements photo, dans l'ordre,
+ * avec `photos` (la source de vérité de l'ordre des photos), et on laisse l'audio et la vidéo à leur place.
+ *   ex. [p1, audio, p2, video] + photos [p2, p1] -> [p2, audio, p1, video]
+ * Une photo retirée libère son emplacement (le dernier emplacement photo disparaît) ; une photo en plus va
+ * à la fin, comme dans buildProfileBlocks. Pure, sans doublon.
+ */
+export function ordreAvecPhotos(
+  order: ReadonlyArray<{ type: ProfileBlockType; id: string }> | null | undefined,
+  photos: ReadonlyArray<string>,
+): Array<{ type: ProfileBlockType; id: string }> {
+  const liste = photos.filter((p) => typeof p === 'string' && p.length > 0);
+  const out: Array<{ type: ProfileBlockType; id: string }> = [];
+  let i = 0;
+  for (const b of Array.isArray(order) ? order : []) {
+    if (!b || typeof b !== 'object') continue;
+    if (b.type === 'photo') {
+      if (i < liste.length) out.push({ type: 'photo', id: liste[i++] });
+    } else if ((b.type === 'audio' || b.type === 'video') && !out.some((x) => x.type === b.type)) {
+      out.push({ type: b.type, id: b.type });
+    }
+  }
+  while (i < liste.length) out.push({ type: 'photo', id: liste[i++] });
+  return out;
+}
