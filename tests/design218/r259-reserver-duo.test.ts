@@ -52,6 +52,7 @@ const trad = lire('context/LanguageContext.tsx');
 const cles = [...new Set([...comp.matchAll(/t\('(r259_[a-z_]+)'/g), ...lieux.matchAll(/t\('(r259_[a-z_]+)'/g)].map((m) => m[1]))];
 const manquantes = cles.filter((k) => (trad.match(new RegExp(`\\b${k}:`, 'g')) || []).length !== 3);
 v('E1 toutes les clés r259 utilisées existent en fr/en/de', manquantes.length === 0, manquantes);
+v('E3 aucune note de maquette copiée (« Un seul Où pratiquer », « Itinéraire GPS ouvre Plans… »)', !/Un seul « Où|ouvre Plans|r259_gps_aide/.test(comp + lieux + trad));
 v('E2 l’en-tête nomme la page (« Réserver », « Où pratiquer ? »)', /'\/reserver': 'r259_reserver'/.test(lire('components/layout/header.tsx')));
 
 console.log(`\n${ok} PASS · ${ko} FAIL`);

@@ -61,7 +61,6 @@ export default function LieuxCoach() {
           </div>
         </div>
       ))}
-      {lieux.some((l) => l.gps) && <p className="m-0 text-[11px] text-[color:var(--sv-gris)]">{t('r259_gps_aide')}</p>}
     </div>
   );
 }
