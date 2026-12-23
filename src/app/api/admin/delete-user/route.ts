@@ -86,6 +86,23 @@ export async function POST(request: NextRequest) {
 
     const counts = { likes: 0, matches: 0, chats: 0, notifications: 0, docsPrives: 0, selfies: 0, authDeleted: false, userDocDeleted: false };
 
+    // 276 — D'ABORD les données privées : users/{uid}/prive/* et selfies/{uid}/ du Storage.
+    // En cas d'échec : RIEN d'autre n'est supprimé (ni le compte, ni users/{uid}) et la route répond
+    // un échec partiel explicite ; l'admin relance (opération idempotente).
+    {
+      const { effacerPriveMembre } = await import('@/lib/prive/effacer');
+      const r = await effacerPriveMembre(db, targetUid);
+      counts.docsPrives = r.docsPrives;
+      counts.selfies = r.selfies;
+      if (r.erreurs.length > 0) {
+        console.warn('[admin/delete-user] effacement des données privées incomplet — arrêt', { uid: targetUid, erreurs: r.erreurs });
+        return NextResponse.json(
+          { ok: false, error: 'private-data-erase-failed', detail: 'données privées non effacées : rien d\'autre n\'a été supprimé, relancer', erreurs: r.erreurs, deletedCounts: counts },
+          { status: 502 },
+        );
+      }
+    }
+
     // 1. Firebase Auth — delete (peut échouer si user n'existe plus en Auth, c'est OK)
     try {
       await auth.deleteUser(targetUid);
@@ -156,14 +173,6 @@ export async function POST(request: NextRequest) {
         counts.notifications++;
       });
       await notifBatch.commit();
-    }
-
-    // 276 — données privées : users/{uid}/prive/* et selfies/{uid}/ du Storage.
-    {
-      const { effacerPriveMembre } = await import('@/lib/prive/effacer');
-      const r = await effacerPriveMembre(db, targetUid);
-      counts.docsPrives = r.docsPrives;
-      counts.selfies = r.selfies;
     }
 
     // 5. user doc lui-même (en dernier pour bien checkter avant)

@@ -121,6 +121,41 @@ async function main() {
     selfies: (await bucket.getFiles({ prefix: `selfies/${uid}/` }))[0].length,
     pub: (await adb.doc(`users/${uid}`).get()).data() || null,
   });
+  // Panne simulée de l'effacement : rien ne doit être supprimé ni marqué.
+  const eff = await import('../../src/lib/prive/effacer') as Record<string, unknown>;
+  const simuler = (m: string | null) => { if (typeof eff.__simulerEchecEffacementPourTests === 'function') (eff.__simulerEchecEffacementPourTests as (x: string | null) => void)(m); };
+  const peutSimuler = typeof eff.__simulerEchecEffacementPourTests === 'function';
+  verifier('panne d\'effacement simulable (crochet de test)', peutSimuler);
+  const F = 'uid-panne-suppr-276';
+  await aauth.createUser({ uid: F, email: 'panne@example.invalid', password: 'Fictif-276-mot' });
+  await semerMembre(F);
+  const { __setVerifyAuthForTesting: forcer } = await import('../../src/lib/auth/verifyAuth');
+  forcer(async () => admin.uid);
+  const { POST: supprimerP } = await import('../../src/app/api/admin/delete-user/route');
+  simuler('panne simulée');
+  const rf = await supprimerP(new Request('http://localhost/api/admin/delete-user', { method: 'POST', headers: { 'Content-Type': 'application/json', authorization: 'Bearer x' }, body: JSON.stringify({ uid: F }) }) as never);
+  simuler(null);
+  const eF = await etat(F);
+  let authF = true; try { await aauth.getUser(F); } catch { authF = false; }
+  verifier('delete-user en panne : réponse NON 2xx', peutSimuler && (rf.status < 200 || rf.status >= 300), `HTTP ${rf.status}`);
+  verifier('delete-user en panne : users/{uid} conservé', !!eF.pub);
+  verifier('delete-user en panne : compte Auth conservé', authF);
+  verifier('delete-user en panne : prive/compte conservé (rien d\'à moitié)', eF.prive);
+
+  const G = 'uid-panne-purge-276';
+  await semerMembre(G, { softDeletedAt: Timestamp.fromMillis(Date.now() - 40 * 86400000), softDeleteScheduledPurgeAt: Timestamp.fromMillis(Date.now() - 86400000) });
+  const { POST: purgerP } = await import('../../src/app/api/cron/purge-old-data/route');
+  simuler('panne simulée');
+  const rg = await purgerP(new Request('http://localhost/api/cron/purge-old-data', { method: 'POST', headers: { authorization: 'Bearer secret-test-276' } }) as never);
+  simuler(null);
+  const corpsG = await rg.json().catch(() => ({})) as Record<string, unknown>;
+  const eG = await etat(G);
+  verifier('purge en panne : membre NON marqué anonymizedAt (reste éligible)', peutSimuler && !!eG.pub && !eG.pub.anonymizedAt);
+  verifier('purge en panne : nom non effacé', eG.pub?.displayName === 'X');
+  verifier('purge en panne : échecs comptés dans la réponse', Number(corpsG.effacementsEchoues ?? JSON.stringify(corpsG).match(/"effacementsEchoues":(\d+)/)?.[1] ?? 0) >= 1, JSON.stringify(corpsG).slice(0, 160));
+  await adb.doc(`users/${G}`).delete(); await adb.doc(`users/${G}/prive/compte`).delete();
+  for (const f of (await bucket.getFiles({ prefix: `selfies/${G}/` }))[0]) await f.delete();
+
   const S = 'uid-supprime-276';
   await semerMembre(S);
   const { __setVerifyAuthForTesting } = await import('../../src/lib/auth/verifyAuth');

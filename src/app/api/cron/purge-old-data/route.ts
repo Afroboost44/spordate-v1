@@ -133,6 +133,8 @@ export async function POST(req: NextRequest) {
     }
 
     // ---------------------------------------------------------------
+    // 276 — membres dont l'effacement des données privées a échoué (non anonymisés, repris au passage suivant).
+    let effacementsEchoues = 0;
     // 4. Anonymise users : pagination cursor Phase 9 SC0 c1/X
     // ---------------------------------------------------------------
     let usersAnonymized = 0;
@@ -165,6 +167,11 @@ export async function POST(req: NextRequest) {
             if (sanctionCreatedAtMs >= cutoffMs) continue;
 
             if (!dryRun) {
+              // 276 — d'ABORD les données privées (prive/*, selfies, anciens champs publics). En cas
+              // d'échec, PAS d'anonymizedAt : le membre reste éligible au passage suivant.
+              const { effacerPriveMembre } = await import('@/lib/prive/effacer');
+              const eff = await effacerPriveMembre(db, userDoc.id, { champsPublics: true });
+              if (eff.erreurs.length > 0) { effacementsEchoues++; continue; }
               await userDoc.ref.update({
                 displayName: null,
                 email: null,
@@ -172,9 +179,6 @@ export async function POST(req: NextRequest) {
                 phoneNumber: null,
                 anonymizedAt: FieldValue.serverTimestamp(),
               });
-              // 276 — données privées + selfies + anciens champs publics.
-              const { effacerPriveMembre } = await import('@/lib/prive/effacer');
-              await effacerPriveMembre(db, userDoc.id, { champsPublics: true });
             }
             usersAnonymized++;
           } catch (err) {
@@ -224,6 +228,11 @@ export async function POST(req: NextRequest) {
 
           try {
             if (!dryRun) {
+              // 276 — d'ABORD les données privées (prive/*, selfies, anciens champs publics). En cas
+              // d'échec, PAS d'anonymizedAt : le membre reste éligible au passage suivant.
+              const { effacerPriveMembre } = await import('@/lib/prive/effacer');
+              const eff = await effacerPriveMembre(db, userDoc.id, { champsPublics: true });
+              if (eff.erreurs.length > 0) { effacementsEchoues++; continue; }
               await userDoc.ref.update({
                 displayName: null,
                 email: null,
@@ -235,9 +244,6 @@ export async function POST(req: NextRequest) {
                 reviewCountAsReviewee: 0,
                 anonymizedAt: FieldValue.serverTimestamp(),
               });
-              // 276 — données privées + selfies + anciens champs publics.
-              const { effacerPriveMembre } = await import('@/lib/prive/effacer');
-              await effacerPriveMembre(db, userDoc.id, { champsPublics: true });
             }
             softDeletedAnonymized++;
           } catch (err) {
@@ -265,6 +271,7 @@ export async function POST(req: NextRequest) {
         usersPages,
         usersTruncated,
         softDeletedAnonymized,
+        effacementsEchoues,
         softDeletePages,
         softDeleteTruncated,
         dryRun,

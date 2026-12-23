@@ -25,12 +25,17 @@ export async function effacerSousCollectionPrivee(ref: DbAdmin): Promise<number>
   return snap.size;
 }
 
+// Tests seulement : simuler une panne de l'effacement (Storage indisponible, etc.).
+let _echecSimule: string | null = null;
+export function __simulerEchecEffacementPourTests(message: string | null): void { _echecSimule = message; }
+
 export async function effacerPriveMembre(
   db: DbAdmin,
   uid: string,
   options: { champsPublics?: boolean } = {},
 ): Promise<{ docsPrives: number; selfies: number; erreurs: string[] }> {
   const res = { docsPrives: 0, selfies: 0, erreurs: [] as string[] };
+  if (_echecSimule) { res.erreurs.push(_echecSimule); return res; }
   const ref = db.collection('users').doc(uid);
   try { res.docsPrives = await effacerSousCollectionPrivee(ref); } catch (e) { res.erreurs.push('prive: ' + (e as Error).message); }
   try {
