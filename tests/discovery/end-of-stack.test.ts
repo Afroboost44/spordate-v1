@@ -237,7 +237,7 @@ section('F/G — « Où pratiquer ? » et « Réserver » restent branchés');
   vrai(
     'F1. bouton principal « Où pratiquer ? » hors de la branche carte',
     SOURCE_PAGE.indexOf("onClick={() => setShowWherePracticeModal(true)}") <
-      SOURCE_PAGE.indexOf('{currentProfile ? ('),
+      SOURCE_PAGE.indexOf('{currentProfile && !finDePile ? ('),   // 273 lot 2 : la carte n'est plus montrée en fin de pile
   );
   vrai(
     'F2. modale « Où pratiquer ? » toujours présente',
