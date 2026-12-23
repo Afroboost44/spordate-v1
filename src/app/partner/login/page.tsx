@@ -253,7 +253,7 @@ export default function PartnerLoginPage() {
           <Link href="/" className="flex items-center gap-2">
             {/* Accent feature — SVG inline (admin Couleur principale). */}
             <SpordateurLogo className="h-8 w-8 text-[color:var(--sv-papier)]" />
-            <span className="text-lg">Rencontre</span>
+            <span className="text-lg">SporDate</span>
           </Link>
         </div>
         <Link href="/partner/register" className="text-sm d218-lien">

@@ -37,5 +37,15 @@ v('C4 adresses spordateur.com inchangées', /contact@spordateur\.com/.test(mails
 // D — ce qui ne doit PAS bouger : l'adresse et les clés internes
 v('D1 basePath toujours lu dans NEXT_BASE_PATH (/rencontre en production)', /process\.env\.NEXT_BASE_PATH/.test(lire('next.config.ts')));
 v('D2 clés internes intactes (id « rencontre », clé de traduction)', /id: 'rencontre', cle: 'd218_barre_rencontre'/.test(lire('src/lib/design218/navigation.ts')));
+// E — 273 lot 1c : pages qui étaient en cours chez R273 (partenaire, admin, partages de Découverte)
+const sansComm = (x: string) => x.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+const L1C = ['src/app/partner/login/page.tsx', 'src/app/partner/register/page.tsx', 'src/app/admin/manage/page.tsx', 'src/app/discovery/page.tsx'];
+for (const f of L1C) {
+  const code = sansComm(lire(f));
+  v(`E ${f} : plus « Rencontre » / « Rencontres » / « Afroboost Rencontre » comme nom`,
+    !/>\s*Rencontre\.?\s*<|Afroboost Rencontre|Mode (page )?Rencontres|Page Rencontres|section Rencontres/.test(code));
+}
+v('E5 en-têtes partenaire : « SporDate »', ['src/app/partner/login/page.tsx', 'src/app/partner/register/page.tsx'].every((f) => /<span className="text-lg">SporDate<\/span>/.test(lire(f))));
+v('E6 catégorie de phrases « Rencontre » (un thème, pas le nom) inchangée', /rencontre: 'Rencontre'/.test(lire('src/lib/profile/prompts.ts')));
 console.log(`\n${ok} PASS · ${ko} FAIL`);
 process.exit(ko ? 1 : 0);

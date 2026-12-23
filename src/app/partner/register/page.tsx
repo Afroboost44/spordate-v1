@@ -158,7 +158,7 @@ export default function PartnerRegisterPage() {
           <Link href="/" className="flex items-center gap-2">
             {/* Accent feature — SVG inline (admin Couleur principale). */}
             <SpordateurLogo className="h-8 w-8 text-[color:var(--sv-papier)]" />
-            <span className="text-lg">Rencontre</span>
+            <span className="text-lg">SporDate</span>
           </Link>
         </div>
         <Link href="/partner/login" className="text-sm d218-lien">
@@ -280,7 +280,7 @@ export default function PartnerRegisterPage() {
             <span className="text-sm text-[color:var(--sv-papier)] font-light">{t('partner_register_partner_space')}</span>
           </div>
           <h1 className="text-3xl md:text-5xl font-extralight tracking-tight leading-tight">
-            {t('partner_register_hero_join')} <span className="d218-ital">Rencontre.</span>
+            {t('partner_register_hero_join')} <span className="d218-ital">SporDate.</span>
           </h1>
           <p className="text-white/50 font-light max-w-md mx-auto">
             {t('partner_register_hero_subtitle')}

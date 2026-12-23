@@ -287,7 +287,7 @@ export default function DiscoveryPage() {
     if (discoveryMode === 'disabled') {
       toast({
         title: 'Bientôt disponible',
-        description: 'La section Rencontres sera activée prochainement.',
+        description: 'SporDate sera activé prochainement.',
         className: 'bg-[color:var(--sv-carte,#121214)] border-accent/40 text-white',
       });
       router.replace('/activities');
@@ -1034,12 +1034,12 @@ export default function DiscoveryPage() {
     
     const userCode = localStorage.getItem('spordate_user_code') || 'SPORT-USER';
     const shareUrl = `${window.location.origin}/discovery?ref=${userCode}&profile=${currentProfile?.id}`;
-    const shareText = `Regarde ce profil sur Afroboost Rencontre, on va faire une séance ensemble ?`;
+    const shareText = `Regarde ce profil sur SporDate, on va faire une séance ensemble ?`;
 
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `${currentProfile?.name} sur Afroboost Rencontre`,
+          title: `${currentProfile?.name} sur SporDate`,
           text: shareText,
           url: shareUrl,
         });
@@ -1688,12 +1688,12 @@ export default function DiscoveryPage() {
     if (lastBooking.isDuo) {
       // Duo ticket message - inviting partner
       message = encodeURIComponent(
-        `Je t'offre une séance Afroboost avec ${lastBooking.profile} !\n\nRDV à ${lastBooking.partner}\nC'est gratuit pour toi, je t'ai déjà payé ta place !\n\nDétails sur Afroboost Rencontre\n${baseUrl}/discovery`
+        `Je t'offre une séance Afroboost avec ${lastBooking.profile} !\n\nRDV à ${lastBooking.partner}\nC'est gratuit pour toi, je t'ai déjà payé ta place !\n\nDétails sur SporDate\n${baseUrl}/discovery`
       );
     } else {
       // Solo ticket message
       message = encodeURIComponent(
-        `Je vais m'entraîner à ${lastBooking.partner}, rejoins-moi !\n\nRDV avec ${lastBooking.profile} sur Afroboost Rencontre\n${baseUrl}/discovery`
+        `Je vais m'entraîner à ${lastBooking.partner}, rejoins-moi !\n\nRDV avec ${lastBooking.profile} sur SporDate\n${baseUrl}/discovery`
       );
     }
     window.open(`https://wa.me/?text=${message}`, '_blank');
@@ -1707,9 +1707,9 @@ export default function DiscoveryPage() {
     const title = encodeURIComponent(`Séance Afroboost ${ticketType} avec ${lastBooking.profile}`);
     const location = lastBooking.partnerAddress 
       ? encodeURIComponent(lastBooking.partnerAddress)
-      : encodeURIComponent('Afroboost Rencontre');
+      : encodeURIComponent('SporDate · Afroboost');
     const priceLabel = lastBooking.amount === 0 ? 'OFFERT' : `${lastBooking.amount} CHF`;
-    const details = encodeURIComponent(`Ticket ${ticketType} - ${priceLabel}\nPartenaire: ${lastBooking.profile}\nLieu: ${lastBooking.partner}\n\nRéservé via Afroboost Rencontre`);
+    const details = encodeURIComponent(`Ticket ${ticketType} - ${priceLabel}\nPartenaire: ${lastBooking.profile}\nLieu: ${lastBooking.partner}\n\nRéservé via SporDate`);
     
     // Create event for tomorrow at 19:00
     const startDate = new Date();
@@ -1743,7 +1743,7 @@ export default function DiscoveryPage() {
       return d.toISOString().replace(/-|:|\.\d+/g, '').slice(0, -1) + 'Z';
     };
     
-    const location = lastBooking.partnerAddress || 'Afroboost Rencontre';
+    const location = lastBooking.partnerAddress || 'SporDate · Afroboost';
     
     const icsContent = `BEGIN:VCALENDAR
 VERSION:2.0
@@ -1754,7 +1754,7 @@ BEGIN:VEVENT
 DTSTART:${formatIcsDate(startDate)}
 DTEND:${formatIcsDate(endDate)}
 SUMMARY:Séance Afroboost ${ticketType} avec ${lastBooking.profile}
-DESCRIPTION:Ticket ${ticketType} - ${lastBooking.amount === 0 ? 'OFFERT' : lastBooking.amount + ' CHF'}\\nPartenaire: ${lastBooking.profile}\\nLieu: ${lastBooking.partner}\\n\\nRéservé via Afroboost Rencontre
+DESCRIPTION:Ticket ${ticketType} - ${lastBooking.amount === 0 ? 'OFFERT' : lastBooking.amount + ' CHF'}\\nPartenaire: ${lastBooking.profile}\\nLieu: ${lastBooking.partner}\\n\\nRéservé via SporDate
 LOCATION:${location}
 STATUS:CONFIRMED
 END:VEVENT
@@ -2877,7 +2877,7 @@ END:VCALENDAR`;
                 variant="outline"
                 className="border-gray-700"
                 onClick={() => {
-                  const msg = encodeURIComponent(`Découvre ${selectedPartner?.name} sur Afroboost Rencontre !\n${window.location.origin}/discovery`);
+                  const msg = encodeURIComponent(`Découvre ${selectedPartner?.name} sur SporDate !\n${window.location.origin}/discovery`);
                   window.open(`https://wa.me/?text=${msg}`, '_blank');
                 }}
               >

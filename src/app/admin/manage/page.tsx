@@ -1812,7 +1812,7 @@ const DISCOVERY_MODE_OPTIONS: ReadonlyArray<{
   {
     value: 'disabled',
     label: 'Désactivé',
-    description: 'Page Rencontres cachée + nav item masqué. /discovery redirige vers /activities. Default au launch.',
+    description: 'Page SporDate cachée + nav item masqué. /discovery redirige vers /activities. Default au launch.',
   },
   {
     value: 'participants-only',
@@ -1860,7 +1860,7 @@ function DiscoveryToggleCard() {
       }
       const opt = DISCOVERY_MODE_OPTIONS.find((o) => o.value === next);
       toast({
-        title: `Mode Rencontres : ${opt?.label || next}`,
+        title: `Mode SporDate : ${opt?.label || next}`,
         description: opt?.description || '',
         className: 'bg-zinc-900 border-accent/40 text-white',
       });
@@ -1876,12 +1876,12 @@ function DiscoveryToggleCard() {
     <Card className="bg-[#111] border-white/10">
       <CardContent className="p-4 space-y-3">
         <div className="flex flex-col gap-1">
-          <span className="text-sm text-white font-medium">Mode page Rencontres</span>
+          <span className="text-sm text-white font-medium">Mode page SporDate</span>
           <span className="text-[11px] text-white/50">
             3 niveaux d&apos;activation pour la page /discovery (swipe matching entre users).
           </span>
         </div>
-        <div role="radiogroup" aria-label="Mode Rencontres" className="flex flex-col gap-2">
+        <div role="radiogroup" aria-label="Mode SporDate" className="flex flex-col gap-2">
           {DISCOVERY_MODE_OPTIONS.map((opt) => {
             const selected = discoveryMode === opt.value;
             return (
