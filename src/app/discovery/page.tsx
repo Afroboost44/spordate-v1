@@ -109,7 +109,7 @@ import { useCredits } from '@/hooks/useCredits';
 import { useFeatureFlags } from '@/lib/site/useFeatureFlags';
 import BackButton from '@/components/BackButton';
 import ProfileActions from '@/components/ProfileActions';
-import { enEspaceMembre } from '@/lib/duo259/espace';
+import { enEspaceMembre, duoDisponible } from '@/lib/duo259/espace';
 
 // Revenue storage key for admin sync (kept for backward compatibility)
 const TICKETS_STORAGE_KEY = 'spordate_tickets';
@@ -250,7 +250,13 @@ export default function DiscoveryPage() {
   const [showWherePracticeModal, setShowWherePracticeModal] = useState(false);
   // 259 — espace membre : lu APRÈS le montage (localStorage), jamais pendant le rendu serveur.
   const [espaceMembre259, setEspaceMembre259] = useState(false);
-  useEffect(() => { setEspaceMembre259(enEspaceMembre()); }, []);
+  // 271 : ET seulement si les routes « Réserver pour deux » répondent (branchées sur le site) ; sinon, comportement d'avant.
+  useEffect(() => {
+    if (!enEspaceMembre()) return;
+    let vivant = true;
+    duoDisponible().then((ok) => { if (vivant) setEspaceMembre259(ok); });
+    return () => { vivant = false; };
+  }, []);
   const [selectedMeetingPlace, setSelectedMeetingPlace] = useState<string>('');
   const [showTicketSuccess, setShowTicketSuccess] = useState(false);
   const [lastBooking, setLastBooking] = useState<{profile: string, partner: string, partnerAddress?: string, isDuo: boolean, amount: number} | null>(null);

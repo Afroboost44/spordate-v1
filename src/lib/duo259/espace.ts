@@ -99,6 +99,14 @@ export async function chargerCatalogue(): Promise<Catalogue259> {
   return (await appeler<Catalogue259>('/cours', {})).corps;
 }
 
+/**
+ * 271 — les routes « Réserver pour deux » (/api/duo259/*) répondent-elles ? Tant qu'elles ne sont pas branchées sur le
+ * site (404), Rencontre garde le comportement d'avant : aucun bouton ne mène à /reserver ni à /lieux. Une seule lecture.
+ */
+export async function duoDisponible(charger: () => Promise<unknown> = chargerCatalogue): Promise<boolean> {
+  try { await charger(); return true; } catch { return false; }
+}
+
 export type Methode259 = 'carte' | 'twint' | 'mobile_money';
 
 export async function ouvrirPaiement(p: {

@@ -4,7 +4,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { lireSessionDepuis, lienGps, lienWhatsapp, montant, urlApi, CLE_ESPACE } from '../../src/lib/duo259/espace';
+import { lireSessionDepuis, lienGps, lienWhatsapp, montant, urlApi, CLE_ESPACE, duoDisponible } from '../../src/lib/duo259/espace';
 let ok = 0, ko = 0;
 const v = (l: string, c: boolean, d?: unknown) => { if (c) { ok++; console.log(`PASS  ${l}`); } else { ko++; console.log(`FAIL  ${l}`, d ?? ''); } };
 const SRC = join(__dirname, '..', '..', 'src');
@@ -60,5 +60,14 @@ v('G1 R5 : « Itinéraire GPS » pleine largeur (maquette), icône « copier » 
 v('G2 R2 : l’action principale reste visible (collée au-dessus de la barre du bas)', /sticky bottom-\[var\(--d218-barre-h\)\]/.test(comp));
 v('E2 l’en-tête nomme la page (« Réserver », « Où pratiquer ? »)', /'\/reserver': 'r259_reserver'/.test(lire('components/layout/header.tsx')));
 
-console.log(`\n${ok} PASS · ${ko} FAIL`);
-process.exit(ko ? 1 : 0);
+// 271 (consigne 272) : tant que duo_259 n'est pas branché sur le site, aucun bouton de Rencontre ne mène à /reserver ni /lieux.
+const disco = lire('app/discovery/page.tsx');
+v('H1 la page Découverte ne passe en mode « espace » que si les routes duo259 répondent',
+  /duoDisponible\(\)\.then\(\(ok\) => \{ if \(vivant\) setEspaceMembre259\(ok\); \}\)/.test(disco) && !/setEspaceMembre259\(enEspaceMembre\(\)\)/.test(disco));
+(async () => {
+  const absente = await duoDisponible(() => Promise.reject(new Error('404')));
+  const branchee = await duoDisponible(() => Promise.resolve({ cours: [] }));
+  v('H2 route absente (404) -> false ; route qui répond -> true', absente === false && branchee === true);
+  console.log(`\n${ok} PASS · ${ko} FAIL`);
+  process.exit(ko ? 1 : 0);
+})();
