@@ -54,9 +54,19 @@ export async function POST(request: NextRequest) {
       return handleInvitePrepayMode(request, body);
     }
 
-    const { packageId, userId, matchId, referralCode } = body;
-    let partnerId: string = typeof body?.partnerId === 'string' ? body.partnerId : '';
-
+    const { packageId, matchId, referralCode } = body;
+    let userId = body?.userId;
+    // 287 — partnerId n'est JAMAIS lu dans le corps de la requête (avant : posé tel quel dans les metadata, et
+    // l'annulation désactivait la fiche qu'il désignait). Il est déduit côté serveur pour partner_monthly.
+    let partnerId = '';
+    // 287 — abonnement partenaire : compte authentifié obligatoire, userId = uid vérifié, fiche de CE compte.
+    if (packageId === 'partner_monthly') {
+      const { gardeAbonnementPartenaire } = await import('@/lib/partner/abonnement');
+      const garde = await gardeAbonnementPartenaire(request);
+      if (!garde.ok) return NextResponse.json({ error: garde.error }, { status: garde.status });
+      userId = garde.uid;
+      partnerId = garde.partnerId;
+    }
     if (!process.env.STRIPE_SECRET_KEY) {
       return NextResponse.json({ error: 'Stripe non configuré' }, { status: 503 });
     }
@@ -75,17 +85,6 @@ export async function POST(request: NextRequest) {
     const isSubscription = pkg.type === 'subscription';
     const isPremium = packageId.startsWith('premium_');
     const isPartner = packageId === 'partner_monthly';
-    // 287 — abonnement partenaire : le serveur pose lui-même la fiche dans les metadata (le webhook
-    // d'activation et d'annulation n'a alors plus à la rechercher). Best-effort : sans fiche, le webhook
-    // retombe sur trouverFichePartenaire et trace une fiche introuvable.
-    if (isPartner && !partnerId) {
-      try {
-        const { getAdminDb } = await import('@/lib/firebase/admin');
-        const { trouverFichePartenaire, emailDuCompteOuAucun } = await import('@/lib/partner/acces');
-        const fiche = await trouverFichePartenaire(await getAdminDb(), String(userId), emailDuCompteOuAucun);
-        if (fiche?.docId) partnerId = String(fiche.docId);
-      } catch { /* metadata sans partnerId : repli du webhook */ }
-    }
     const hasMatch = matchId && matchId.length > 0;
 
     const successUrl = isPartner

@@ -186,30 +186,26 @@ export async function handlePaymentSuccess(session: Record<string, unknown>, str
   }
 
   // 5b. Activate Partner subscription if applicable
-  const partnerId = meta.partnerId;
-  if (packageId === 'partner_monthly' && partnerId) {
-    const partnerRef = db.collection('partners').doc(partnerId);
-    const partnerSnap = await partnerRef.get();
-    if (partnerSnap.exists) {
-      batch.update(partnerRef, {
-        subscriptionStatus: 'active',
-        subscriptionEnd: null,
-        updatedAt: FV.serverTimestamp(),
-      });
-    }
-  } else if (packageId === 'partner_monthly' && !partnerId) {
-    // 287 — la fiche de CE compte (partner-<uid>, <uid>, ou adresse Firebase Auth VÉRIFIÉE), jamais users.email
-    // que le propriétaire écrit librement (même faille que adc4d73).
-    // Une erreur de recherche REMONTE (le webhook répond 5xx, Stripe réessaie) ; une fiche introuvable est tracée.
+  // 287 — la fiche est TOUJOURS celle du compte qui a payé (trouverFichePartenaire(meta.userId) : partner-<uid>,
+  // <uid>, ou adresse Firebase Auth VÉRIFIÉE), jamais un partnerId fourni par le navigateur. Le partnerId des
+  // metadata (posé par le serveur au checkout) n'est qu'une vérification de cohérence. L'abonnement Stripe est
+  // enregistré sur la fiche : l'annulation n'agit que sur CET abonnement.
+  // Une erreur de recherche REMONTE (le webhook répond 5xx, Stripe réessaie) ; une fiche introuvable est tracée.
+  if (packageId === 'partner_monthly' && userId) {
     const { trouverFichePartenaire, emailDuCompteOuAucun } = await import('@/lib/partner/acces');
     const fiche = await trouverFichePartenaire(db, userId, emailDuCompteOuAucun);
-    if (fiche?.docId) {
+    if (!fiche?.docId) {
+      await logErr(db, FV, `[287] partner_monthly payé sans fiche partenaire rattachée (userId=${userId})`, userId);
+    } else if (meta.partnerId && meta.partnerId !== String(fiche.docId)) {
+      await logErr(db, FV, `[287] partner_monthly : metadata.partnerId=${meta.partnerId} ≠ fiche du payeur ${fiche.docId} — aucune activation`, userId);
+    } else {
+      const abonnement = typeof session.subscription === 'string' ? session.subscription : '';
       batch.update(db.collection('partners').doc(String(fiche.docId)), {
         subscriptionStatus: 'active',
+        subscriptionEnd: null,
+        ...(abonnement ? { stripeSubscriptionId: abonnement } : {}),
         updatedAt: FV.serverTimestamp(),
       });
-    } else {
-      await logErr(db, FV, `[287] partner_monthly payé sans fiche partenaire rattachée (userId=${userId})`, userId);
     }
   }
 
@@ -1169,26 +1165,30 @@ export async function handleExpired(session: Record<string, unknown>) {
 export async function handleSubCancelled(sub: Record<string, unknown>) {
   const { db, FV } = await initAdmin();
   const meta = (sub.metadata || {}) as Record<string, string>;
-  const pid = meta.partnerId;
-  if (pid) {
-    await db.collection('partners').doc(pid).update({
-      subscriptionStatus: 'cancelled',
-      isActive: false,
-      updatedAt: FV.serverTimestamp(),
-    });
-  } else if (meta.packageId === 'partner_monthly' && meta.userId) {
-    // 287 — la fiche de CE compte, jamais users.email (voir plus haut).
-    // Une erreur de recherche REMONTE (le webhook répond 5xx, Stripe réessaie) ; une fiche introuvable est tracée.
+  // 287 — une annulation ne désactive une fiche que si : paquet partner_monthly, fiche appartenant à meta.userId
+  // (jamais le partnerId des metadata seul : avant la 287 il venait du corps de la requête du checkout, et
+  // n'importe qui pouvait désactiver la fiche d'un autre en annulant SON abonnement), et abonnement annulé ==
+  // abonnement enregistré sur la fiche. Sinon : une ligne errorLogs, aucune désactivation.
+  // Une erreur de recherche REMONTE (le webhook répond 5xx, Stripe réessaie).
+  if (meta.packageId === 'partner_monthly' || meta.partnerId) {
+    const rid = meta.userId || '';
+    const abonnement = typeof sub.id === 'string' ? sub.id : '';
     const { trouverFichePartenaire, emailDuCompteOuAucun } = await import('@/lib/partner/acces');
-    const fiche = await trouverFichePartenaire(db, meta.userId, emailDuCompteOuAucun);
-    if (fiche?.docId) {
-      await db.collection('partners').doc(String(fiche.docId)).update({
+    const fiche = meta.packageId === 'partner_monthly' && rid ? await trouverFichePartenaire(db, rid, emailDuCompteOuAucun) : null;
+    const refus = meta.packageId !== 'partner_monthly' ? 'paquet ≠ partner_monthly'
+      : !rid ? 'metadata.userId absent'
+      : !fiche?.docId ? 'aucune fiche rattachée à ce compte'
+      : (meta.partnerId && meta.partnerId !== String(fiche.docId)) ? `metadata.partnerId=${meta.partnerId} ≠ fiche ${fiche.docId}`
+      : (!abonnement || fiche.stripeSubscriptionId !== abonnement) ? `abonnement ${abonnement || '?'} ≠ abonnement enregistré ${fiche.stripeSubscriptionId || '(aucun)'}`
+      : '';
+    if (refus) {
+      await logErr(db, FV, `[287] annulation partenaire refusée (${refus}) — aucune désactivation`, rid);
+    } else {
+      await db.collection('partners').doc(String(fiche!.docId)).update({
         subscriptionStatus: 'cancelled',
         isActive: false,
         updatedAt: FV.serverTimestamp(),
       });
-    } else {
-      await logErr(db, FV, `[287] abonnement partenaire annulé sans fiche rattachée (userId=${meta.userId})`, meta.userId);
     }
   }
 

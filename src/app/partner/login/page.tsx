@@ -210,7 +210,8 @@ export default function PartnerLoginPage() {
       const userId = auth?.currentUser?.uid;
       if (!userId) throw new Error(t('partner_login_err_session_expired'));
       const res = await fetch('/api/checkout', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        // 287 — jeton obligatoire : le serveur déduit lui-même la fiche du compte connecté.
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await auth!.currentUser!.getIdToken()}` },
         body: JSON.stringify({ packageId: 'partner_monthly', userId }),
       });
       const data = await res.json();

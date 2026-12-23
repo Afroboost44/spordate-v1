@@ -199,7 +199,7 @@ async function main() {
   const repWh = await routeWebhook.POST(new Request('http://localhost/api/webhooks/stripe', { method: 'POST', body: JSON.stringify({ id: 'evt_287_panne', type: 'customer.subscription.deleted', data: { object: { id: 'sub_287c', metadata: { packageId: 'partner_monthly', userId: 'panne-287' } } } }) }) as never);
   __setAdminAuthForTesting(null);
   verifier('erreur de recherche : l\'erreur remonte et le webhook répond 5xx (Stripe réessaie)', leve && repWh.status >= 500, `levée=${leve} HTTP ${repWh.status}`);
-  verifier('checkout partner_monthly : le serveur pose la fiche dans les metadata', /isPartner && !partnerId[\s\S]{0,600}trouverFichePartenaire/.test(readFileSync('src/app/api/checkout/route.ts', 'utf8')));
+  verifier('checkout partner_monthly : le serveur pose la fiche dans les metadata', /gardeAbonnementPartenaire[\s\S]{0,300}partnerId = garde\.partnerId/.test(readFileSync('src/app/api/checkout/route.ts', 'utf8')));
 
   console.log('\n== R3/R4. e-mail : Firebase Auth d\'abord, rien pour un compte anonymisé (revue 287, points 3 et 4)');
   const D = (await aauth.createUser({ email: M('d-vrai'), password: 'Fictif-287-mot' })).uid;
@@ -219,6 +219,44 @@ async function main() {
   verifier('règles : l\'inscription réelle (e-mail ou Google : même createUser, sans e-mail) passe', await essai(() => assertSucceeds(setDoc(doc(dbN2, 'users', N2), inscription))));
   verifier('règles : le membre ne peut pas ajouter ni changer son e-mail public', await essai(() => assertFails(updateDoc(doc(dbN2, 'users', N2), { email: M('autre') }))));
   verifier('règles : une mise à jour ordinaire du profil passe toujours', await essai(() => assertSucceeds(updateDoc(doc(dbN2, 'users', N2), { bio: 'Salut' }))));
+
+  console.log('\n== R5. abonnement partenaire : on ne désactive pas la fiche d\'un autre (revue 287, point HIGH)');
+  {
+    const garde = await import('../../src/lib/partner/abonnement').catch(() => null);
+    const payer = async (qui: string | null) => {
+      if (!garde) return 0;
+      __setVerifyAuthForTesting(async () => qui);
+      const r = await garde.gardeAbonnementPartenaire(new Request('http://localhost/api/checkout', { method: 'POST', body: JSON.stringify({ packageId: 'partner_monthly', userId: B, partnerId: PID }) }) as never);
+      __setVerifyAuthForTesting(null); return r.ok ? (r.partnerId === PID ? 200 : 500) : r.status;
+    };
+    const c1 = await payer(null), c2 = await payer(B), c3 = await payer(P);
+    verifier('checkout partner_monthly : 401 sans jeton, 404 pour un compte sans fiche (le partnerId du corps est ignoré)', c1 === 401 && c2 === 404, `${c1} / ${c2}`);
+    verifier('checkout partner_monthly : le vrai partenaire passe la garde, avec SA fiche', c3 === 200, String(c3));
+    const ck = readFileSync('src/app/api/checkout/route.ts', 'utf8');
+    verifier('checkout : partnerId jamais lu dans le corps, garde appelée pour partner_monthly', !/body\?*\.partnerId|, partnerId \} = body/.test(ck) && /packageId === 'partner_monthly'\) \{\s*const \{ gardeAbonnementPartenaire \}/.test(ck));
+    // activation par le webhook : enregistre l'abonnement sur la fiche du PAYEUR
+    const mockStripe = { paymentIntents: { retrieve: async () => ({ payment_method_types: ['card'] }) } };
+    await adb.doc(`partners/${PID}`).set({ subscriptionStatus: 'trial', isActive: true }, { merge: true });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await handlePaymentSuccess({ id: 'cs_pm_287', amount_total: 4900, payment_method_types: ['card'], subscription: 'sub_legitime_287', metadata: { userId: P, packageId: 'partner_monthly', creditsToGrant: '0', isPremium: 'false', partnerId: PID } }, mockStripe as any);
+    const f1 = (await adb.doc(`partners/${PID}`).get()).data() || {};
+    verifier('activation : fiche du payeur active, abonnement enregistré', f1.subscriptionStatus === 'active' && f1.stripeSubscriptionId === 'sub_legitime_287', JSON.stringify({ s: f1.subscriptionStatus, sub: f1.stripeSubscriptionId }));
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await handlePaymentSuccess({ id: 'cs_pm_287b', amount_total: 4900, payment_method_types: ['card'], subscription: 'sub_pirate_287', metadata: { userId: B, packageId: 'partner_monthly', creditsToGrant: '0', isPremium: 'false', partnerId: PID } }, mockStripe as any).catch(() => null);
+    verifier('activation pirate (payeur B, partnerId de P) : la fiche de P ne change pas d\'abonnement', ((await adb.doc(`partners/${PID}`).get()).data() || {}).stripeSubscriptionId === 'sub_legitime_287');
+    // l'attaque : B annule SON abonnement en ayant mis le partnerId de P
+    await handleSubCancelled({ id: 'sub_pirate_287', metadata: { packageId: 'partner_monthly', userId: B, partnerId: PID } }).catch(() => null);
+    await handleSubCancelled({ id: 'sub_pirate_287', metadata: { packageId: 'premium_monthly', userId: B, partnerId: PID } }).catch(() => null);
+    await handleSubCancelled({ id: 'sub_autre_287', metadata: { packageId: 'partner_monthly', userId: P } }).catch(() => null);
+    const f2 = (await adb.doc(`partners/${PID}`).get()).data() || {};
+    verifier('annulation par un autre compte, un autre paquet ou un autre abonnement : fiche toujours active', f2.subscriptionStatus === 'active' && f2.isActive === true, JSON.stringify({ s: f2.subscriptionStatus, a: f2.isActive }));
+    const refus = await adb.collection('errorLogs').get();
+    verifier('chaque refus laisse une ligne errorLogs', refus.docs.filter((d) => /annulation partenaire refusée/.test(String(d.data().message)) && [B, P].includes(String(d.data().userId))).length === 3);
+    await handleSubCancelled({ id: 'sub_legitime_287', metadata: { packageId: 'partner_monthly', userId: P, partnerId: PID } });
+    const f3 = (await adb.doc(`partners/${PID}`).get()).data() || {};
+    verifier('annulation légitime (même compte, même abonnement) : fiche désactivée', f3.subscriptionStatus === 'cancelled' && f3.isActive === false);
+    await adb.doc(`partners/${PID}`).set({ subscriptionStatus: 'active', isActive: true }, { merge: true });
+  }
 
   console.log('\n== G. e-mail pour écrire au membre');
   const { lireEmailMembre } = await import('../../src/lib/prive/serveur');

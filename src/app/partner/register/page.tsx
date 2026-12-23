@@ -137,8 +137,9 @@ export default function PartnerRegisterPage() {
       const userId = auth?.currentUser?.uid;
       if (!userId) throw new Error(t('partner_register_err_session_expired'));
       const res = await fetch('/api/checkout', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ packageId: 'partner_monthly', userId, partnerId }),
+        // 287 — jeton obligatoire : le serveur déduit lui-même la fiche (partnerId n'est plus envoyé).
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await auth!.currentUser!.getIdToken()}` },
+        body: JSON.stringify({ packageId: 'partner_monthly', userId }),
       });
       const data = await res.json();
       if (!res.ok || !data.url) throw new Error(data.error || t('partner_register_err_payment'));
