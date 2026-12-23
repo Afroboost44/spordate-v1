@@ -4,8 +4,6 @@ import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
-import { doc, setDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
 import { CheckCircle, Loader2, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -19,7 +17,6 @@ export default function StripeConnectReturnPage() {
 
   useEffect(() => {
     const accountId = searchParams.get('account');
-    const partnerId = searchParams.get('partnerId');
 
     if (!accountId) {
       setStatus('error');
@@ -27,36 +24,21 @@ export default function StripeConnectReturnPage() {
       return;
     }
 
+    if (!user) return;   // 287 — attendre la session : le serveur exige le jeton du compte connecté
     const verifyAndSave = async () => {
       try {
-        // Verify account status
-        const res = await fetch(`/api/stripe-connect?accountId=${accountId}&action=status`);
+        // 287 — le navigateur n'écrit plus le compte Stripe : le serveur vérifie que le compte a été créé pour
+        // la fiche du compte connecté, puis l'enregistre (prive/revenus, Admin SDK). Le partnerId de l'URL
+        // n'est plus lu.
+        const token = await (await import('@/lib/firebase')).auth?.currentUser?.getIdToken();
+        if (!token) throw new Error(t('wallet_return_verification_error'));
+        const res = await fetch('/api/stripe-connect/confirmer', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ accountId }),
+        });
         const data = await res.json();
-
-        if (!res.ok) throw new Error(data.error);
-
-        // Save to Firestore partner doc
-        if (db && partnerId) {
-          // 287 — compte Stripe et état Connect : partners/{id}/prive/revenus (jamais le document public).
-          await setDoc(doc(db, 'partners', partnerId, 'prive', 'revenus'), {
-            stripeAccountId: accountId,
-            stripeChargesEnabled: data.chargesEnabled || false,
-            stripePayoutsEnabled: data.payoutsEnabled || false,
-            stripeDetailsSubmitted: data.detailsSubmitted || false,
-            bankConnectedAt: new Date(),
-          }, { merge: true });
-        } else if (db && user?.uid) {
-          // Fallback: try with user uid as partner id
-          try {
-            await setDoc(doc(db, 'partners', user.uid, 'prive', 'revenus'), {
-              stripeAccountId: accountId,
-              stripeChargesEnabled: data.chargesEnabled || false,
-              stripePayoutsEnabled: data.payoutsEnabled || false,
-              stripeDetailsSubmitted: data.detailsSubmitted || false,
-              bankConnectedAt: new Date(),
-            }, { merge: true });
-          } catch { /* partner doc might not use uid as id */ }
-        }
+        if (!res.ok) throw new Error(data.error || t('wallet_return_verification_error'));
 
         if (data.detailsSubmitted) {
           setStatus('success');

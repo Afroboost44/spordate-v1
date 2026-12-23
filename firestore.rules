@@ -142,6 +142,9 @@ service cloud.firestore {
           // Aucun chemin d'inscription ne l'ecrit, et aucun document de
           // production ne le porte (mesure du 07/09) : on l'interdit.
           'isAdmin',
+          // 287 — l'e-mail ne s'écrit plus dans le document public (il est lisible par les autres membres) :
+          // le serveur le lit sur Firebase Auth. Ni à la création, ni à la mise à jour (ci-dessous).
+          'email',
           'selfieVerificationDecidedAt',
           'commission',
           'lastPaymentId',
@@ -165,6 +168,8 @@ service cloud.firestore {
         // P0.1 — lu comme une preuve d'administration par trois routes, et
         // modifiable par n'importe qui jusqu'ici. Serveur uniquement.
         'isAdmin',
+        // 287 — e-mail : serveur uniquement (voir creationUtilisateurSansPrivilege).
+        'email',
         // P0.1 — la DECISION de verification appartient a l'administrateur
         // (branche `isAdmin()` du `allow update`), jamais au proprietaire.
         'selfieVerificationDecidedAt',
@@ -456,7 +461,11 @@ service cloud.firestore {
         allow create: if isAuth() && docPrive == 'coordonnees'
           && partnerId == 'partner-' + request.auth.uid
           && request.resource.data.keys().hasOnly(['phone']);
-        allow write: if isAdmin();
+        // 287 — prive/revenus (solde, revenus, compte Stripe) : AUCUNE écriture depuis un navigateur, admin compris.
+        // Seul le serveur (Admin SDK : webhook, virement, confirmation Stripe Connect) l'écrit.
+        allow write: if isAdmin() && docPrive != 'revenus';
+        // Suppression d'une fiche par l'admin (supprimerFichePartenaire) : effacer prive/revenus reste permis.
+        allow delete: if isAdmin();
       }
     }
 

@@ -54,7 +54,8 @@ export async function POST(request: NextRequest) {
       return handleInvitePrepayMode(request, body);
     }
 
-    const { packageId, userId, matchId, referralCode, partnerId } = body;
+    const { packageId, userId, matchId, referralCode } = body;
+    let partnerId: string = typeof body?.partnerId === 'string' ? body.partnerId : '';
 
     if (!process.env.STRIPE_SECRET_KEY) {
       return NextResponse.json({ error: 'Stripe non configuré' }, { status: 503 });
@@ -74,6 +75,17 @@ export async function POST(request: NextRequest) {
     const isSubscription = pkg.type === 'subscription';
     const isPremium = packageId.startsWith('premium_');
     const isPartner = packageId === 'partner_monthly';
+    // 287 — abonnement partenaire : le serveur pose lui-même la fiche dans les metadata (le webhook
+    // d'activation et d'annulation n'a alors plus à la rechercher). Best-effort : sans fiche, le webhook
+    // retombe sur trouverFichePartenaire et trace une fiche introuvable.
+    if (isPartner && !partnerId) {
+      try {
+        const { getAdminDb } = await import('@/lib/firebase/admin');
+        const { trouverFichePartenaire, emailDuCompteOuAucun } = await import('@/lib/partner/acces');
+        const fiche = await trouverFichePartenaire(await getAdminDb(), String(userId), emailDuCompteOuAucun);
+        if (fiche?.docId) partnerId = String(fiche.docId);
+      } catch { /* metadata sans partnerId : repli du webhook */ }
+    }
     const hasMatch = matchId && matchId.length > 0;
 
     const successUrl = isPartner

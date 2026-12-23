@@ -67,6 +67,16 @@ export async function emailDuCompte(uid: string): Promise<AdresseDuCompte> {
   return { email: compte?.email ? String(compte.email) : null, verifiee: compte?.emailVerified === true };
 }
 
+/** 287 — Comme emailDuCompte, mais un compte INEXISTANT vaut « pas d'adresse » ; toute autre erreur (panne) remonte. */
+export async function emailDuCompteOuAucun(uid: string): Promise<AdresseDuCompte> {
+  try {
+    return await emailDuCompte(uid);
+  } catch (err) {
+    if ((err as { code?: string })?.code === 'auth/user-not-found') return { email: null, verifiee: false };
+    throw err;
+  }
+}
+
 /**
  * L'accès de CE compte (identifiant déjà authentifié par l'appelant). Ne lève jamais : une panne = refus « illisible ».
  * `lireEmail` : comment lire l'adresse du compte (par défaut : Firebase Authentication) — injectable pour les tests.

@@ -68,7 +68,7 @@ const BOB = 'user_bob_p0';
 function inscriptionReelle(uid: string, extra: Record<string, unknown> = {}) {
   return {
     uid,
-    email: `${uid}@example.com`,
+    // 287 — createUser n'écrit plus l'e-mail dans le document public (règle : champ réservé au serveur).
     displayName: 'Alice',
     photoURL: '',
     bio: '',
@@ -132,7 +132,7 @@ async function main(): Promise<void> {
     setDoc(doc(alice(), 'users', ALICE), inscriptionReelle(ALICE, { role: 'partner' })));
   await neuf();
   await doitPasser('C3. aucun role du tout (src/lib/db.ts)',
-    setDoc(doc(alice(), 'users', ALICE), { uid: ALICE, email: 'a@example.com', sports: [], referralCode: 'X' }));
+    setDoc(doc(alice(), 'users', ALICE), { uid: ALICE, sports: [], referralCode: 'X' }));   // 287 — lib/db.ts n'écrit plus l'e-mail public
 
   section('D — aucun credit ne se donne a la creation');
   for (const credits of [1, 50, 999999, -5, 0.5]) {
@@ -208,14 +208,14 @@ async function main(): Promise<void> {
   await neuf();
   await doitPasser('L1. /partner/login — role partner, credits 0',
     setDoc(doc(alice(), 'users', ALICE), {
-      uid: ALICE, displayName: '', email: 'a@example.com',
+      uid: ALICE, displayName: '',   // 287 — sans e-mail public
       role: 'partner', city: '', isPremium: false, credits: 0,
       createdAt: Timestamp.now(),
     }, { merge: true }));
   await neuf();
   await doitPasser('L2. /setup-partner — meme forme',
     setDoc(doc(alice(), 'users', ALICE), {
-      uid: ALICE, displayName: 'Studio', email: 'a@example.com',
+      uid: ALICE, displayName: 'Studio',   // 287 — sans e-mail public
       role: 'partner', city: 'Geneve', isPremium: false, credits: 0,
     }, { merge: true }));
   // /onboard/prompts et /profile/verify-selfie creent le doc s'il manque.

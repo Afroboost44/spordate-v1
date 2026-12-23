@@ -59,19 +59,28 @@ export async function lireRevenusPartner(db: Firestore, partnerId: string, donne
 
 /**
  * 287 — Adresse e-mail d'un membre, pour LUI écrire (jamais pour l'identifier : l'identité passe par l'uid ou par
- * l'adresse VÉRIFIÉE de Firebase Auth, voir lib/partner/acces.ts). Ordre : prive/compte, ancien champ public
- * (transition), puis Firebase Auth. Ne lève jamais : '' si rien.
+ * l'adresse VÉRIFIÉE de Firebase Auth, voir lib/partner/acces.ts).
+ *  - compte anonymisé ou supprimé (anonymizedAt / softDeletedAt) : '' AVANT tout repli ;
+ *  - Firebase Auth d'abord (source de vérité, non modifiable par le membre) ;
+ *  - repli seulement si Auth ne répond pas ou n'a pas d'adresse : prive/compte, puis l'ancien champ public.
+ * Ne lève jamais : '' si rien.
  */
 export async function lireEmailMembre(db: Firestore, uid: string, donneesUser?: DocumentData | null): Promise<string> {
   if (!uid) return '';
-  const prive = await lirePriveUser(db, uid);
-  const e = lireAvecRepli<string>(prive, donneesUser, 'email');
-  if (typeof e === 'string' && e.trim()) return e.trim();
+  let u: DocumentData | null | undefined = donneesUser;
+  if (u === undefined) {
+    try { const s = await db.collection('users').doc(uid).get(); u = s.exists ? s.data() || null : null; } catch { u = null; }
+  }
+  if (u && (u.anonymizedAt || u.softDeletedAt)) return '';
   try {
     const { getAdminAuth } = await import('@/lib/firebase/admin');
     const compte = await (await getAdminAuth()).getUser(uid);
-    return compte?.email ? String(compte.email) : '';
+    if (compte?.disabled) return '';
+    if (compte?.email) return String(compte.email);
   } catch {
-    return '';
+    /* Auth indisponible ou compte inconnu : repli Firestore */
   }
+  const prive = await lirePriveUser(db, uid);
+  const e = lireAvecRepli<string>(prive, u, 'email');
+  return typeof e === 'string' ? e.trim() : '';
 }

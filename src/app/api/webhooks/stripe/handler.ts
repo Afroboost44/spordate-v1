@@ -200,13 +200,16 @@ export async function handlePaymentSuccess(session: Record<string, unknown>, str
   } else if (packageId === 'partner_monthly' && !partnerId) {
     // 287 — la fiche de CE compte (partner-<uid>, <uid>, ou adresse Firebase Auth VÉRIFIÉE), jamais users.email
     // que le propriétaire écrit librement (même faille que adc4d73).
-    const { trouverFichePartenaire, emailDuCompte } = await import('@/lib/partner/acces');
-    const fiche = await trouverFichePartenaire(db, userId, emailDuCompte).catch(() => null);
+    // Une erreur de recherche REMONTE (le webhook répond 5xx, Stripe réessaie) ; une fiche introuvable est tracée.
+    const { trouverFichePartenaire, emailDuCompteOuAucun } = await import('@/lib/partner/acces');
+    const fiche = await trouverFichePartenaire(db, userId, emailDuCompteOuAucun);
     if (fiche?.docId) {
       batch.update(db.collection('partners').doc(String(fiche.docId)), {
         subscriptionStatus: 'active',
         updatedAt: FV.serverTimestamp(),
       });
+    } else {
+      await logErr(db, FV, `[287] partner_monthly payé sans fiche partenaire rattachée (userId=${userId})`, userId);
     }
   }
 
@@ -1175,14 +1178,17 @@ export async function handleSubCancelled(sub: Record<string, unknown>) {
     });
   } else if (meta.packageId === 'partner_monthly' && meta.userId) {
     // 287 — la fiche de CE compte, jamais users.email (voir plus haut).
-    const { trouverFichePartenaire, emailDuCompte } = await import('@/lib/partner/acces');
-    const fiche = await trouverFichePartenaire(db, meta.userId, emailDuCompte).catch(() => null);
+    // Une erreur de recherche REMONTE (le webhook répond 5xx, Stripe réessaie) ; une fiche introuvable est tracée.
+    const { trouverFichePartenaire, emailDuCompteOuAucun } = await import('@/lib/partner/acces');
+    const fiche = await trouverFichePartenaire(db, meta.userId, emailDuCompteOuAucun);
     if (fiche?.docId) {
       await db.collection('partners').doc(String(fiche.docId)).update({
         subscriptionStatus: 'cancelled',
         isActive: false,
         updatedAt: FV.serverTimestamp(),
       });
+    } else {
+      await logErr(db, FV, `[287] abonnement partenaire annulé sans fiche rattachée (userId=${meta.userId})`, meta.userId);
     }
   }
 

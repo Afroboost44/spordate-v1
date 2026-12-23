@@ -18,14 +18,17 @@ process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID = PROJET;
 process.env.FIRESTORE_EMULATOR_HOST ||= '127.0.0.1:8080';
 process.env.FIREBASE_AUTH_EMULATOR_HOST ||= '127.0.0.1:9099';
 delete process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
+process.env.STRIPE_SECRET_KEY = 'sk_test_fictif_287_aucun_appel';   // le webhook construit un client Stripe ; aucun appel réseau n'est fait
+delete process.env.STRIPE_WEBHOOK_SECRET;
 
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, type Firestore } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, type Firestore } from 'firebase/firestore';
 import { initializeApp, getApps } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
+import { __setAdminAuthForTesting } from '../../src/lib/firebase/admin';
 
 let ecarts = 0;
 function verifier(nom: string, ok: boolean, detail = '') {
@@ -148,9 +151,78 @@ async function main() {
   verifier('virement demandé pour ancien + nouveau solde', r.status === 200 && corps.amountCents === 2050, `HTTP ${r.status} ${JSON.stringify(corps)}`);
   verifier('solde à 0 aux deux endroits, compteur absolu', rP2.balance === 0 && !('balance' in pP2) && rP2.payoutCount === 3, JSON.stringify({ rev: rP2.balance, pub: pP2.balance, n: rP2.payoutCount }));
 
+  console.log('\n== R1. compte Stripe : rattaché par le serveur seulement (revue 287, point 1)');
+  const pageRetour = readFileSync('src/app/partner/wallet/return/page.tsx', 'utf8');
+  verifier('la page de retour n\'écrit plus rien dans Firestore et ne lit plus le partnerId de l\'URL',
+    !/setDoc|updateDoc/.test(pageRetour) && !/searchParams\.get\('partnerId'\)/.test(pageRetour) && /stripe-connect\/confirmer/.test(pageRetour));
+  const confirmer = await import('../../src/app/api/stripe-connect/confirmer/route').catch(() => null);
+  verifier('la route serveur de confirmation existe', !!confirmer);
+  if (confirmer) {
+    const comptes: Record<string, { id: string; metadata: Record<string, string>; charges_enabled: boolean; payouts_enabled: boolean; details_submitted: boolean }> = {
+      acct_pirate287: { id: 'acct_pirate287', metadata: { partnerId: 'partner-autre-compte' }, charges_enabled: true, payouts_enabled: true, details_submitted: true },
+      acct_neuf287: { id: 'acct_neuf287', metadata: { partnerId: PID }, charges_enabled: true, payouts_enabled: false, details_submitted: true },
+    };
+    confirmer.__setLireCompteStripePourTests(async (id) => { if (!comptes[id]) throw new Error('No such account'); return comptes[id]; });
+    const appel = async (qui: string | null, accountId: string) => {
+      __setVerifyAuthForTesting(async () => qui);
+      const rep = await confirmer.POST(new Request('http://localhost/api/stripe-connect/confirmer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accountId, partnerId: PID }) }) as never);
+      __setVerifyAuthForTesting(null);
+      return rep.status;
+    };
+    const compteActuel = async () => (((await adb.doc(`partners/${PID}/prive/revenus`).get()).data() || {}).stripeAccountId);
+    verifier('sans jeton : 401', (await appel(null, 'acct_neuf287')) === 401);
+    verifier('un membre sans fiche ne rattache rien (404), même avec le partnerId d\'un autre dans le corps', (await appel(B, 'acct_neuf287')) === 404 && (await compteActuel()) === 'acct_fictif_287');
+    verifier('le partenaire ne rattache pas un compte créé pour une autre fiche (403)', (await appel(P, 'acct_pirate287')) === 403 && (await compteActuel()) === 'acct_fictif_287');
+    verifier('le partenaire rattache le compte créé pour SA fiche (200), écrit par le serveur', (await appel(P, 'acct_neuf287')) === 200 && (await compteActuel()) === 'acct_neuf287');
+    confirmer.__setLireCompteStripePourTests(null);
+  }
+  const connect = await import('../../src/app/api/stripe-connect/route');
+  const lien = async (qui: string | null, acc: string) => {
+    __setVerifyAuthForTesting(async () => qui);
+    const rep = await connect.GET(new Request(`http://localhost/api/stripe-connect?accountId=${acc}&action=dashboard`) as never);
+    __setVerifyAuthForTesting(null); return rep.status;
+  };
+  verifier('lien du tableau de bord Stripe : 401 sans jeton, 401 sans fiche, 403 pour un autre compte',
+    (await lien(null, 'acct_neuf287')) === 401 && (await lien(B, 'acct_neuf287')) === 401 && (await lien(P, 'acct_pirate287')) === 403);
+  verifier('règles : même l\'admin ne peut pas écrire prive/revenus depuis un navigateur',
+    await essai(() => assertFails(setDoc(doc(dbAdm, 'partners', PID, 'prive', 'revenus'), { stripeAccountId: 'acct_x' }, { merge: true }))));
+  verifier('règles : l\'admin écrit toujours prive/coordonnees', await essai(() => assertSucceeds(setDoc(doc(dbAdm, 'partners', PID, 'prive', 'coordonnees'), { ibanHolder: 'Studio Fictif' }, { merge: true }))));
+
+  console.log('\n== R2. webhook d\'annulation : pas d\'erreur avalée (revue 287, point 2)');
+  const { handleSubCancelled } = await import('../../src/app/api/webhooks/stripe/handler');
+  await handleSubCancelled({ id: 'sub_287a', metadata: { packageId: 'partner_monthly', userId: 'sans-fiche-287' } }).catch(() => null);
+  const traces = await adb.collection('errorLogs').where('userId', '==', 'sans-fiche-287').get();
+  verifier('fiche introuvable : une ligne errorLogs', traces.size === 1, `${traces.size} ligne(s)`);
+  __setAdminAuthForTesting({ getUser: async () => { throw Object.assign(new Error('panne Auth simulée'), { code: 'auth/internal-error' }); } });
+  const leve = await handleSubCancelled({ id: 'sub_287b', metadata: { packageId: 'partner_monthly', userId: 'panne-287' } }).then(() => false, () => true);
+  const routeWebhook = await import('../../src/app/api/webhooks/stripe/route');
+  const repWh = await routeWebhook.POST(new Request('http://localhost/api/webhooks/stripe', { method: 'POST', body: JSON.stringify({ id: 'evt_287_panne', type: 'customer.subscription.deleted', data: { object: { id: 'sub_287c', metadata: { packageId: 'partner_monthly', userId: 'panne-287' } } } }) }) as never);
+  __setAdminAuthForTesting(null);
+  verifier('erreur de recherche : l\'erreur remonte et le webhook répond 5xx (Stripe réessaie)', leve && repWh.status >= 500, `levée=${leve} HTTP ${repWh.status}`);
+  verifier('checkout partner_monthly : le serveur pose la fiche dans les metadata', /isPartner && !partnerId[\s\S]{0,600}trouverFichePartenaire/.test(readFileSync('src/app/api/checkout/route.ts', 'utf8')));
+
+  console.log('\n== R3/R4. e-mail : Firebase Auth d\'abord, rien pour un compte anonymisé (revue 287, points 3 et 4)');
+  const D = (await aauth.createUser({ email: M('d-vrai'), password: 'Fictif-287-mot' })).uid;
+  await adb.doc(`users/${D}`).set({ uid: D, displayName: 'D', email: M('d-faux') });
+  await adb.doc(`users/${D}/prive/compte`).set({ email: M('d-prive') });
+  const { lireEmailMembre: lire2 } = await import('../../src/lib/prive/serveur');
+  verifier('l\'adresse de Firebase Auth passe avant Firestore (le membre ne peut pas la falsifier)', (await lire2(adb, D)) === M('d-vrai'), await lire2(adb, D));
+  await adb.doc(`users/${D}`).set({ anonymizedAt: Timestamp.now() }, { merge: true });
+  verifier('compte anonymisé : aucune adresse', (await lire2(adb, D)) === '');
+  await adb.doc(`users/${D}`).set({ anonymizedAt: null, softDeletedAt: Timestamp.now() }, { merge: true });
+  verifier('compte supprimé : aucune adresse', (await lire2(adb, D)) === '');
+  const N2 = 'neuf-regles-287';
+  const dbN2 = env.authenticatedContext(N2, { email: M('n2') }).firestore() as unknown as Firestore;
+  const inscription = { uid: N2, displayName: 'N', photoURL: '', bio: '', gender: 'other', city: '', canton: '', sports: [], credits: 0, referralCode: 'ABC287',
+    referredBy: '', isPremium: false, role: 'user', language: 'fr', onboardingComplete: false };
+  verifier('règles : une inscription qui écrit son e-mail dans le document public est refusée', await essai(() => assertFails(setDoc(doc(dbN2, 'users', N2), { ...inscription, email: M('n2') }))));
+  verifier('règles : l\'inscription réelle (e-mail ou Google : même createUser, sans e-mail) passe', await essai(() => assertSucceeds(setDoc(doc(dbN2, 'users', N2), inscription))));
+  verifier('règles : le membre ne peut pas ajouter ni changer son e-mail public', await essai(() => assertFails(updateDoc(doc(dbN2, 'users', N2), { email: M('autre') }))));
+  verifier('règles : une mise à jour ordinaire du profil passe toujours', await essai(() => assertSucceeds(updateDoc(doc(dbN2, 'users', N2), { bio: 'Salut' }))));
+
   console.log('\n== G. e-mail pour écrire au membre');
   const { lireEmailMembre } = await import('../../src/lib/prive/serveur');
-  verifier('prive/compte d\'abord', (await lireEmailMembre(adb, A, uA)) === M('a'));
+  verifier('adresse de A (Auth, identique à prive)', (await lireEmailMembre(adb, A, uA)) === M('a'));
   const neuf = await aauth.createUser({ email: M('neuf'), password: 'Fictif-287-mot' });
   await adb.doc(`users/${neuf.uid}`).set({ uid: neuf.uid, displayName: 'Neuf' });
   verifier('sinon Firebase Auth (compte créé par le code 287, sans e-mail public)', (await lireEmailMembre(adb, neuf.uid, { displayName: 'Neuf' })) === M('neuf'));
@@ -164,7 +236,7 @@ async function main() {
   const pP3 = (await adb.doc(`partners/${PID}`).get()).data() || {};
   const rP3 = (await adb.doc(`partners/${PID}/prive/revenus`).get()).data() || {};
   verifier('retour : e-mail et date de naissance publics (code d\'avant 287)', uA3.email === M('a') && !!uA3.birthDate);
-  verifier('retour : revenus et compte Stripe publics', pP3.totalRevenue === 6250 && pP3.payoutCount === 3 && pP3.stripeAccountId === 'acct_fictif_287', JSON.stringify(pP3));
+  verifier('retour : revenus et compte Stripe publics', pP3.totalRevenue === 6250 && pP3.payoutCount === 3 && pP3.stripeAccountId === 'acct_neuf287', JSON.stringify(pP3));
   const fus3 = await lireRevenusPartner(adb, PID, pP3);
   verifier('pas de double comptage si le code 287 revient', fus3.totalRevenue === 6250 && !('totalRevenue' in rP3), JSON.stringify(fus3));
 
