@@ -87,7 +87,9 @@ const stripped = src
 
 // CASE 5 — Le filter passes est conditionné par !bypassSwipeFilter
 {
-  const hasGuard = /if\s*\(\s*!bypassSwipeFilter\s*\)\s*\{/.test(stripped);
+  // 273 lot 2 — la requête des passes est sautée en mode Recommencer (les likes, eux, restent filtrés).
+  const hasGuard = /if\s*\(\s*!bypassSwipeFilter\s*\)\s*\{/.test(stripped)
+    || /bypassSwipeFilter\s*\?\s*Promise\.resolve\(null\)\s*:\s*getDocs\(query\(collection\(db, 'passes'\)/.test(stripped);
   if (hasGuard) ok('CASE 5 — Filter passes wrappé dans if (!bypassSwipeFilter)');
   else fail('CASE 5 — filter passes pas conditionné, Recommencer va exclure tout le monde');
 }

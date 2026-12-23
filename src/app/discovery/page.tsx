@@ -339,32 +339,27 @@ export default function DiscoveryPage() {
         // Les likes restent filtrés (les profils matchés sont déjà en chat,
         // pas besoin de les re-swiper). Le flag est reset à false après le load
         // pour que les swipes normaux suivants filtrent à nouveau.
-        if (!bypassSwipeFilter) {
-          try {
-            const [likesSnap, passesSnap] = await Promise.all([
-              getDocs(query(collection(db, 'likes'), where('fromUid', '==', user.uid))),
-              getDocs(query(collection(db, 'passes'), where('fromUid', '==', user.uid))),
-            ]);
-            const swipedUids = extractSwipedUids(
-              likesSnap.docs.map((d) => d.data() as { toUid?: string }),
-              passesSnap.docs.map((d) => d.data() as { toUid?: string }),
-            );
-            if (swipedUids.size > 0) {
-              visibleUsers = visibleUsers.filter((u) => !swipedUids.has(u.uid));
-              console.log(`[Discovery] Excluded ${swipedUids.size} already-swiped profiles`);
-            }
-          } catch (err) {
-            console.warn('[Discovery] swiped filter failed (non-blocking, all profiles shown):', err);
+        // 273 lot 2 — « Revoir les profils passés » est de nouveau atteignable (écran R8). Il ne
+        // ramène QUE les profils PASSÉS : les profils déjà likés restent filtrés (un second like
+        // relancerait create-mutual et sa notification), et le filtre participants-only plus bas
+        // n'est plus sauté (sinon « Revoir » ouvrait des profils hors du cercle autorisé).
+        try {
+          const [likesSnap, passesSnap] = await Promise.all([
+            getDocs(query(collection(db, 'likes'), where('fromUid', '==', user.uid))),
+            bypassSwipeFilter
+              ? Promise.resolve(null)
+              : getDocs(query(collection(db, 'passes'), where('fromUid', '==', user.uid))),
+          ]);
+          const swipedUids = extractSwipedUids(
+            likesSnap.docs.map((d) => d.data() as { toUid?: string }),
+            passesSnap ? passesSnap.docs.map((d) => d.data() as { toUid?: string }) : [],
+          );
+          if (swipedUids.size > 0) {
+            visibleUsers = visibleUsers.filter((u) => !swipedUids.has(u.uid));
+            console.log(`[Discovery] Excluded ${swipedUids.size} already-swiped profiles`);
           }
-        } else {
-          // Fix #184 — Recommencer = bypass TOTAL des filtres swipe + likes.
-          // Avant : on filtrait quand même les likes "matchés déjà en chat".
-          // Mais l'user veut VRAIMENT voir tout le monde (cas du screenshot :
-          // 5 users dans le système, seuls Davelove visible après Restart car
-          // 4 autres déjà likés). On ramène TOUT (sauf self + blocked) — les
-          // matches existants ne sont pas dupliqués (likes idempotents par
-          // contrainte d'unicité fromUid+toUid côté Firestore rules).
-          console.log('[Discovery] Recommencer : bypass total — show all profiles');
+        } catch (err) {
+          console.warn('[Discovery] swiped filter failed (non-blocking, all profiles shown):', err);
         }
 
         // Phase 9.5 c21 — filter par opt-in partners si discoveryMode='participants-only'.
@@ -376,7 +371,7 @@ export default function DiscoveryPage() {
         // Le filter participants-only ne s'applique qu'aux users normaux et partenaires.
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const isAdminUser = (userProfile as any)?.role === 'admin';
-        if (discoveryMode === 'participants-only' && !bypassSwipeFilter && !isAdminUser) {
+        if (discoveryMode === 'participants-only' && !isAdminUser) {
           try {
             const fbDb = db;
             const bookingsSnap = await getDocs(
