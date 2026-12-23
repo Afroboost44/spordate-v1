@@ -1178,6 +1178,7 @@ export default function ProfilePage() {
             photoURL: photos[0] || '',
             photos,
             birthDate: userProfile?.birthDate,
+            birthYear: (userProfile as { birthYear?: number } | null)?.birthYear,   // 287
             profileExtras,
             profilePrompts: userProfile?.profilePrompts,
             // BUG #109 — Aperçu live : passer aussi les champs voicePrompt depuis

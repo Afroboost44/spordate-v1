@@ -86,7 +86,7 @@ export default function PartnerRegisterPage() {
       }
       await setDoc(doc(db, 'partners', pid), {
         ...(telephonePrive ? {} : { phone: telephone }),
-        partnerId: pid, totalBookings: 0, totalRevenue: 0, rating: 0, reviewCount: 0,
+        partnerId: pid, totalBookings: 0, rating: 0, reviewCount: 0,   // 287 — revenus : prive/revenus (serveur)
         createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
         name: formData.name, email: formData.email,
         address: formData.address, city: formData.city || 'Genève', canton: formData.canton || 'GE',

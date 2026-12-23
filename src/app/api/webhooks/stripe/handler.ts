@@ -198,18 +198,15 @@ export async function handlePaymentSuccess(session: Record<string, unknown>, str
       });
     }
   } else if (packageId === 'partner_monthly' && !partnerId) {
-    const userDoc = await db.collection('users').doc(userId).get();
-    if (userDoc.exists) {
-      const userEmail = userDoc.data()?.email;
-      if (userEmail) {
-        const pSnap = await db.collection('partners').where('email', '==', userEmail).limit(1).get();
-        if (!pSnap.empty) {
-          batch.update(pSnap.docs[0].ref, {
-            subscriptionStatus: 'active',
-            updatedAt: FV.serverTimestamp(),
-          });
-        }
-      }
+    // 287 — la fiche de CE compte (partner-<uid>, <uid>, ou adresse Firebase Auth VÉRIFIÉE), jamais users.email
+    // que le propriétaire écrit librement (même faille que adc4d73).
+    const { trouverFichePartenaire, emailDuCompte } = await import('@/lib/partner/acces');
+    const fiche = await trouverFichePartenaire(db, userId, emailDuCompte).catch(() => null);
+    if (fiche?.docId) {
+      batch.update(db.collection('partners').doc(String(fiche.docId)), {
+        subscriptionStatus: 'active',
+        updatedAt: FV.serverTimestamp(),
+      });
     }
   }
 
@@ -530,7 +527,10 @@ async function handleSessionPayment(
       const { findPartnerDoc } = await import('@/lib/partner/findPartnerDoc');
       const partnerDocId = await findPartnerDoc(db, partnerId);
       if (partnerDocId) {
-        await db.collection('partners').doc(partnerDocId).set({
+        // 287 — revenus PRIVÉS : partners/{id}/prive/revenus (le document public est lisible par tous).
+        // Cumuls additionnés à la lecture avec l'ancien champ public tant que la migration n'a pas tourné.
+        const { refRevenusPartner } = await import('@/lib/prive/serveur');
+        await refRevenusPartner(db, partnerDocId).set({
           balance: FV.increment(partnerNetCents),
           totalRevenue: FV.increment(amountTotal),
           commissionPaid: FV.increment(applicationFeeAmount),
@@ -906,7 +906,10 @@ async function handleInviteAcceptPayment(
       const { findPartnerDoc } = await import('@/lib/partner/findPartnerDoc');
       const partnerDocId = await findPartnerDoc(db, partnerIdFromMeta);
       if (partnerDocId) {
-        await db.collection('partners').doc(partnerDocId).set({
+        // 287 — revenus PRIVÉS : partners/{id}/prive/revenus (le document public est lisible par tous).
+        // Cumuls additionnés à la lecture avec l'ancien champ public tant que la migration n'a pas tourné.
+        const { refRevenusPartner } = await import('@/lib/prive/serveur');
+        await refRevenusPartner(db, partnerDocId).set({
           balance: FV.increment(partnerNetCents),
           totalRevenue: FV.increment(amountTotal),
           commissionPaid: FV.increment(applicationFeeAmountFromMeta),
@@ -1108,7 +1111,10 @@ async function handleInvitePrepayPayment(
       const { findPartnerDoc } = await import('@/lib/partner/findPartnerDoc');
       const partnerDocId = await findPartnerDoc(db, partnerIdFromMeta);
       if (partnerDocId) {
-        await db.collection('partners').doc(partnerDocId).set({
+        // 287 — revenus PRIVÉS : partners/{id}/prive/revenus (le document public est lisible par tous).
+        // Cumuls additionnés à la lecture avec l'ancien champ public tant que la migration n'a pas tourné.
+        const { refRevenusPartner } = await import('@/lib/prive/serveur');
+        await refRevenusPartner(db, partnerDocId).set({
           balance: FV.increment(partnerNetCents),
           totalRevenue: FV.increment(amountTotal),
           commissionPaid: FV.increment(applicationFeeAmountFromMeta),
@@ -1168,19 +1174,15 @@ export async function handleSubCancelled(sub: Record<string, unknown>) {
       updatedAt: FV.serverTimestamp(),
     });
   } else if (meta.packageId === 'partner_monthly' && meta.userId) {
-    const userDoc = await db.collection('users').doc(meta.userId).get();
-    if (userDoc.exists) {
-      const email = userDoc.data()?.email;
-      if (email) {
-        const pSnap = await db.collection('partners').where('email', '==', email).limit(1).get();
-        if (!pSnap.empty) {
-          await pSnap.docs[0].ref.update({
-            subscriptionStatus: 'cancelled',
-            isActive: false,
-            updatedAt: FV.serverTimestamp(),
-          });
-        }
-      }
+    // 287 — la fiche de CE compte, jamais users.email (voir plus haut).
+    const { trouverFichePartenaire, emailDuCompte } = await import('@/lib/partner/acces');
+    const fiche = await trouverFichePartenaire(db, meta.userId, emailDuCompte).catch(() => null);
+    if (fiche?.docId) {
+      await db.collection('partners').doc(String(fiche.docId)).update({
+        subscriptionStatus: 'cancelled',
+        isActive: false,
+        updatedAt: FV.serverTimestamp(),
+      });
     }
   }
 

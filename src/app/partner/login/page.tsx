@@ -112,11 +112,11 @@ export default function PartnerLoginPage() {
       subscriptionStatus: 'trial', subscriptionEnd: null,
       promoCode: '', referralId: '',
       isApproved: false, isActive: false,
-      totalBookings: 0, totalRevenue: 0, rating: 0, reviewCount: 0,
+      totalBookings: 0, rating: 0, reviewCount: 0,   // 287 — revenus : prive/revenus (serveur)
       createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     });
     await setDoc(doc(db, 'users', uid), {
-      uid, displayName: nom, email: userEmail, city: '',
+      uid, displayName: nom, city: '',   // 287 — pas d'e-mail dans le document public
       isPremium: false, credits: 0, createdAt: serverTimestamp(),
     }, { merge: true });
   };

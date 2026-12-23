@@ -24,7 +24,10 @@ export interface UserProfile {
   photos?: string[];
   bio: string;
   gender: 'male' | 'female' | 'other';
+  /** 287 — privée : users/{uid}/prive/compte. Présente ici seulement avant la migration. */
   birthDate: Timestamp;
+  /** 287 — seul reste public de la date de naissance (âge affiché). */
+  birthYear?: number;
   city: string;
   canton: string;
   sports: SportEntry[];

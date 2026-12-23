@@ -213,7 +213,9 @@ export async function POST(request: NextRequest) {
         adminDb.collection('sessions').doc(body.sessionId).get(),
       ]);
       const toUserData = toUserSnap.data();
-      const toUserEmail = toUserData?.email as string | undefined;
+      // 287 — e-mail : prive/compte, puis ancien champ, puis Firebase Auth.
+      const { lireEmailMembre } = await import('@/lib/prive/serveur');
+      const toUserEmail = (await lireEmailMembre(adminDb, body.toUserId, toUserData)) || undefined;
       const toUserName = toUserData?.displayName as string | undefined;
       const fromUserName = (fromUserSnap.data()?.displayName as string | undefined) || 'Un membre Spordateur';
       const activityTitle = (activitySnap.data()?.title as string | undefined) || 'une activité';

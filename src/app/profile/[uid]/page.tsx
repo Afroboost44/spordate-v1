@@ -1,5 +1,6 @@
 "use client";
 
+import { agePublic } from '@/lib/profile/extras';
 import { useFlecheDeLaPage } from '@/lib/design218/flechePage';
 import React, { useState, useEffect } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -135,7 +136,8 @@ function PublicProfileContent() {
     );
   }
 
-  const age = calculateAge(profile.birthDate);
+  // 287 — date complète privée : âge depuis l'année publique (repli : date encore présente).
+  const age = agePublic(profile as unknown as { birthDate?: unknown; birthYear?: unknown }) ?? calculateAge(profile.birthDate);
 
   return (
     <div className="min-h-screen bg-black">

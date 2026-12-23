@@ -119,8 +119,11 @@ export async function createUserProfile(
 
   // Save to Firestore only if configured
   if (isFirebaseConfigured && db) {
+    // 287 — l'e-mail ne va pas dans le document public (voir services/firestore.ts createUser).
+    const { email: _emailPrive, ...publicProfile } = userProfile;
+    void _emailPrive;
     await setDoc(doc(db, 'users', uid), {
-      ...userProfile,
+      ...publicProfile,
       createdAt: userProfile.createdAt.toISOString(),
     });
   } else {

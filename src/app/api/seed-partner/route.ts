@@ -101,7 +101,6 @@ export async function POST(req: NextRequest) {
       isApproved: true,
       isActive: true,
       totalBookings: 0,
-      totalRevenue: 0,
       rating: 0,
       reviewCount: 0,
       createdAt: now,

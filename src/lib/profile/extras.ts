@@ -198,3 +198,18 @@ export function computeAge(
   }
   return age >= 0 && age < 130 ? age : null;
 }
+
+/**
+ * 287 — Âge AFFICHÉ d'un profil. La date de naissance complète est privée (users/{uid}/prive/compte) ; le seul
+ * reste public est l'année (`birthYear`). Ordre : date complète si elle est encore là (transition, ou le
+ * propriétaire), sinon l'année : âge atteint dans l'année civile (au plus 1 an de trop avant l'anniversaire).
+ */
+export function agePublic(profile: { birthDate?: unknown; birthYear?: unknown } | null | undefined): number | null {
+  if (!profile) return null;
+  const exact = computeAge(profile.birthDate as Parameters<typeof computeAge>[0]);
+  if (exact !== null) return exact;
+  const annee = Number(profile.birthYear);
+  if (!Number.isInteger(annee)) return null;
+  const age = new Date().getFullYear() - annee;
+  return age >= 0 && age < 130 ? age : null;
+}

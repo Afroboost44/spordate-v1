@@ -52,7 +52,9 @@ export async function POST(request: NextRequest) {
     if (!userSnap.exists) {
       return NextResponse.json({ error: 'user-not-found' }, { status: 404 });
     }
-    const userEmail = userSnap.data()?.email as string | undefined;
+    // 287 — trace seulement (jamais une identité) : prive/compte, ancien champ, Firebase Auth.
+    const { lireEmailMembre } = await import('@/lib/prive/serveur');
+    const userEmail = (await lireEmailMembre(db, uid, userSnap.data())) || undefined;
 
     // Resolve partnerId : admin can pass explicit body.partnerId, sinon lookup by email
     const userIsAdmin = await isAdmin(db, uid);

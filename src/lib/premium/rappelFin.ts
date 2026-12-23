@@ -50,7 +50,10 @@ export async function envoyerRappelsFinPremium(apercu: boolean): Promise<Resulta
   for (const doc of snap.docs) {
     const u = doc.data() as Record<string, unknown>;
     if (u.isPremium !== true) continue;   // filtre déplacé de la requête vers ici
-    const email = String(u.email || '').trim();
+    // 287 — e-mail : prive/compte, puis ancien champ, puis Firebase Auth.
+    const { lireEmailMembre } = await import('@/lib/prive/serveur');
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const email = (await lireEmailMembre(db as any, doc.id, u)).trim();
     if (!email) continue;
 
     const ts = u.premiumExpiresAt as { toDate?: () => Date } | undefined;

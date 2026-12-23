@@ -156,7 +156,9 @@ export async function POST(req: NextRequest) {
               ? db.collection('users').doc(booking.partnerId).get()
               : Promise.resolve(null),
           ]);
-          const userEmail = userSnap.data()?.email as string | undefined;
+          // 287 — e-mail : prive/compte, puis ancien champ, puis Firebase Auth.
+          const { lireEmailMembre } = await import('@/lib/prive/serveur');
+          const userEmail = (await lireEmailMembre(db, booking.userId, userSnap.data())) || undefined;
           if (!userEmail) {
             if (!dryRun) {
               await bdoc.ref.update({ reviewReminderSent: true });

@@ -18,7 +18,7 @@ import {
   collection, query, getDocs, getDoc, doc, updateDoc, setDoc, addDoc,
   serverTimestamp, orderBy, limit, where, increment
 } from 'firebase/firestore';
-import { lireAvecRepli } from '@/lib/prive/chemins';
+import { fusionnerRevenus, lireAvecRepli } from '@/lib/prive/chemins';
 import { supprimerFichePartenaire } from '@/lib/prive/client';
 import { useToast } from "@/hooks/use-toast";
 import { AdminPricingSection } from "@/components/admin/AdminPricingSection";
@@ -231,7 +231,21 @@ export default function AdminManagePage() {
         getDocs(query(collection(db, 'errorLogs'), limit(50))),
         getDocs(collection(db, 'partnerRequests')),
       ]);
-      if (uRes.status === 'fulfilled') setUsers(uRes.value.docs.map(d => ({ ...d.data(), uid: d.id } as UserItem)));
+      if (uRes.status === 'fulfilled') {
+        // 287 — l'e-mail vit dans users/{uid}/prive/compte (lisible par l'admin) ; repli sur l'ancien champ public.
+        const fbDbU = db;
+        const listeU = await Promise.all(uRes.value.docs.map(async (d) => {
+          const data = { ...d.data(), uid: d.id } as UserItem;
+          try {
+            const ps = await getDoc(doc(fbDbU, 'users', d.id, 'prive', 'compte'));
+            const prive = ps.exists() ? (ps.data() as Record<string, unknown>) : null;
+            return { ...data, email: lireAvecRepli<string>(prive, data as unknown as Record<string, unknown>, 'email') || '' } as UserItem;
+          } catch {
+            return data;
+          }
+        }));
+        setUsers(listeU);
+      }
       else console.warn('[Admin] users query failed:', uRes.reason);
       if (pRes.status === 'fulfilled') {
         // 276 — le téléphone vit dans partners/{id}/prive/coordonnees (lisible par l'admin) ;
@@ -240,9 +254,14 @@ export default function AdminManagePage() {
         const liste = await Promise.all(pRes.value.docs.map(async (d) => {
           const data = d.data() as PartnerItem;
           try {
-            const ps = await getDoc(doc(fbDb, 'partners', d.id, 'prive', 'coordonnees'));
+            const [ps, rs] = await Promise.all([
+              getDoc(doc(fbDb, 'partners', d.id, 'prive', 'coordonnees')),
+              // 287 — revenus privés (cumuls additionnés à l'ancien champ public pendant la transition)
+              getDoc(doc(fbDb, 'partners', d.id, 'prive', 'revenus')).catch(() => null),
+            ]);
             const prive = ps.exists() ? (ps.data() as Record<string, unknown>) : null;
-            return { ...data, phone: lireAvecRepli<string>(prive, data as unknown as Record<string, unknown>, 'phone') || '' } as PartnerItem;
+            const revenus = fusionnerRevenus(rs && rs.exists() ? (rs.data() as Record<string, unknown>) : null, data as unknown as Record<string, unknown>);
+            return { ...data, ...revenus, phone: lireAvecRepli<string>(prive, data as unknown as Record<string, unknown>, 'phone') || '' } as PartnerItem;
           } catch {
             return data;
           }

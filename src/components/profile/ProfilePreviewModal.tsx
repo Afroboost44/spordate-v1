@@ -54,8 +54,9 @@ export function ProfilePreviewModal({
 
   // Pseudo-UserProfile pour passer aux composants ProfileStatsRow / InfoList
   // (ils acceptent un Pick<UserProfile, ...> donc seuls les champs nécessaires sont requis).
-  const previewProfile: Pick<UserProfile, 'birthDate' | 'gender' | 'city' | 'profileExtras'> = {
+  const previewProfile: Pick<UserProfile, 'birthDate' | 'gender' | 'city' | 'profileExtras'> & { birthYear?: number } = {
     birthDate: profile.birthDate as UserProfile['birthDate'],
+    birthYear: (profile as { birthYear?: number }).birthYear,   // 287
     gender: profile.gender || 'other',
     city: profile.city || '',
     profileExtras: profile.profileExtras,

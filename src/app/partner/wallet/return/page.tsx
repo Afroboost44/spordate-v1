@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
-import { doc, updateDoc } from 'firebase/firestore';
+import { doc, setDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { CheckCircle, Loader2, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -37,23 +37,24 @@ export default function StripeConnectReturnPage() {
 
         // Save to Firestore partner doc
         if (db && partnerId) {
-          await updateDoc(doc(db, 'partners', partnerId), {
+          // 287 — compte Stripe et état Connect : partners/{id}/prive/revenus (jamais le document public).
+          await setDoc(doc(db, 'partners', partnerId, 'prive', 'revenus'), {
             stripeAccountId: accountId,
             stripeChargesEnabled: data.chargesEnabled || false,
             stripePayoutsEnabled: data.payoutsEnabled || false,
             stripeDetailsSubmitted: data.detailsSubmitted || false,
             bankConnectedAt: new Date(),
-          });
+          }, { merge: true });
         } else if (db && user?.uid) {
           // Fallback: try with user uid as partner id
           try {
-            await updateDoc(doc(db, 'partners', user.uid), {
+            await setDoc(doc(db, 'partners', user.uid, 'prive', 'revenus'), {
               stripeAccountId: accountId,
               stripeChargesEnabled: data.chargesEnabled || false,
               stripePayoutsEnabled: data.payoutsEnabled || false,
               stripeDetailsSubmitted: data.detailsSubmitted || false,
               bankConnectedAt: new Date(),
-            });
+            }, { merge: true });
           } catch { /* partner doc might not use uid as id */ }
         }
 

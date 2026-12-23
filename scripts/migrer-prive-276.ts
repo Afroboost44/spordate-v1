@@ -4,6 +4,12 @@
  *   users/{uid}       -> users/{uid}/prive/compte          : selfieVerificationUrl, selfieVerificationSubmittedAt,
  *                                                            fcmToken, hiddenFromUids, bioModeration, leakFlagged
  *   partners/{id}     -> partners/{id}/prive/coordonnees   : phone, iban, ibanHolder, ibanUpdatedAt
+ * 287 (même script, mêmes options) :
+ *   users/{uid}       -> users/{uid}/prive/compte          : email, birthDate  (+ birthYear PUBLIC posé depuis birthDate)
+ *   partners/{id}     -> partners/{id}/prive/revenus       : balance, totalRevenue, commissionPaid, payoutCount
+ *                                                            (ADDITIONNÉS au nouvel endroit : le serveur y incrémente déjà),
+ *                                                            stripeAccountId, stripe*Enabled, stripeDetailsSubmitted,
+ *                                                            bankConnectedAt, lastSaleAt, lastPayoutRequestAt (nouvel endroit gagne)
  *
  * PAR DÉFAUT : LECTURE SEULE. Le script compte ce qu'il ferait et n'écrit RIEN.
  *   --projet <id>          OBLIGATOIRE (aucun projet implicite).
@@ -33,6 +39,7 @@ import { getStorage } from 'firebase-admin/storage';
 import { getAuth } from 'firebase-admin/auth';
 import {
   CHAMPS_PRIVES_PARTNERS, CHAMPS_PRIVES_USERS, DOC_PRIVE_PARTNER, DOC_PRIVE_USER, SOUS_COLLECTION_PRIVE,
+  CHAMP_ANNEE_PUBLIQUE, CHAMPS_REVENUS_CUMULS, CHAMPS_REVENUS_PARTNERS, DOC_REVENUS_PARTNER, anneeDeNaissance,
 } from '../src/lib/prive/chemins';
 
 const args = process.argv.slice(2);
@@ -82,8 +89,8 @@ export function analyserUrlTelechargement(url: string): { bucket: string; chemin
   }
 }
 
-type Compte = { lus: number; aMigrer: number; champs: Record<string, number>; ecrits: number; erreurs: number; selfies: number; selfiesRevoques: number };
-const nouveau = (): Compte => ({ lus: 0, aMigrer: 0, champs: {}, ecrits: 0, erreurs: 0, selfies: 0, selfiesRevoques: 0 });
+type Compte = { lus: number; aMigrer: number; champs: Record<string, number>; ecrits: number; erreurs: number; selfies: number; selfiesRevoques: number; annees: number };
+const nouveau = (): Compte => ({ lus: 0, aMigrer: 0, champs: {}, ecrits: 0, erreurs: 0, selfies: 0, selfiesRevoques: 0, annees: 0 });
 
 async function revoquerSelfie(url: string): Promise<string | null> {
   const a = analyserUrlTelechargement(url);
@@ -140,6 +147,10 @@ async function migrerCollection(
       if (presents.length === 0 && !(REVOQUER && urlSelfie)) continue;
       if (presents.length > 0) compte.aMigrer++;
       for (const c of presents) compte.champs[c] = (compte.champs[c] || 0) + 1;
+      // 287 — l'âge reste public par l'année seule.
+      const annee = collection === 'users' && 'birthDate' in data && vide(data[CHAMP_ANNEE_PUBLIQUE])
+        ? anneeDeNaissance(data.birthDate) : null;
+      if (annee !== null) compte.annees++;
       if (!ECRIRE) continue;
       try {
         const copie: DocumentData = {};
@@ -154,6 +165,7 @@ async function migrerCollection(
         if (presents.length > 0) {
           const effacer: DocumentData = {};
           for (const c of presents) effacer[c] = FieldValue.delete();
+          if (annee !== null) effacer[CHAMP_ANNEE_PUBLIQUE] = annee;
           await d.ref.update(effacer);
         }
         compte.ecrits++;
@@ -161,6 +173,46 @@ async function migrerCollection(
         compte.erreurs++;
         console.error(`  ÉCHEC ${collection}/${d.id} : ${(err as Error).message}`);
       }
+    }
+  }
+}
+
+/**
+ * 287 — Revenus des partenaires vers partners/{id}/prive/revenus, dans UNE transaction par fiche :
+ * cumuls = nouvel endroit + ancien champ (le serveur incrémente déjà au nouvel endroit depuis la mise en ligne),
+ * valeurs = nouvel endroit s'il a une valeur, sinon l'ancien champ ; puis l'ancien champ est effacé.
+ */
+async function migrerRevenus(compte: Compte) {
+  const page = await db.collection('partners').get();
+  for (const d of page.docs) {
+    compte.lus++;
+    const data = d.data() as DocumentData;
+    const presents = CHAMPS_REVENUS_PARTNERS.filter((c) => c in data);
+    if (presents.length === 0) continue;
+    compte.aMigrer++;
+    for (const c of presents) compte.champs[c] = (compte.champs[c] || 0) + 1;
+    if (!ECRIRE) continue;
+    const refRev = d.ref.collection(SOUS_COLLECTION_PRIVE).doc(DOC_REVENUS_PARTNER);
+    try {
+      await db.runTransaction(async (tx) => {
+        const [pub, rev] = await Promise.all([tx.get(d.ref), tx.get(refRev)]);
+        const p = pub.data() || {}; const r = rev.exists ? rev.data() || {} : {};
+        const copie: DocumentData = {}; const effacer: DocumentData = {};
+        for (const c of CHAMPS_REVENUS_PARTNERS) {
+          if (!(c in p)) continue;
+          effacer[c] = FieldValue.delete();
+          if ((CHAMPS_REVENUS_CUMULS as readonly string[]).includes(c)) {
+            const somme = Number(r[c] ?? 0) + Number(p[c] ?? 0);
+            if (Number.isFinite(somme)) copie[c] = somme;
+          } else if (!vide(p[c]) && vide(r[c])) copie[c] = p[c];
+        }
+        if (Object.keys(copie).length) tx.set(refRev, copie, { merge: true });
+        if (Object.keys(effacer).length) tx.update(d.ref, effacer);
+      });
+      compte.ecrits++;
+    } catch (err) {
+      compte.erreurs++;
+      console.error(`  ÉCHEC partners/${d.id} (revenus) : ${(err as Error).message}`);
     }
   }
 }
@@ -200,16 +252,19 @@ async function rattachements() {
   const u = nouveau(); const p = nouveau();
   await migrerCollection('users', DOC_PRIVE_USER, CHAMPS_PRIVES_USERS, u);
   await migrerCollection('partners', DOC_PRIVE_PARTNER, CHAMPS_PRIVES_PARTNERS, p);
+  const rv = nouveau();
+  await migrerRevenus(rv);
   const ligne = (nom: string, c: Compte) =>
     `${nom}: lus ${c.lus} | à migrer ${c.aMigrer} | champs ${JSON.stringify(c.champs)}`
-    + (nom === 'users' ? ` | selfies ${c.selfies}` : '')
+    + (nom === 'users' ? ` | selfies ${c.selfies} | années publiques à poser ${c.annees}` : '')
     + (ECRIRE ? ` | écrits ${c.ecrits} | erreurs ${c.erreurs}${nom === 'users' ? ` | jetons de selfie révoqués ${c.selfiesRevoques}` : ''}` : '');
   console.log(ligne('users', u));
   console.log(ligne('partners', p));
+  console.log(ligne('partners/revenus', rv));
   const r = await rattachements();
   console.log(`partners sans rattachement ${r.sans} (ni id partner-<uid>/<uid>, ni userId/uid : le partenaire ne lit PAS ses coordonnées)`
     + ` | rattachables (compte au courriel VÉRIFIÉ) ${r.rattachables} | à rattacher par l'admin ${r.sans - r.rattachables}`
     + (RATTACHER ? ` | rattachés ${r.rattaches} | erreurs ${r.erreurs}` : ''));
   for (const l of r.admin) console.log(`  à l'admin : partners/${l}`);
-  process.exit(u.erreurs + p.erreurs + r.erreurs > 0 ? 1 : 0);
+  process.exit(u.erreurs + p.erreurs + rv.erreurs + r.erreurs > 0 ? 1 : 0);
 })().catch((e) => { console.error('ÉCHEC', (e as Error).message); process.exit(1); });

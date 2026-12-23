@@ -133,7 +133,10 @@ export async function getPartnerStripeAccount(partnerId: string): Promise<string
     );
   }
   const data = snap.data();
-  const accountId = data?.stripeAccountId as string | undefined;
+  // 287 — le compte Stripe vit dans partners/{id}/prive/revenus (repli : ancien champ public).
+  const { lireRevenusPartner } = await import('@/lib/prive/serveur');
+  const revenus = await lireRevenusPartner(db, String(snap.id || partnerId), data);
+  const accountId = revenus.stripeAccountId as string | undefined;
   if (!accountId) {
     throw new ConnectError(
       'partner-not-onboarded',

@@ -67,7 +67,7 @@ export function AdminSelfieReviewSection() {
         return {
           uid: d.id,
           displayName: data.displayName || 'Utilisateur',
-          email: data.email,
+          email: lireAvecRepli<string>(prive, data, 'email'),   // 287 — l'e-mail est privé
           photoURL: data.photoURL || data.photos?.[0],
           selfieVerificationUrl: lireAvecRepli<string>(prive, data, 'selfieVerificationUrl'),
           selfieVerificationSubmittedAt: lireAvecRepli(prive, data, 'selfieVerificationSubmittedAt') as PendingUser['selfieVerificationSubmittedAt'],

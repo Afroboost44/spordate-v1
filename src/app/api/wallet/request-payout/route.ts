@@ -90,7 +90,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const balanceCents = (partnerData?.balance as number | undefined) ?? 0;
+    // 287 — solde = prive/revenus + ancien champ public (transition), voir lib/prive/chemins.ts.
+    const { lireRevenusPartner, refRevenusPartner } = await import('@/lib/prive/serveur');
+    const { fusionnerRevenus } = await import('@/lib/prive/chemins');
+    const balanceCents = Number((await lireRevenusPartner(db, partnerId, partnerData)).balance ?? 0);
+    const revenusRef = refRevenusPartner(db, partnerId);
     if (balanceCents <= 0) {
       return NextResponse.json(
         { error: 'zero-balance', detail: 'Aucun solde disponible' },
@@ -108,7 +112,9 @@ export async function POST(request: NextRequest) {
       const freshSnap = await tx.get(partnerRef);
       if (!freshSnap.exists) throw new Error('partner-vanished');
       const fresh = freshSnap.data();
-      const freshBalance = (fresh?.balance as number | undefined) ?? 0;
+      const revenusSnap = await tx.get(revenusRef);
+      const revenusFrais = fusionnerRevenus(revenusSnap.exists ? revenusSnap.data() : null, fresh);
+      const freshBalance = Number(revenusFrais.balance ?? 0);
       if (freshBalance <= 0) throw new Error('zero-balance-race');
 
       tx.set(payoutRef, {
@@ -134,11 +140,20 @@ export async function POST(request: NextRequest) {
         createdAt: FieldValue.serverTimestamp(),
       });
 
-      tx.update(partnerRef, {
+      // 287 — solde remis à zéro aux DEUX endroits (l'ancien champ public disparaît), compteur au nouvel endroit.
+      tx.set(revenusRef, {
         balance: 0,
-        payoutCount: FieldValue.increment(1),
+        // valeur absolue (ancien + nouveau + 1) : l'ancien champ public est effacé juste après.
+        payoutCount: Number(revenusFrais.payoutCount ?? 0) + 1,
         lastPayoutRequestAt: FieldValue.serverTimestamp(),
-      });
+      }, { merge: true });
+      if (fresh && ('balance' in fresh || 'payoutCount' in fresh || 'lastPayoutRequestAt' in fresh)) {
+        tx.update(partnerRef, {
+          balance: FieldValue.delete(),
+          payoutCount: FieldValue.delete(),
+          lastPayoutRequestAt: FieldValue.delete(),
+        });
+      }
     });
 
     // Note : pas d'email auto à l'admin (pas de template generic). L'admin

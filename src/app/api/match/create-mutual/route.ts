@@ -84,7 +84,9 @@ export async function POST(request: NextRequest) {
         try {
           const recipientSnap = await db.collection('users').doc(recipientUid).get();
           const recipientData = recipientSnap.exists ? recipientSnap.data() || {} : {};
-          const recipientEmail = (recipientData.email as string | undefined) || '';
+          // 287 — e-mail : prive/compte, puis ancien champ, puis Firebase Auth.
+          const { lireEmailMembre } = await import('@/lib/prive/serveur');
+          const recipientEmail = await lireEmailMembre(db, recipientUid, recipientData);
           const emailEnabled = recipientData.emailNotificationsEnabled !== false;
           const { FieldValue } = await import('firebase-admin/firestore');
           // eslint-disable-next-line @typescript-eslint/no-explicit-any

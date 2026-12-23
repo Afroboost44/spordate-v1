@@ -76,7 +76,8 @@ export interface CreateUserResult {
 export async function createUser(data: Partial<UserProfile> & { uid: string; email: string }): Promise<CreateUserResult> {
   const user: Partial<UserProfile> = {
     uid: data.uid,
-    email: data.email,
+    // 287 — l'e-mail n'est plus écrit dans le document public : le serveur le lit sur Firebase Auth
+    // (lib/prive/serveur.ts, lireEmailMembre), le navigateur dans user.email.
     displayName: data.displayName || '',
     photoURL: data.photoURL || '',
     bio: data.bio || '',
@@ -630,7 +631,7 @@ export async function createPartner(data: Omit<Partner, 'partnerId' | 'createdAt
     ...data,
     partnerId: ref.id,
     totalBookings: 0,
-    totalRevenue: 0,
+    // 287 — revenus : partners/{id}/prive/revenus, écrits par le serveur seulement.
     rating: 0,
     reviewCount: 0,
     createdAt: serverTimestamp(),

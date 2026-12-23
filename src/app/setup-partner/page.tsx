@@ -152,7 +152,6 @@ export default function SetupPartnerPage() {
           isApproved: true,
           isActive: true,
           totalBookings: 0,
-          totalRevenue: 0,
           rating: 0,
           reviewCount: 0,
           createdAt: serverTimestamp(),
@@ -179,7 +178,7 @@ export default function SetupPartnerPage() {
         {
           uid,
           displayName: formData.displayName.trim(),
-          email: formData.email.trim(),
+          // 287 — pas d'e-mail dans le document public users/{uid} (il reste sur la fiche partenaire).
           role: 'partner',
           city: formData.city,
           isPremium: false,

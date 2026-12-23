@@ -7,7 +7,7 @@ import { SqueletteCarte218 } from '@/components/design218/Squelette218';
 import { X, Heart, MapPin, Undo2, Zap, Lock, CheckCircle, RefreshCcw, Handshake, Share2, CreditCard, Check, Ticket, Loader2, Building2, Navigation, Clock, Users, Calendar, MessageCircle, Send, ChevronRight, Download, Gift, BadgeCheck, Info } from 'lucide-react';
 import { SpordateurLogo } from '@/components/SpordateurLogo';
 import { Icone218 } from '@/components/design218/Icone218';
-import { computeAge } from '@/lib/profile/extras';
+import { agePublic } from '@/lib/profile/extras';
 import { DropdownMenu as Menu257, DropdownMenuContent as MenuContenu257, DropdownMenuItem as MenuLigne257, DropdownMenuTrigger as MenuBouton257 } from '@/components/ui/dropdown-menu';
 // Using regular img tags instead of next/image for external URLs reliability
 import { Badge } from "@/components/ui/badge";
@@ -156,7 +156,8 @@ function firestoreProfileToCard(user: UserProfile, index: number) {
     imageId: 'discovery-' + ((index % 3) + 1), // Cycle through placeholder images
     photoURL: user.photoURL || '',
     // 257 — l'âge (déjà public sur la fiche) : « Léa, 29 » sur la carte, comme la maquette.
-    age: computeAge(user.birthDate as unknown as Parameters<typeof computeAge>[0]),
+    // 287 — date complète privée : âge depuis l'année publique (repli : date encore présente).
+    age: agePublic(user as unknown as { birthDate?: unknown; birthYear?: unknown }),
     // 257 — vrais sports seulement (le repli « Sport » ne s'affiche pas sous le nom).
     sportsReels: sportLabels,
     // BUG #84 — Propage le statut de vérification selfie pour afficher le

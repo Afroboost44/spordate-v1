@@ -143,6 +143,12 @@ export default function AdminDashboard() {
   useEffect(() => {
     if (!isAuthenticated || !db || !isFirebaseConfigured) return;
     if (adminUid) return;
+    // 287 — l'e-mail n'est plus dans users/{uid} (prive/compte) : l'admin connecté EST l'administrateur
+    // si son compte Firebase Auth porte l'adresse autorisée. Repli : l'ancienne requête par e-mail.
+    if (user?.uid && (user.email || '').toLowerCase() === AUTHORIZED_EMAIL.toLowerCase()) {
+      setAdminUid(user.uid);
+      return;
+    }
     (async () => {
       try {
         const snap = await getDocs(
@@ -161,7 +167,7 @@ export default function AdminDashboard() {
         console.warn('[AdminDashboard] adminUid resolution failed', err);
       }
     })();
-  }, [isAuthenticated, adminUid]);
+  }, [isAuthenticated, adminUid, user?.uid, user?.email]);
 
   // ==================== HANDLE LOGOUT (Phase 9 SC0 c1/X — Firebase Auth) ====================
   const handleLogout = async () => {

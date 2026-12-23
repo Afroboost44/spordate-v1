@@ -354,6 +354,12 @@ export async function fetchReportEmailContext(opts: {
       if (userSnap.exists()) {
         const data = userSnap.data() as UserProfile;
         email = data.email ?? null;
+        // 287 — l'e-mail vit dans users/{uid}/prive/compte (lisible par le propriétaire et l'admin seulement).
+        try {
+          const ps = await getDoc(doc(fbDb, 'users', opts.userId, 'prive', 'compte'));
+          const pe = ps.exists() ? (ps.data() as { email?: string }).email : undefined;
+          if (typeof pe === 'string' && pe) email = pe;
+        } catch { /* illisible pour cet appelant : ancien champ, sinon pas d'e-mail */ }
         displayName = data.displayName ?? '';
         const rawLang = (data as { language?: string }).language;
         if (rawLang === 'fr' || rawLang === 'en' || rawLang === 'de') lang = rawLang;

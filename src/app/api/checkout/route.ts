@@ -681,7 +681,9 @@ async function handleSessionFreeMode(
       const { pickUserLang } = await import('@/lib/i18n/getUserLang');
       const userSnap = await db.collection('users').doc(body.userId).get();
       const userData = userSnap.data();
-      const userEmail = userData?.email as string | undefined;
+      // 287 — e-mail : prive/compte, puis ancien champ, puis Firebase Auth.
+      const { lireEmailMembre } = await import('@/lib/prive/serveur');
+      const userEmail = (await lireEmailMembre(db, body.userId, userData)) || undefined;
       const userName = (userData?.displayName as string | undefined) || 'Hello';
       const lang = pickUserLang(userData ?? null);
       if (userEmail) {

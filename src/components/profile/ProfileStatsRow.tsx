@@ -39,11 +39,11 @@ import {
   FREQUENCY_LABELS,
   CHILDREN_LABELS,
   GENDER_LABELS,
-  computeAge,
+  agePublic,
 } from '@/lib/profile/extras';
 
 export interface ProfileStatsRowProps {
-  profile: Pick<UserProfile, 'birthDate' | 'gender' | 'city' | 'profileExtras'>;
+  profile: Pick<UserProfile, 'birthDate' | 'gender' | 'city' | 'profileExtras'> & { birthYear?: number };
   className?: string;
 }
 
@@ -57,7 +57,7 @@ export function ProfileStatsRow({ profile, className = '' }: ProfileStatsRowProp
   const stats: Stat[] = [];
 
   // Âge
-  const age = computeAge(profile.birthDate);
+  const age = agePublic(profile);   // 287 — date complète privée, année publique
   if (typeof age === 'number') {
     stats.push({ key: 'age', Icon: Cake, value: `${age} ans` });
   }

@@ -15,7 +15,7 @@
  */
 "use client";
 
-import { lireAvecRepli } from '@/lib/prive/chemins';
+import { fusionnerRevenus, lireAvecRepli } from '@/lib/prive/chemins';
 import { useState, useEffect, useMemo } from 'react';
 import { Button } from "@/components/ui/button";
 import {
@@ -147,7 +147,17 @@ export default function PartnerWalletPage() {
           }
           const ibanLu = lireAvecRepli<string>(prive, data, 'iban') || '';
           const titulaireLu = lireAvecRepli<string>(prive, data, 'ibanHolder') || '';
-          setPartnerData({ id: partnerId, ...data, iban: ibanLu, ibanHolder: titulaireLu });
+          // 287 — solde, revenus, virements : partners/{id}/prive/revenus, additionnés à l'ancien champ public
+          // tant que la migration n'a pas tourné (lib/prive/chemins.ts, fusionnerRevenus).
+          let revenusPrives: Record<string, unknown> | null = null;
+          try {
+            const rs = await getDoc(doc(fbDb, 'partners', partnerId, 'prive', 'revenus'));
+            revenusPrives = rs.exists() ? (rs.data() as Record<string, unknown>) : null;
+          } catch (err) {
+            console.warn('[Wallet] revenus privés illisibles, repli', err);
+          }
+          const revenus = fusionnerRevenus(revenusPrives, data as Record<string, unknown>);
+          setPartnerData({ id: partnerId, ...data, ...revenus, iban: ibanLu, ibanHolder: titulaireLu });
           setIban(ibanLu);
           setIbanHolder(titulaireLu);
 

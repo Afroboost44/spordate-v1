@@ -140,7 +140,9 @@ async function processBatch(opts: ProcessBatchOptions): Promise<BatchResult> {
         }
 
         const userData = userSnap.data();
-        const userEmail = userData?.email as string | undefined;
+        // 287 — e-mail : prive/compte, puis ancien champ, puis Firebase Auth.
+        const { lireEmailMembre } = await import('@/lib/prive/serveur');
+        const userEmail = (await lireEmailMembre(opts.db, booking.userId, userData)) || undefined;
         if (!userEmail) {
           if (!opts.dryRun) {
             await bdoc.ref.update({ [opts.flagField]: true });

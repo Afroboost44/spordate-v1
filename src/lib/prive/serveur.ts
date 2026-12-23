@@ -3,7 +3,7 @@
  * Les règles Firestore ne s'appliquent pas ici : ces fonctions sont réservées aux routes /api.
  */
 import type { Firestore, DocumentData } from 'firebase-admin/firestore';
-import { DOC_PRIVE_PARTNER, DOC_PRIVE_USER, SOUS_COLLECTION_PRIVE, lireAvecRepli } from './chemins';
+import { DOC_PRIVE_PARTNER, DOC_PRIVE_USER, DOC_REVENUS_PARTNER, SOUS_COLLECTION_PRIVE, fusionnerRevenus, lireAvecRepli } from './chemins';
 
 export function refPriveUser(db: Firestore, uid: string) {
   return db.collection('users').doc(uid).collection(SOUS_COLLECTION_PRIVE).doc(DOC_PRIVE_USER);
@@ -38,4 +38,40 @@ export async function lireFcmToken(db: Firestore, uid: string, donneesUser: Docu
   const prive = await lirePriveUser(db, uid);
   const t = lireAvecRepli<string>(prive, donneesUser, 'fcmToken');
   return typeof t === 'string' && t ? t : undefined;
+}
+
+/** 287 — Revenus privés d'un partenaire (partners/{id}/prive/revenus). */
+export function refRevenusPartner(db: Firestore, partnerId: string) {
+  return db.collection('partners').doc(partnerId).collection(SOUS_COLLECTION_PRIVE).doc(DOC_REVENUS_PARTNER);
+}
+
+/** Revenus d'un partenaire : cumuls additionnés (nouvel endroit + ancien champ public), valeurs nouvel endroit d'abord. */
+export async function lireRevenusPartner(db: Firestore, partnerId: string, donneesPartner: DocumentData | null | undefined): Promise<Record<string, unknown>> {
+  let prive: DocumentData | null = null;
+  try {
+    const s = await refRevenusPartner(db, partnerId).get();
+    prive = s.exists ? s.data() || null : null;
+  } catch (err) {
+    console.warn('[prive287] lecture partners/prive/revenus impossible, repli sur l\'ancien champ', err);
+  }
+  return fusionnerRevenus(prive, donneesPartner);
+}
+
+/**
+ * 287 — Adresse e-mail d'un membre, pour LUI écrire (jamais pour l'identifier : l'identité passe par l'uid ou par
+ * l'adresse VÉRIFIÉE de Firebase Auth, voir lib/partner/acces.ts). Ordre : prive/compte, ancien champ public
+ * (transition), puis Firebase Auth. Ne lève jamais : '' si rien.
+ */
+export async function lireEmailMembre(db: Firestore, uid: string, donneesUser?: DocumentData | null): Promise<string> {
+  if (!uid) return '';
+  const prive = await lirePriveUser(db, uid);
+  const e = lireAvecRepli<string>(prive, donneesUser, 'email');
+  if (typeof e === 'string' && e.trim()) return e.trim();
+  try {
+    const { getAdminAuth } = await import('@/lib/firebase/admin');
+    const compte = await (await getAdminAuth()).getUser(uid);
+    return compte?.email ? String(compte.email) : '';
+  } catch {
+    return '';
+  }
 }
