@@ -33,6 +33,8 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { INTENTIONS_273, normaliserIntentions273, type Intention273 } from '@/lib/discovery/preferences273';
 import ChoixPaysRegion273 from '@/components/geo/ChoixPaysRegion273';
+import { ecritureMapSansReligion273 } from '@/lib/profile/ecritureSansReligion273';
+import { deleteField } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -105,8 +107,9 @@ export default function PreferencesPage() {
         if (v === undefined || v === null || v === '') continue;
         cleaned[k] = v;
       }
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await updateUser(user.uid, { matchingPreferences: cleaned as any, intentions: normaliserIntentions273(intentions) });
+      // 273 lot 4 — champ par champ : « religions » n'est jamais écrit ni effacé (revue de sécurité).
+      const ecriture = ecritureMapSansReligion273('matchingPreferences', cleaned, userProfile?.matchingPreferences as Record<string, unknown> | undefined, deleteField);
+      await updateUser(user.uid, { ...(ecriture as Partial<UserProfile>), intentions: normaliserIntentions273(intentions) });
       toast({
         title: 'Préférences sauvegardées',
         description: 'Tes nouveaux critères sont actifs.',

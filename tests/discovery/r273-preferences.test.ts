@@ -77,7 +77,7 @@ v('E4 textes en FR, EN, DE', cles.every((c) => (TR.match(new RegExp(`\\b${c}:`, 
 v('E5 sous-titre honnête : pas de « Distance » (non branchée)', !/d273_fin_elargir_sous: "[^"]*[Dd]istance/.test(TR));
 // F — /preferences
 const PREF = sansComm(lire('src/app/preferences/page.tsx'));
-v('F1 /preferences enregistre intentions nettoyées avec les préférences', /updateUser\(user\.uid, \{ matchingPreferences: cleaned as any, intentions: normaliserIntentions273\(intentions\) \}\)/.test(PREF));
+v('F1 /preferences enregistre intentions nettoyées avec les préférences', /updateUser\(user\.uid, \{ \.\.\.\(ecriture as Partial<UserProfile>\), intentions: normaliserIntentions273\(intentions\) \}\)/.test(PREF));
 v('F2 /preferences : setState comparé (pas de boucle)', /setIntentions\(\(prev\) => \(prev\.join\(','\) === intentionsProfil \? prev/.test(PREF) && /\}, \[intentionsProfil\]\);/.test(PREF));
 v('F3 intentions : champ non protégé, aucune règle à publier', !/'intentions'/.test(lire('firestore.rules')));
 
@@ -116,7 +116,7 @@ v('G16 ancien canton invalide ignoré ; region seule donne le pays', JSON.string
 v('G17 ancienne préférence « country » (texte) jamais appliquée', gid(filtrerPreferences273(G_, { country: 'France' } as never, 'tout', ag)) === 'ngsfyqxk');
 // H — /preferences et profil (consigne 299)
 const PREF2 = sansComm(lire('src/app/preferences/page.tsx'));
-v('H1 /preferences : religion, distance et quartier retirés de l\'écran', !/religions/.test(PREF2) && !/maxDistanceKm/.test(PREF2) && !/neighborhood/.test(PREF2) && !/Religion/.test(PREF2));
+v('H1 /preferences : religion, distance et quartier retirés de l\'écran', !/religions/.test(PREF2) && !/maxDistanceKm/.test(PREF2) && !/neighborhood/.test(PREF2) && !/Religion(?!273)/.test(PREF2));
 v('H2 /preferences : pays et région ISO (countryCode / regionCode)', /<ChoixPaysRegion273/.test(PREF2) && /update\('countryCode'/.test(PREF2) && /update\('regionCode'/.test(PREF2));
 v('H3 phrase « filtrent » = seulement ce qui filtre ; le reste annoncé comme non filtrant', /t\('d273_prefs_filtrent'\)/.test(PREF2) && /t\('d273_prefs_non_filtrant'\)/.test(PREF2)
   && !/Ces critères filtrent les profils que tu vois dans Découverte\./.test(PREF2) && !/distance|religion|quartier/i.test((TR.match(/d273_prefs_filtrent: "([^"]*)"/) || ['', ''])[1]));
@@ -128,5 +128,11 @@ v('H7 entrée profil : setState comparé, champs du propriétaire', /setPays\(\(
   && /updateUser\(uid, \{ countryCode: pays, regionCode: region \}\)/.test(lire('src/components/geo/PaysRegionProfil273.tsx'))
   && !/'countryCode'|'regionCode'/.test(lire('firestore.rules')));
 v('H8 Découverte ne charge pas les listes (codes seulement)', !/paysRegions273/.test(lire('src/app/discovery/page.tsx')) && !/paysRegions273/.test(lire('src/lib/discovery/preferences273.ts')));
+// I — revue de sécurité : le code n'écrit plus jamais religion / religions et n'efface pas la valeur existante
+const PROF = sansComm(lire('src/app/profile/page.tsx'));
+v('I1 /profile : les DEUX chemins d\'enregistrement passent par l\'écriture champ par champ', (PROF.match(/ecritureMapSansReligion273\('profileExtras'/g) || []).length === 2
+  && !/profileExtras: cleanedExtras/.test(PROF) && !/cleanedExtras/.test(PROF));
+v('I2 /preferences : écriture champ par champ, plus de map entière', /ecritureMapSansReligion273\('matchingPreferences', cleaned/.test(PREF2) && !/matchingPreferences: cleaned/.test(PREF2));
+v('I3 aucune autre écriture des maps entières dans src', !/(profileExtras|matchingPreferences): (cleaned|prefs|profileExtras)\b/.test(PROF + PREF2));
 console.log(`\n${ok} PASS · ${ko} FAIL`);
 process.exit(ko ? 1 : 0);

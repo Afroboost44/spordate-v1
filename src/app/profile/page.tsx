@@ -20,6 +20,8 @@ import { updateUser, updateUserAiOptIn, getUser } from "@/services/firestore";
 import { PushOptInSwitch } from "@/components/profile/PushOptInSwitch";
 import { ProfileExtrasEditor } from "@/components/profile/ProfileExtrasEditor";
 import PaysRegionProfil273 from "@/components/geo/PaysRegionProfil273";
+import { ecritureMapSansReligion273 } from "@/lib/profile/ecritureSansReligion273";
+import { deleteField } from "firebase/firestore";
 import { ProfilePreviewModal } from "@/components/profile/ProfilePreviewModal";
 import { ProfileSafetySection } from "@/components/profile/ProfileSafetySection";
 import { ProfilePremiumCard } from "@/components/profile/ProfilePremiumCard";
@@ -389,11 +391,8 @@ export default function ProfilePage() {
       const normalized = normalizePhotosForSave(photos);
       // BUG #71 — clean profileExtras : ne persiste que les champs non-vides
       // (storage lean : pas de clés undefined dans Firestore).
-      const cleanedExtras: Record<string, unknown> = {};
-      for (const [k, v] of Object.entries(profileExtras)) {
-        if (v === undefined || v === null || v === '') continue;
-        cleanedExtras[k] = v;
-      }
+      // 273 lot 4 — écriture champ par champ, sans jamais écrire ni effacer « religion » (revue de sécurité).
+      const ecritureExtras = ecritureMapSansReligion273('profileExtras', profileExtras as Record<string, unknown>, userProfile?.profileExtras as Record<string, unknown> | undefined, deleteField);
       // 252 — « Infos Rencontre » n'écrit JAMAIS ce qui se modifie dans l'espace (bio, ville, photos) :
       // une valeur chargée plus tôt ne peut donc pas écraser une modification faite là-bas.
       await updateUser(user.uid, {
@@ -403,8 +402,7 @@ export default function ProfilePage() {
         sports: sportsEntries,
         ...(infosRencontre ? {} : { photoURL: normalized.photoURL, photos: normalized.photos }),
         onboardingComplete: true,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        profileExtras: cleanedExtras as any,
+        ...(ecritureExtras as Partial<UserProfile>),
       });
 
       // Also save to localStorage for backward compatibility
@@ -478,11 +476,8 @@ export default function ProfilePage() {
         })),
       ];
       const normalized = normalizePhotosForSave(photos);
-      const cleanedExtras: Record<string, unknown> = {};
-      for (const [k, v] of Object.entries(profileExtras)) {
-        if (v === undefined || v === null || v === '') continue;
-        cleanedExtras[k] = v;
-      }
+      // 273 lot 4 — écriture champ par champ, sans jamais écrire ni effacer « religion » (revue de sécurité).
+      const ecritureExtras = ecritureMapSansReligion273('profileExtras', profileExtras as Record<string, unknown>, userProfile?.profileExtras as Record<string, unknown> | undefined, deleteField);
       // updateUser fait setDoc({merge:true}) — accepte un doc partiel sans
       // exiger tous les champs. Seuls les champs réellement modifiables sont
       // envoyés (pas de displayName forcé à '' si l'user ne l'a pas tapé).
@@ -492,8 +487,7 @@ export default function ProfilePage() {
         sports: sportsEntries,
         photoURL: normalized.photoURL,
         photos: normalized.photos,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        profileExtras: cleanedExtras as any,
+        ...ecritureExtras,
       };
       // N'envoie displayName + city QUE si non-vides (sinon on garderait
       // les valeurs Firestore existantes via le merge).
