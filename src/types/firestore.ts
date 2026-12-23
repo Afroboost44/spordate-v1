@@ -156,6 +156,11 @@ export interface UserProfile {
    *  (résumé matchs, messages, invitations). Default-on. */
   emailNotificationsEnabled?: boolean;
 
+  /** 273 lot 4 — ce que le membre cherche sur SporDate (pastilles R8) : 'danse' | 'sport' | 'amis' |
+   *  'couple' | 'amour'. Écrit par le propriétaire depuis /preferences ; lu par Découverte (filtre des
+   *  pastilles). Champ non protégé : il ne donne aucun droit. */
+  intentions?: string[];
+
   /** BUG #80 (additif). Préférences de matching (filtre Discovery) style Hinge.
    *  Affichage public : non — utilisé uniquement par le moteur de matching pour
    *  filtrer les profils proposés à l'utilisateur. */

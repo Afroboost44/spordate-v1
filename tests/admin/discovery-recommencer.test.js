@@ -80,7 +80,7 @@ const stripped = src
 
 // CASE 4 — useEffect a refreshTick dans deps
 {
-  const hasDep = /\}, \[user, userProfile, refreshTick(, [a-zA-Z]+)*\]\)/.test(stripped); // 273 lot 3 : + flagsLoading, discoveryMode
+  const hasDep = /\}, \[user, userProfile, refreshTick(, [a-zA-Z0-9]+)*\]\)/.test(stripped); // 273 lot 3 : + flagsLoading, discoveryMode ; lot 4 : + pastille273
   if (hasDep) ok('CASE 4 — useEffect loadFirestoreProfiles dépend de refreshTick');
   else fail('CASE 4 — refreshTick absent des deps useEffect');
 }

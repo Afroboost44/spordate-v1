@@ -319,4 +319,7 @@ video[controlslist*="nofullscreen"]::-webkit-media-controls-overflow-menu-button
 .d273-coeur { animation: d273-battement 2.4s ease-in-out infinite; transform-origin: center; }
 .d273-icone svg { transition: transform .18s cubic-bezier(.2,.8,.2,1); }
 .d273-ligne:active .d273-icone svg, .d273-ligne:hover .d273-icone svg { transform: scale(1.15); }
-@media (prefers-reduced-motion: reduce) { .d273-arrivee, .d273-halo, .d273-coeur { animation: none; } .d273-icone svg { transition: none; } }
+/* 273 lot 4 — pastilles d'intention : elles « s'allument au toucher ». */
+.d273-pastille { transition: background-color .18s ease, color .18s ease, transform .18s cubic-bezier(.2,.8,.2,1); }
+.d273-pastille:active { transform: scale(.96); }
+@media (prefers-reduced-motion: reduce) { .d273-arrivee, .d273-halo, .d273-coeur { animation: none; } .d273-icone svg, .d273-pastille { transition: none; } .d273-pastille:active { transform: none; } }

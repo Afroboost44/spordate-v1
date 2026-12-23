@@ -11,7 +11,7 @@ const effet = PAGE.slice(PAGE.indexOf('const loadFirestoreProfiles = async'), PA
 v('D1-1 le chargement attend les drapeaux (flagsLoading) avant toute requête',
   /if \(flagsLoading\) return;/.test(effet) && effet.indexOf('if (flagsLoading) return;') < effet.indexOf("collection(db, 'users')"));
 v('D1-2 l\'effet repart quand les drapeaux arrivent (flagsLoading, discoveryMode dans les dépendances)',
-  /\}, \[user, userProfile, refreshTick, flagsLoading, discoveryMode\]\);/.test(PAGE));
+  /\}, \[user, userProfile, refreshTick, flagsLoading, discoveryMode(, [a-zA-Z0-9]+)*\]\);/.test(PAGE));
 v('D1-3 échec du filtre participants-only = aucun profil (fermé), jamais « tout le monde »',
   /participants-only filter failed[\s\S]{0,120}visibleUsers = \[\];/.test(effet) && !/all visible/.test(effet));
 v('D1-4 « Revoir » ne saute pas le filtre participants-only', /discoveryMode === 'participants-only' && !isAdminUser\)/.test(effet));

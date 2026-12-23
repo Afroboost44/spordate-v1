@@ -7,7 +7,6 @@ import { SqueletteCarte218 } from '@/components/design218/Squelette218';
 import { X, Heart, MapPin, Undo2, Zap, Lock, CheckCircle, RefreshCcw, Handshake, Share2, CreditCard, Check, Ticket, Loader2, Building2, Navigation, Clock, Users, Calendar, MessageCircle, Send, ChevronRight, Download, Gift, BadgeCheck, Info } from 'lucide-react';
 import { SpordateurLogo } from '@/components/SpordateurLogo';
 import { Icone218 } from '@/components/design218/Icone218';
-import { agePublic } from '@/lib/profile/extras';
 import { DropdownMenu as Menu257, DropdownMenuContent as MenuContenu257, DropdownMenuItem as MenuLigne257, DropdownMenuTrigger as MenuBouton257 } from '@/components/ui/dropdown-menu';
 // Using regular img tags instead of next/image for external URLs reliability
 import { Badge } from "@/components/ui/badge";
@@ -56,7 +55,9 @@ import { isFirebaseConfigured, getMissingConfig, db } from "@/lib/firebase";
 import { ConfigErrorScreen } from "@/components/ConfigErrorScreen";
 import { useAuth } from "@/context/AuthContext";
 import { resolveActiveReferralCode } from "@/lib/referral/refStorage";
-import { collection, query, where, getDocs, getDoc, doc, setDoc, deleteDoc, serverTimestamp, limit as firestoreLimit } from 'firebase/firestore';
+import { collection, query, where, getDocs, getDoc, doc, setDoc, deleteDoc, serverTimestamp, limit as firestoreLimit, startAfter, type QueryDocumentSnapshot, type DocumentData, type Query, type QuerySnapshot } from 'firebase/firestore';
+import { filtrerPreferences273, actionElargir273, continuerPagination273, TAILLE_PAGE_273, type Pastille273 } from '@/lib/discovery/preferences273';
+import { agePublic } from '@/lib/profile/extras';
 import { useLanguage } from '@/context/LanguageContext';
 import type { UserProfile, SportEntry } from '@/types/firestore';
 import { groupBoostedActivitiesByCity } from '@/lib/discovery/whereToPractice';
@@ -112,6 +113,7 @@ import ProfileActions from '@/components/ProfileActions';
 import { enEspaceMembre, duoDisponible } from '@/lib/duo259/espace';
 // 273 lot 2 — écran R8 « fin des profils » (à la place de la dernière carte grisée) et glissé
 // de la carte : gauche = Je passe, droite = J'aime, mêmes fonctions que les boutons ✕ / ♥.
+import Pastilles273 from '@/components/discovery/Pastilles273';
 import FinDesProfils273 from '@/components/discovery/FinDesProfils273';
 import { useGlisserCarte273 } from '@/lib/discovery/useGlisserCarte273';
 import { styleCarte, intensiteBouton } from '@/lib/discovery/glisser273';
@@ -279,6 +281,10 @@ export default function DiscoveryPage() {
   const { user, userProfile } = useAuth();
   const { credits: creditCount, hasCredits, useCredit, canLike, canSuperMatch, canSkip, requireCreditsForChat } = useCredits();
   const { discoveryMode, loading: flagsLoading } = useFeatureFlags();
+  // 273 lot 4 — pastille d'intention choisie (maquette R8) et nombre de profils retirés par
+  // la pastille ou par les préférences : « Élargir ma recherche » n'apparaît que s'il y en a.
+  const [pastille273, setPastille273] = useState<Pastille273>('tout');
+  const [exclus273, setExclus273] = useState({ exclusPastille: 0, exclusPreferences: 0 });
 
   // Phase 9.5 c8 + c21 — gate page derrière feature flag 3-state
   // 'disabled' → redirect /activities ; sinon page accessible
@@ -308,23 +314,25 @@ export default function DiscoveryPage() {
 
       try {
         const usersRef = collection(db, 'users');
-        // Query: only users who completed onboarding, exclude self, limit to 50
-        const q = query(
-          usersRef,
-          where('onboardingComplete', '==', true),
-          firestoreLimit(50)
-        );
-
-        const snapshot = await getDocs(q);
+        // 273 lot 4 — pagination : avant, UNE page de 50 ; les filtres (déjà vus, préférences,
+        // pastille) vidaient la pile alors que d'autres profils existaient. Pages de 50, au plus 4.
         const firestoreUsers: UserProfile[] = [];
-
-        snapshot.forEach(doc => {
-          const data = doc.data() as UserProfile;
-          // Exclude self
-          if (data.uid !== user.uid) {
-            firestoreUsers.push({ ...data, uid: doc.id });
-          }
-        });
+        let dernier: QueryDocumentSnapshot<DocumentData> | null = null;
+        for (let page = 1; ; page++) {
+          const q: Query<DocumentData> = dernier
+            ? query(usersRef, where('onboardingComplete', '==', true), startAfter(dernier), firestoreLimit(TAILLE_PAGE_273))
+            : query(usersRef, where('onboardingComplete', '==', true), firestoreLimit(TAILLE_PAGE_273));
+          const snapshot: QuerySnapshot<DocumentData> = await getDocs(q);
+          snapshot.forEach(doc => {
+            const data = doc.data() as UserProfile;
+            // Exclude self
+            if (data.uid !== user.uid && doc.id !== user.uid) {
+              firestoreUsers.push({ ...data, uid: doc.id });
+            }
+          });
+          if (!continuerPagination273(snapshot.docs.length, page)) break;
+          dernier = snapshot.docs[snapshot.docs.length - 1];
+        }
 
         // Phase 7 sub-chantier 2 commit 4/4 : filter mutual blocks (doctrine §9.sexies E)
         const blockSet = await getMutualBlockSet(user.uid).catch((err) => {
@@ -446,6 +454,21 @@ export default function DiscoveryPage() {
           }
         }
 
+        // 273 lot 4 — préférences réellement appliquées (pastille, genre, âge), APRÈS les filtres
+        // de sécurité (blocages, participants-only) : elles ne peuvent que retirer, jamais rouvrir.
+        const filtre273 = filtrerPreferences273(
+          visibleUsers,
+          userProfile?.matchingPreferences,
+          pastille273,
+          (u) => agePublic(u as unknown as { birthDate?: unknown; birthYear?: unknown }),
+        );
+        visibleUsers = filtre273.gardes;
+        setExclus273((prev) =>
+          prev.exclusPastille === filtre273.exclusPastille && prev.exclusPreferences === filtre273.exclusPreferences
+            ? prev
+            : { exclusPastille: filtre273.exclusPastille, exclusPreferences: filtre273.exclusPreferences },
+        );
+
         if (visibleUsers.length > 0) {
           // Convert to card format and compute match scores
           let cardProfiles = visibleUsers.map((u, i) => {
@@ -481,7 +504,7 @@ export default function DiscoveryPage() {
     // re-déclencher le chargement Firestore (Recommencer = vrai reload des
     // profils, pas juste reset au tableau vide fallback).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, userProfile, refreshTick, flagsLoading, discoveryMode]);
+  }, [user, userProfile, refreshTick, flagsLoading, discoveryMode, pastille273]);
 
   // Load partners function (extracted for reuse)
   // Phase 9.5 c23 BUG V — pas de fallback DEFAULT_PARTNERS si Firestore vide.
@@ -1816,6 +1839,13 @@ END:VCALENDAR`;
       : undefined;
   /** Fin de pile : la carte reste, le bandeau s'affiche, les actions se ferment. */
   const finDePile = vueDiscovery.showEndBanner;
+  // 273 lot 4 — « Élargir ma recherche » : seulement si un filtre a réellement retiré des profils.
+  const actionElargir = actionElargir273(exclus273, pastille273);
+  const elargir273 = actionElargir === 'tout'
+    ? () => { setPastille273('tout'); }
+    : actionElargir === 'preferences'
+      ? () => { router.push('/preferences'); }
+      : undefined;
   /** Pass / Like / Chat direct ont déjà été consommés sur cette carte. */
   const actionsConsommees = vueDiscovery.actionsDisabled;
   // 273 lot 2 — le glissé. Fermé exactement quand les boutons le sont (actionsConsommees) ;
@@ -1962,6 +1992,10 @@ END:VCALENDAR`;
           )}
         </button>
       </div>}
+      {/* 273 lot 4 — pastilles d'intention (maquette R8), au-dessus de la carte ET de l'écran de fin. */}
+      {user && (
+        <Pastilles273 t={t} valeur={pastille273} onChange={setPastille273} />
+      )}
       {currentProfile && !finDePile ? (
         /* 257 — MAQUETTE 10 « Rencontre » (validée par le coach le 22/12 à 19:09) : une carte qui
            remplit l'écran entre l'en-tête et la barre du bas ; le nom au bas de la photo ; ✕ et cœur
@@ -1970,7 +2004,7 @@ END:VCALENDAR`;
            Rien n'est retiré : « Réserver », « Où pratiquer ? » et le chat direct passent dans le
            « ⋯ » de la carte ; la bio et les sports restent sur la fiche (toucher la photo). */
         <div
-          className="mx-auto w-full max-w-[760px] px-[18px] pt-1.5 pb-3 flex flex-col h-[calc(100dvh-var(--d218-entete-h)-var(--d218-barre-h))] min-h-[440px]"
+          className="mx-auto w-full max-w-[760px] px-[18px] pt-1.5 pb-3 flex flex-col h-[calc(100dvh-var(--d218-entete-h)-var(--d218-barre-h)-2.75rem)] min-h-[440px]"
           data-testid="discovery-257"
         >
           <div className="flex-1 min-h-0 flex justify-center">
@@ -2140,6 +2174,7 @@ END:VCALENDAR`;
           onInviterAmi={codeInvitation273 ? () => { void inviterUnAmi273(); } : undefined}
           onRejoindreActivite={() => { if (espaceMembre259) router.push('/reserver'); else router.push('/activities'); }}
           onRevoir={lastSeenProfile || finDePile ? () => { setConfirmerReprise(true); } : undefined}
+          onElargir={elargir273}
         />
       ) : loadingProfiles || repliEnCours ? (
         /* LOT R1 — Chargement / résolution du repli : on ne montre AUCUN
@@ -2173,6 +2208,16 @@ END:VCALENDAR`;
           <p className="d218-sous text-sm mt-1.5 max-w-xs break-words">
             {t('discovery_empty_subtitle')}
           </p>
+          {elargir273 && (
+            <button
+              type="button"
+              onClick={elargir273}
+              data-testid="discovery-vide-elargir"
+              className="d218-pilule-2 !min-h-[44px] !px-4 !text-sm mt-4"
+            >
+              {t('d273_fin_elargir')}
+            </button>
+          )}
         </div>
       )}
 

@@ -25,7 +25,7 @@ v('A3 palette des maquettes dans les jetons', ['#0A0A0B', '#121214', '#1D1D20', 
 // B — la carte : ✕ et cœur DANS la carte, centrés en bas, donc au-dessus de la barre
 const carte = page.slice(page.indexOf('data-testid="discovery-carte"'), page.indexOf('data-testid="discovery-actions-259"'));
 const sousCarte = page.slice(page.indexOf('data-testid="discovery-actions-259"'), page.indexOf('data-testid="discovery-actions-259"') + 2200);
-v('B1 la carte remplit l’écran entre l’en-tête et la barre', /h-\[calc\(100dvh-var\(--d218-entete-h\)-var\(--d218-barre-h\)\)\]/.test(page));
+v('B1 la carte remplit l’écran entre l’en-tête et la barre', /h-\[calc\(100dvh-var\(--d218-entete-h\)-var\(--d218-barre-h\)(-2\.75rem)?\)\]/.test(page)); // 273 lot 4 : moins la ligne des pastilles
 v('B2 ✕ et cœur centrés au bas de la carte', /data-testid="discovery-actions"/.test(carte) && /absolute left-0 right-0 bottom-4[^"]*flex justify-center gap-\[18px\]/.test(carte) && carte.indexOf('discovery-action-pass') < carte.indexOf('discovery-action-like'));
 v('B3 cœur plein violet (jeton), icônes SVG au trait', /discovery-action-like"[\s\S]{0,200}bg-\[color:var\(--sv-violet\)\]/.test(carte) && /<Icone218 nom="coeur"/.test(carte) && /<Icone218 nom="croix"/.test(carte));
 v('B4 ✕ sur fond encre au filet', /discovery-action-pass"[\s\S]{0,200}bg-\[color:var\(--sv-encre\)\] border border-\[color:var\(--sv-trait\)\]/.test(carte));

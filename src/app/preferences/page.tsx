@@ -32,6 +32,7 @@ import {
   GraduationCap, Heart, Save, Lock,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { INTENTIONS_273, normaliserIntentions273, type Intention273 } from '@/lib/discovery/preferences273';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -88,6 +89,18 @@ export default function PreferencesPage() {
     }
   }, [userProfile]);
 
+  // 273 lot 4 — « Je cherche sur SporDate » (pastilles de Découverte). Comparaison avant
+  // setState : un profil identique ne relance rien.
+  const [intentions, setIntentions] = useState<Intention273[]>([]);
+  const intentionsProfil = normaliserIntentions273(userProfile?.intentions).join(',');
+  useEffect(() => {
+    const suivantes = intentionsProfil ? (intentionsProfil.split(',') as Intention273[]) : [];
+    setIntentions((prev) => (prev.join(',') === intentionsProfil ? prev : suivantes));
+  }, [intentionsProfil]);
+  const basculerIntention = (i: Intention273) => {
+    setIntentions((prev) => normaliserIntentions273(prev.includes(i) ? prev.filter((x) => x !== i) : [...prev, i]));
+  };
+
   const update = <K extends keyof Prefs>(key: K, val: Prefs[K] | undefined) => {
     setPrefs((prev) => {
       const next = { ...prev };
@@ -111,7 +124,7 @@ export default function PreferencesPage() {
         cleaned[k] = v;
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await updateUser(user.uid, { matchingPreferences: cleaned as any });
+      await updateUser(user.uid, { matchingPreferences: cleaned as any, intentions: normaliserIntentions273(intentions) });
       toast({
         title: 'Préférences sauvegardées',
         description: 'Tes nouveaux critères sont actifs.',
@@ -183,6 +196,35 @@ export default function PreferencesPage() {
                       {g === 'male' ? 'Hommes' : g === 'female' ? 'Femmes' : 'Les deux'}
                     </Button>
                   ))}
+                </div>
+              </div>
+
+              {/* 273 lot 4 — Je cherche sur SporDate : mêmes pastilles que Découverte (maquette R8). */}
+              <div className="flex flex-col gap-2" data-testid="preferences-intentions">
+                <Label className="text-xs uppercase tracking-wider text-white/60">
+                  {t('d273_prefs_cherche')}
+                </Label>
+                <p className="text-[11px] text-white/40 -mt-1">{t('d273_prefs_cherche_sous')}</p>
+                <div className="flex flex-wrap gap-2">
+                  {INTENTIONS_273.map((i) => {
+                    const actif = intentions.includes(i);
+                    return (
+                      <button
+                        key={i}
+                        type="button"
+                        aria-pressed={actif}
+                        data-testid={`preferences-intention-${i}`}
+                        onClick={() => basculerIntention(i)}
+                        className={`d273-pastille h-8 rounded-2xl px-3 inline-flex items-center text-[13px] ${
+                          actif
+                            ? 'bg-[color:var(--sv-papier,#F4F2EE)] text-[color:var(--sv-encre,#0A0A0B)] font-semibold'
+                            : 'border border-white/10 text-white/70'
+                        }`}
+                      >
+                        {t(`d273_pastille_${i}`)}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 

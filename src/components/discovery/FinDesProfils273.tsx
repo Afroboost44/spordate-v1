@@ -10,8 +10,8 @@
  *
  * Règle « rien d'affiché qui ne marche pas » : les lignes de la maquette qui n'ont pas encore
  * de fonction derrière elles ne s'affichent pas —
- *   - les pastilles d'intention (aucun champ en base, lot 4) ;
- *   - « Élargir ma recherche » (préférences encore inertes, lot 4) ;
+ *   - 273 lot 4 : les pastilles vivent au-dessus (Pastilles273) ; « Élargir ma recherche »
+ *     n'apparaît QUE si la pastille ou les préférences ont réellement retiré des profils ;
  *   - « Me prévenir des nouveaux profils » (aucune alerte n'existe).
  * Une ligne dont la fonction manque (pas de lien d'invitation, rien à revoir) est masquée.
  *
@@ -32,6 +32,8 @@ export interface FinDesProfilsProps {
   onRejoindreActivite?: () => void;
   /** Ouvre la confirmation de « Revoir les profils passés ». Absent : ligne masquée. */
   onRevoir?: () => void;
+  /** 273 lot 4 — « Élargir ma recherche ». Absent (aucun profil retiré par un filtre) : masquée. */
+  onElargir?: () => void;
 }
 
 const ICONE = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
@@ -40,6 +42,7 @@ const ICONES: Record<string, React.ReactNode> = {
   membres: <svg {...ICONE}><circle cx="9" cy="8" r="3.5" /><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6" /><path d="M18 8v6M15 11h6" /></svg>,
   ami: <svg {...ICONE}><path d="M4 12l16-8-6 16-2-7z" /></svg>,
   activite: <svg {...ICONE}><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></svg>,
+  elargir: <svg {...ICONE}><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2M11 8v6M8 11h6" /></svg>,
   revoir: <svg {...ICONE}><path d="M9 14l-5-5 5-5" /><path d="M4 9h10a6 6 0 0 1 0 12h-3" /></svg>,
 };
 
@@ -52,11 +55,12 @@ interface Ligne {
   principale?: boolean;
 }
 
-export default function FinDesProfils273({ t, onInviterMembres, onInviterAmi, onRejoindreActivite, onRevoir }: FinDesProfilsProps) {
+export default function FinDesProfils273({ t, onInviterMembres, onInviterAmi, onRejoindreActivite, onRevoir, onElargir }: FinDesProfilsProps) {
   const lignes: Ligne[] = [];
   if (onInviterMembres) lignes.push({ id: 'membres', titre: t('d273_fin_membres'), sous: t('d273_fin_membres_sous'), icone: ICONES.membres, action: onInviterMembres, principale: true });
   if (onInviterAmi) lignes.push({ id: 'ami', titre: t('d273_fin_ami'), sous: t('d273_fin_ami_sous'), icone: ICONES.ami, action: onInviterAmi });
   if (onRejoindreActivite) lignes.push({ id: 'activite', titre: t('d273_fin_activite'), sous: t('d273_fin_activite_sous'), icone: ICONES.activite, action: onRejoindreActivite });
+  if (onElargir) lignes.push({ id: 'elargir', titre: t('d273_fin_elargir'), sous: t('d273_fin_elargir_sous'), icone: ICONES.elargir, action: onElargir });
   if (onRevoir) lignes.push({ id: 'revoir', titre: t('d273_fin_revoir'), sous: t('d273_fin_revoir_sous'), icone: ICONES.revoir, action: onRevoir });
 
   return (
