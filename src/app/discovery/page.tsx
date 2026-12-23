@@ -301,6 +301,10 @@ export default function DiscoveryPage() {
         setLoadingProfiles(false);
         return;
       }
+      // 273 lot 3 (D1) — tant que les drapeaux ne sont pas lus, discoveryMode vaut sa valeur par
+      // défaut et le filtre participants-only serait SAUTÉ au premier chargement. On attend : le
+      // squelette reste affiché, l'effet repart dès que flagsLoading passe à false.
+      if (flagsLoading) return;
 
       try {
         const usersRef = collection(db, 'users');
@@ -435,8 +439,10 @@ export default function DiscoveryPage() {
             visibleUsers = visibleUsers.filter((u) => eligibleUserIds.has(u.uid));
             console.log(`[Discovery] participants-only filter : ${visibleUsers.length} eligible users`);
           } catch (err) {
-            console.warn('[Discovery] participants-only filter failed (silent, all visible):', err);
-            // Fallback gracieux : si query fail, laisse passer (UX dégradée mais pas blank screen)
+            // 273 lot 3 (D1) — échec du filtre = AUCUN profil (avant : tout le monde visible).
+            // Mieux vaut l'écran de fin que des profils hors du cercle autorisé.
+            console.warn('[Discovery] participants-only filter failed (fermé, aucun profil):', err);
+            visibleUsers = [];
           }
         }
 
@@ -475,7 +481,7 @@ export default function DiscoveryPage() {
     // re-déclencher le chargement Firestore (Recommencer = vrai reload des
     // profils, pas juste reset au tableau vide fallback).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, userProfile, refreshTick]);
+  }, [user, userProfile, refreshTick, flagsLoading, discoveryMode]);
 
   // Load partners function (extracted for reuse)
   // Phase 9.5 c23 BUG V — pas de fallback DEFAULT_PARTNERS si Firestore vide.
