@@ -349,7 +349,11 @@ service cloud.firestore {
         || request.auth.uid == resource.data.fromUid
         || isAdmin()
       );
-      allow update, delete: if isAdmin();
+      allow update: if isAdmin();
+      // 273 lot 2 — « Revoir les profils passés » (écran R8) efface les passes du membre :
+      // chacun peut effacer SES passes (fromUid = lui), jamais ceux d'un autre ; l'admin garde le droit.
+      allow delete: if isAdmin()
+        || (request.auth != null && request.auth.uid == resource.data.fromUid);
     }
 
     // === ACTIVITIES (public read, partner CRUD) ===
