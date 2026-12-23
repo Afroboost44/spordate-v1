@@ -139,7 +139,11 @@ export default function PartnerWalletPage() {
             prive = ps.exists() ? (ps.data() as Record<string, unknown>) : null;
           } catch (err) {
             console.warn('[Wallet] coordonnées privées illisibles, repli', err);
-            if ((err as { code?: string })?.code === 'permission-denied') setNonRattache(true);
+            // Refus sur une fiche qui est bien la sienne = anciennes règles encore en place (transition ou retour
+            // arrière) : on garde le repli sur l'ancien champ. Le message ne vaut que pour une fiche NON rattachée.
+            const sienne = partnerId === `partner-${user.uid}` || partnerId === user.uid
+              || (data as Record<string, unknown>)?.userId === user.uid || (data as Record<string, unknown>)?.uid === user.uid;
+            if ((err as { code?: string })?.code === 'permission-denied' && !sienne) setNonRattache(true);
           }
           const ibanLu = lireAvecRepli<string>(prive, data, 'iban') || '';
           const titulaireLu = lireAvecRepli<string>(prive, data, 'ibanHolder') || '';
