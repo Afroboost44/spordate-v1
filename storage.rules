@@ -100,7 +100,15 @@ service firebase.storage {
     // Anti-spoof : auth.uid == userId pour l'écriture.
     // ========================================
     match /selfies/{userId}/{allPaths=**} {
-      allow read: if request.auth != null;
+      // 276 — Avant : `allow read: if request.auth != null` -> tout compte (inscription libre)
+      // téléchargeait le selfie d'identité de n'importe qui. Désormais : le propriétaire, ou
+      // l'admin (même preuve que isAdmin() de firestore.rules : users/{uid}.role == 'admin',
+      // lue par firestore.get inter-services). Le propriétaire passe EN PREMIER : il ne dépend
+      // jamais de l'accès inter-services. L'écran admin affiche l'URL signée (jeton) enregistrée
+      // dans users.selfieVerificationUrl, qui ne passe pas par ces règles.
+      allow read: if request.auth != null
+        && (request.auth.uid == userId
+            || firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin');
       allow write: if request.auth != null
         && request.auth.uid == userId
         && request.resource.size < 10 * 1024 * 1024

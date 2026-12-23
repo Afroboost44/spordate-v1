@@ -206,8 +206,29 @@ service cloud.firestore {
         || request.resource.data.selfieVerificationStatus == 'pending';
     }
 
+    // 276 — Profil « visible » : onboarding terminé (le seul filtre que la Découverte pose dans sa
+    // requête : where('onboardingComplete','==',true)). Avant : `allow read: if isAuth()`, et
+    // n'importe quel compte créé librement lisait TOUS les documents, profils non finis compris.
+    function champsPrivesProprietaire276() {
+      return ['selfieVerificationUrl', 'selfieVerificationSubmittedAt', 'fcmToken', 'hiddenFromUids', 'leakFlagged'];
+    }
+    function leakFlaggedNeRedescendPas276() {
+      return !('leakFlagged' in request.resource.data) || request.resource.data.leakFlagged == true;
+    }
+    function profilVisible276() {
+      return resource.data.get('onboardingComplete', false) == true;
+    }
+
     match /users/{userId} {
-      allow read: if isAuth();
+      // 276 — get : le propriétaire (y compris son document encore inexistant, lu par AuthContext
+      // à la première connexion), l'admin, ou un profil fini et non supprimé.
+      // list : l'admin, ou une requête qui filtre onboardingComplete == true (Découverte).
+      // L'ordre compte : isOwner d'abord, pour ne jamais lire `resource` d'un document absent.
+      allow get: if isAuth()
+                 && (isOwner(userId)
+                     || (profilVisible276() && resource.data.get('softDeletedAt', null) == null)
+                     || isAdmin());
+      allow list: if isAuth() && (profilVisible276() || isAdmin());
       // P0 — LA CREATION NE DOIT PAS POUVOIR OCTROYER UN PRIVILEGE.
       //
       // Cette regle etait `if isOwner(userId)`, SANS aucune contrainte de champ,
@@ -237,6 +258,21 @@ service cloud.firestore {
 
       match /preferences/{doc} {
         allow read, write: if isOwner(userId);
+      }
+
+      // 276 — Étape 2 : champs PRIVÉS sortis du document public users/{uid} (lisible par tout
+      // connecté). Lecture : propriétaire et admin (le serveur passe par l'Admin SDK).
+      // Le propriétaire n'écrit QUE ses propres réglages techniques ; bioModeration est réservé au
+      // serveur ; leakFlagged peut être posé (true) mais jamais retiré par le propriétaire.
+      match /prive/{docPrive} {
+        allow read: if isAuth() && (isOwner(userId) || isAdmin());
+        allow create: if isAuth() && isOwner(userId) && docPrive == 'compte'
+          && request.resource.data.keys().hasOnly(champsPrivesProprietaire276())
+          && leakFlaggedNeRedescendPas276();
+        allow update: if isAuth() && isOwner(userId) && docPrive == 'compte'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(champsPrivesProprietaire276())
+          && leakFlaggedNeRedescendPas276();
+        allow write: if isAdmin();
       }
     }
 
@@ -404,6 +440,29 @@ service cloud.firestore {
       allow create: if isAdmin() || (isAuth() && creationPartenaireEnAttente(partnerId));
       allow update: if isAdmin();
       allow delete: if isAdmin();
+
+      // 276 — Coordonnées PRIVÉES (téléphone, IBAN, titulaire) sorties du document public
+      // partners/{id}, lisible par TOUT LE MONDE. Lecture : le partenaire lui-même et l'admin
+      // (le serveur passe par l'Admin SDK). Écriture par le partenaire : téléphone seulement à la
+      // création (inscription) ; l'IBAN passe par /api/wallet/update-iban (serveur, validé).
+      match /prive/{docPrive} {
+        allow read: if isAuth() && (estLePartenaire276(partnerId) || isAdmin());
+        allow create: if isAuth() && docPrive == 'coordonnees'
+          && partnerId == 'partner-' + request.auth.uid
+          && request.resource.data.keys().hasOnly(['phone']);
+        allow write: if isAdmin();
+      }
+    }
+
+    // 276 — Le partenaire d'une fiche : identifiant `partner-<uid>` ou `<uid>`, champ userId/uid,
+    // ou même adresse e-mail (clé historique de rattachement, cf. partner/wallet, findPartnerDoc).
+    function estLePartenaire276(partnerId) {
+      let p = get(/databases/$(database)/documents/partners/$(partnerId)).data;
+      return partnerId == 'partner-' + request.auth.uid
+        || partnerId == request.auth.uid
+        || p.get('userId', '') == request.auth.uid
+        || p.get('uid', '') == request.auth.uid
+        || (request.auth.token.email != null && p.get('email', '') == request.auth.token.email);
     }
 
     // === PAYOUT REQUESTS (Fix #144 — in-house wallet model) ===
