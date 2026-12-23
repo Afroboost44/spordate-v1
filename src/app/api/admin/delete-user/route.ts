@@ -84,7 +84,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const counts = { likes: 0, matches: 0, chats: 0, notifications: 0, authDeleted: false, userDocDeleted: false };
+    const counts = { likes: 0, matches: 0, chats: 0, notifications: 0, docsPrives: 0, selfies: 0, authDeleted: false, userDocDeleted: false };
 
     // 1. Firebase Auth — delete (peut échouer si user n'existe plus en Auth, c'est OK)
     try {
@@ -156,6 +156,14 @@ export async function POST(request: NextRequest) {
         counts.notifications++;
       });
       await notifBatch.commit();
+    }
+
+    // 276 — données privées : users/{uid}/prive/* et selfies/{uid}/ du Storage.
+    {
+      const { effacerPriveMembre } = await import('@/lib/prive/effacer');
+      const r = await effacerPriveMembre(db, targetUid);
+      counts.docsPrives = r.docsPrives;
+      counts.selfies = r.selfies;
     }
 
     // 5. user doc lui-même (en dernier pour bien checkter avant)

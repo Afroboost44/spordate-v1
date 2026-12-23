@@ -8,6 +8,8 @@
  * PAR DÉFAUT : LECTURE SEULE. Le script compte ce qu'il ferait et n'écrit RIEN.
  *   --projet <id>          OBLIGATOIRE (aucun projet implicite).
  *   --ecrire               copie PUIS efface les champs des documents publics.
+ *   --rattacher-verifies   (avec --ecrire) pose userId sur une fiche partenaire sans rattachement SEULEMENT
+ *                          si un compte Firebase Auth porte son e-mail ET l'a vérifié. Les autres : l'admin.
  *   --revoquer-selfies     (avec --ecrire) remplace le jeton de téléchargement de chaque selfie
  *                          existant : les anciennes URL, lisibles jusqu'ici dans les profils publics,
  *                          cessent de fonctionner ; la nouvelle URL n'est écrite QUE dans prive/compte.
@@ -28,6 +30,7 @@ import { createRequire } from 'node:module';
 import { initializeApp, cert, applicationDefault } from 'firebase-admin/app';
 import { getFirestore, FieldValue, type Firestore, type DocumentData } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
+import { getAuth } from 'firebase-admin/auth';
 import {
   CHAMPS_PRIVES_PARTNERS, CHAMPS_PRIVES_USERS, DOC_PRIVE_PARTNER, DOC_PRIVE_USER, SOUS_COLLECTION_PRIVE,
 } from '../src/lib/prive/chemins';
@@ -37,9 +40,14 @@ const val = (nom: string) => { const i = args.indexOf(nom); return i >= 0 ? args
 const projet = val('--projet');
 const ECRIRE = args.includes('--ecrire');
 const REVOQUER = args.includes('--revoquer-selfies');
+const RATTACHER = args.includes('--rattacher-verifies');
 
 if (!projet || projet.startsWith('--')) {
   console.error('ARRÊT : --projet <id> est obligatoire (ex. --projet spordate-prod).');
+  process.exit(2);
+}
+if (RATTACHER && !ECRIRE) {
+  console.error('ARRÊT : --rattacher-verifies exige --ecrire.');
   process.exit(2);
 }
 if (REVOQUER && !ECRIRE) {
@@ -157,6 +165,35 @@ async function migrerCollection(
   }
 }
 
+/**
+ * Fiches partenaires que les règles 276 ne rattachent à AUCUN compte (l'e-mail ne vaut pas preuve :
+ * l'inscription est ouverte sans vérification d'adresse). Rattachement sûr proposé :
+ *   - automatique (--ecrire --rattacher-verifies) SEULEMENT si un compte Firebase Auth porte cette
+ *     adresse ET l'a vérifiée (emailVerified) ;
+ *   - sinon par l'admin (poser userId sur la fiche dans la console, après vérification humaine).
+ */
+async function rattachements() {
+  const res = { sans: 0, rattachables: 0, rattaches: 0, erreurs: 0, admin: [] as string[] };
+  const auth = getAuth();
+  const page = await db.collection('partners').get();
+  for (const d of page.docs) {
+    const data = d.data();
+    if (d.id.startsWith('partner-') || data.userId || data.uid) continue;
+    try { await auth.getUser(d.id); continue; } catch { /* l'identifiant n'est pas un compte */ }
+    res.sans++;
+    const email = typeof data.email === 'string' ? data.email.trim() : '';
+    let compte: { uid: string; emailVerified: boolean } | null = null;
+    if (email) { try { compte = await auth.getUserByEmail(email); } catch { compte = null; } }
+    if (!compte || compte.emailVerified !== true) { res.admin.push(d.id); continue; }
+    res.rattachables++;
+    if (!RATTACHER) continue;
+    try { await d.ref.update({ userId: compte.uid }); res.rattaches++; } catch (err) {
+      res.erreurs++; console.error(`  ÉCHEC rattachement partners/${d.id} : ${(err as Error).message}`);
+    }
+  }
+  return res;
+}
+
 (async () => {
   console.log(`276 — migration des champs privés — projet ${projet}${surEmulateur ? ' (ÉMULATEUR)' : ''}`);
   console.log(ECRIRE ? `MODE ÉCRITURE${REVOQUER ? ' + révocation des jetons de selfie' : ''}` : 'MODE COMPTAGE (lecture seule, rien n\'est écrit)');
@@ -169,5 +206,10 @@ async function migrerCollection(
     + (ECRIRE ? ` | écrits ${c.ecrits} | erreurs ${c.erreurs}${nom === 'users' ? ` | jetons de selfie révoqués ${c.selfiesRevoques}` : ''}` : '');
   console.log(ligne('users', u));
   console.log(ligne('partners', p));
-  process.exit(u.erreurs + p.erreurs > 0 ? 1 : 0);
+  const r = await rattachements();
+  console.log(`partners sans rattachement ${r.sans} (ni id partner-<uid>/<uid>, ni userId/uid : le partenaire ne lit PAS ses coordonnées)`
+    + ` | rattachables (compte au courriel VÉRIFIÉ) ${r.rattachables} | à rattacher par l'admin ${r.sans - r.rattachables}`
+    + (RATTACHER ? ` | rattachés ${r.rattaches} | erreurs ${r.erreurs}` : ''));
+  for (const l of r.admin) console.log(`  à l'admin : partners/${l}`);
+  process.exit(u.erreurs + p.erreurs + r.erreurs > 0 ? 1 : 0);
 })().catch((e) => { console.error('ÉCHEC', (e as Error).message); process.exit(1); });

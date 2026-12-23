@@ -172,6 +172,9 @@ export async function POST(req: NextRequest) {
                 phoneNumber: null,
                 anonymizedAt: FieldValue.serverTimestamp(),
               });
+              // 276 — données privées + selfies + anciens champs publics.
+              const { effacerPriveMembre } = await import('@/lib/prive/effacer');
+              await effacerPriveMembre(db, userDoc.id, { champsPublics: true });
             }
             usersAnonymized++;
           } catch (err) {
@@ -232,6 +235,9 @@ export async function POST(req: NextRequest) {
                 reviewCountAsReviewee: 0,
                 anonymizedAt: FieldValue.serverTimestamp(),
               });
+              // 276 — données privées + selfies + anciens champs publics.
+              const { effacerPriveMembre } = await import('@/lib/prive/effacer');
+              await effacerPriveMembre(db, userDoc.id, { champsPublics: true });
             }
             softDeletedAnonymized++;
           } catch (err) {

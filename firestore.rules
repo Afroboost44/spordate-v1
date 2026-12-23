@@ -215,6 +215,11 @@ service cloud.firestore {
     function leakFlaggedNeRedescendPas276() {
       return !('leakFlagged' in request.resource.data) || request.resource.data.leakFlagged == true;
     }
+    // Une fois vrai, leakFlagged le reste : ni false, ni effacé (deleteField), ni réécriture sans lui.
+    function leakFlaggedReste276() {
+      return resource.data.get('leakFlagged', false) != true
+        || request.resource.data.get('leakFlagged', false) == true;
+    }
     function profilVisible276() {
       return resource.data.get('onboardingComplete', false) == true;
     }
@@ -271,7 +276,8 @@ service cloud.firestore {
           && leakFlaggedNeRedescendPas276();
         allow update: if isAuth() && isOwner(userId) && docPrive == 'compte'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(champsPrivesProprietaire276())
-          && leakFlaggedNeRedescendPas276();
+          && leakFlaggedNeRedescendPas276()
+          && leakFlaggedReste276();
         allow write: if isAdmin();
       }
     }
@@ -454,15 +460,15 @@ service cloud.firestore {
       }
     }
 
-    // 276 — Le partenaire d'une fiche : identifiant `partner-<uid>` ou `<uid>`, champ userId/uid,
-    // ou même adresse e-mail (clé historique de rattachement, cf. partner/wallet, findPartnerDoc).
+    // 276 — Le partenaire d'une fiche : identifiant `partner-<uid>` ou `<uid>`, ou champ userId/uid.
+    // JAMAIS l'e-mail : l'inscription est ouverte sans vérification d'adresse, n'importe qui pourrait
+    // créer un compte avec l'e-mail d'un partenaire. Les fiches anciennes sans userId/uid sont
+    // rattachées par l'admin ou par scripts/migrer-prive-276.ts --rattacher-verifies.
     function estLePartenaire276(partnerId) {
-      let p = get(/databases/$(database)/documents/partners/$(partnerId)).data;
       return partnerId == 'partner-' + request.auth.uid
         || partnerId == request.auth.uid
-        || p.get('userId', '') == request.auth.uid
-        || p.get('uid', '') == request.auth.uid
-        || (request.auth.token.email != null && p.get('email', '') == request.auth.token.email);
+        || get(/databases/$(database)/documents/partners/$(partnerId)).data.get('userId', '') == request.auth.uid
+        || get(/databases/$(database)/documents/partners/$(partnerId)).data.get('uid', '') == request.auth.uid;
     }
 
     // === PAYOUT REQUESTS (Fix #144 — in-house wallet model) ===

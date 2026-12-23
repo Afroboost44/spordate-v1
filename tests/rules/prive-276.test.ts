@@ -139,8 +139,9 @@ async function main() {
   await cas('compte neuf crée son prive/compte (premier fcmToken)', 'autorisé', () => setDoc(doc(fs(inconnu.firestore()), 'users', INCONNU, 'prive', 'compte'), { fcmToken: 't' }, { merge: true }));
   const pP = (await getDoc(doc(fs(partP.firestore()), 'partners', P, 'prive', 'coordonnees'))).data() || {};
   verifier('partenaire P (partner-<uid>) lit son IBAN au nouvel endroit', pP.iban === 'CH9300762011623852957' && pP.phone === '+41 00 000 00 01');
-  const pE = (await getDoc(doc(fs(partE.firestore()), 'partners', E, 'prive', 'coordonnees'))).data() || {};
-  verifier('partenaire rattaché par e-mail lit son IBAN (page Portefeuille)', pE.iban === 'CH5604835012345678009');
+  // Revue 276 : l'e-mail (non vérifié) ne prouve rien — une fiche ancienne sans userId/uid n'est lisible
+  // qu'après rattachement (admin, ou script --rattacher-verifies) ; l'écran dit « contacte l'administrateur ».
+  await cas('fiche rattachée par le seul e-mail : IBAN refusé', 'refusé', () => getDoc(doc(fs(partE.firestore()), 'partners', E, 'prive', 'coordonnees')));
   await cas('admin lit les coordonnées privées (admin/manage)', 'autorisé', () => getDoc(doc(fs(admin.firestore()), 'partners', P, 'prive', 'coordonnees')));
   await cas('inscription partenaire : crée son prive avec le téléphone', 'autorisé', () => setDoc(doc(fs(partQ.firestore()), 'partners', Q, 'prive', 'coordonnees'), { phone: '+41 00 000 00 02' }));
   await cas('partenaire NE PEUT PAS écrire son IBAN directement (route serveur)', 'refusé', () => setDoc(doc(fs(partQ.firestore()), 'partners', Q, 'prive', 'coordonnees'), { iban: 'CH00' }, { merge: true }));

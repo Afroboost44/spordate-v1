@@ -1,5 +1,6 @@
 import { db, isFirebaseConfigured } from './firebase';
-import { doc, setDoc, getDoc, query, collection, where, getDocs, addDoc, updateDoc, increment, deleteDoc } from 'firebase/firestore';
+import { supprimerFichePartenaire } from '@/lib/prive/client';
+import { doc, setDoc, getDoc, query, collection, where, getDocs, addDoc, updateDoc, increment } from 'firebase/firestore';
 
 // Types
 export interface UserProfile {
@@ -426,7 +427,8 @@ export async function deletePartner(partnerId: string): Promise<void> {
   // Try Firestore
   if (isFirebaseConfigured && db) {
     try {
-      await deleteDoc(doc(db, 'partners', partnerId));
+      // 276 — la fiche ET ses coordonnées privées (téléphone, IBAN), en un seul lot.
+      await supprimerFichePartenaire(db, partnerId);
     } catch (error) {
       console.error('[Firestore] Error deleting partner:', error);
     }

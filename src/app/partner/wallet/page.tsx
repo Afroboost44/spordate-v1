@@ -64,6 +64,9 @@ export default function PartnerWalletPage() {
   const [iban, setIban] = useState('');
   const [ibanHolder, setIbanHolder] = useState('');
   const [savingIban, setSavingIban] = useState(false);
+  // 276 — fiche trouvée (par l'e-mail) mais NON rattachée à ce compte (ni partner-<uid>, ni userId/uid) :
+  // les règles refusent ses coordonnées privées. On le dit au lieu d'afficher un formulaire qui échouerait.
+  const [nonRattache, setNonRattache] = useState(false);
   const [requestingPayout, setRequestingPayout] = useState(false);
 
   // TVA Suisse — settings paramétrables admin (default OFF). Quand activée,
@@ -136,6 +139,7 @@ export default function PartnerWalletPage() {
             prive = ps.exists() ? (ps.data() as Record<string, unknown>) : null;
           } catch (err) {
             console.warn('[Wallet] coordonnées privées illisibles, repli', err);
+            if ((err as { code?: string })?.code === 'permission-denied') setNonRattache(true);
           }
           const ibanLu = lireAvecRepli<string>(prive, data, 'iban') || '';
           const titulaireLu = lireAvecRepli<string>(prive, data, 'ibanHolder') || '';
@@ -301,6 +305,11 @@ export default function PartnerWalletPage() {
             </div>
           </div>
 
+          {nonRattache ? (
+            <div data-testid="wallet-non-rattache" className="p-4 bg-white/5 border border-white/10 rounded-xl">
+              <p className="text-sm text-white/70 font-light">{t('partner_wallet_non_rattache')}</p>
+            </div>
+          ) : (<>
           {hasIban && (
             <div className="flex items-center gap-3 p-4 bg-green-500/5 border border-green-500/10 rounded-xl">
               <CheckCircle className="h-5 w-5 text-green-400 flex-shrink-0" />
@@ -343,6 +352,7 @@ export default function PartnerWalletPage() {
               {hasIban ? t('partner_wallet_update_iban_btn') : t('partner_wallet_save_iban_btn')}
             </Button>
           </div>
+          </>)}
         </div>
 
         {/* Withdrawal card */}

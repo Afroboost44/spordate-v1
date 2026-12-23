@@ -15,10 +15,11 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { db, auth, isFirebaseConfigured } from "@/lib/firebase";
 import {
-  collection, query, getDocs, getDoc, doc, updateDoc, deleteDoc, setDoc, addDoc,
+  collection, query, getDocs, getDoc, doc, updateDoc, setDoc, addDoc,
   serverTimestamp, orderBy, limit, where, increment
 } from 'firebase/firestore';
 import { lireAvecRepli } from '@/lib/prive/chemins';
+import { supprimerFichePartenaire } from '@/lib/prive/client';
 import { useToast } from "@/hooks/use-toast";
 import { AdminPricingSection } from "@/components/admin/AdminPricingSection";
 import { AdminSelfieReviewSection } from "@/components/admin/AdminSelfieReviewSection";
@@ -496,7 +497,8 @@ export default function AdminManagePage() {
       `Action irréversible côté partner doc. Continuer ?`
     )) return;
     try {
-      await deleteDoc(doc(db, 'partners', pid));
+      // 276 — la fiche ET ses coordonnées privées (téléphone, IBAN), en un seul lot.
+      await supprimerFichePartenaire(db, pid);
       setPartners(partners.filter(p => p.partnerId !== pid));
       toast({ title: 'Partenaire supprimé', description: name });
     } catch (err) {
