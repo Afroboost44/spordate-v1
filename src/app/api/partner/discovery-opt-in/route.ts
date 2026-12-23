@@ -64,21 +64,19 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'partner-not-found' }, { status: 404 });
       }
       partnerId = body.partnerId;
-    } else if (userEmail) {
-      const q = await db
-        .collection('partners')
-        .where('email', '==', userEmail)
-        .limit(1)
-        .get();
-      if (q.empty) {
+    } else {
+      // 276 — la fiche de CE compte : partner-<uid>, <uid>, ou l'adresse du compte d'après Firebase Auth ET
+      // VÉRIFIÉE. Jamais users/{uid}.email, que le propriétaire écrit librement (un inconnu y recopiait l'adresse
+      // d'un partenaire et basculait sa fiche).
+      const { trouverFichePartenaire, emailDuCompte } = await import('@/lib/partner/acces');
+      const fiche = await trouverFichePartenaire(db, uid, emailDuCompte).catch(() => null);
+      if (!fiche?.docId) {
         return NextResponse.json(
-          { error: 'partner-not-found', detail: 'no partner doc matched user email' },
+          { error: 'partner-not-found', detail: 'aucune fiche partenaire rattachée à ce compte' },
           { status: 404 },
         );
       }
-      partnerId = q.docs[0].id;
-    } else {
-      return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+      partnerId = String(fiche.docId);
     }
 
     const { Timestamp, FieldValue } = await import('firebase-admin/firestore');

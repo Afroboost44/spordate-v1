@@ -33,16 +33,15 @@ export async function findPartnerDoc(db: any, partnerId: string): Promise<string
   const prefixed = await db.collection('partners').doc(prefixedId).get();
   if (prefixed.exists) return prefixedId;
 
-  // 3. Email fallback
-  const userSnap = await db.collection('users').doc(partnerId).get();
-  const userEmail = userSnap.exists ? (userSnap.data()?.email as string | undefined) : undefined;
-  if (userEmail) {
-    const q = await db
-      .collection('partners')
-      .where('email', '==', userEmail)
-      .limit(1)
-      .get();
-    if (!q.empty) return q.docs[0].id as string;
+  // 3. 276 — Repli par l'adresse : celle du compte d'après Firebase Auth ET VÉRIFIÉE, jamais users/{uid}.email
+  // (écrit librement par le propriétaire : un inconnu y recopiait l'adresse d'un partenaire et le webhook Stripe
+  // créditait alors la fiche de ce partenaire). Fiche refusée si elle est rattachée à un autre compte.
+  try {
+    const { trouverFichePartenaire, emailDuCompte } = await import('@/lib/partner/acces');
+    const fiche = await trouverFichePartenaire(db, partnerId, emailDuCompte);
+    if (fiche?.docId) return String(fiche.docId);
+  } catch {
+    /* compte inconnu de Firebase Auth : pas de liaison par l'adresse */
   }
 
   return null;

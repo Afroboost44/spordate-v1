@@ -56,11 +56,13 @@ export async function trouverFichePartenaire(db: any, uid: string, lireEmail: (u
   if (trouvees.size !== 1) return null;                          // aucune, ou ambiguë : pas de décision par défaut
   const d = [...trouvees.values()][0];
   if (String(d.id).startsWith('partner-') && d.id !== `partner-${uid}`) return null;   // la fiche d'un autre compte
+  const lien = d.data() || {};                                                          // 276 : rattachée à un AUTRE compte
+  if ((lien.userId && lien.userId !== uid) || (lien.uid && lien.uid !== uid)) return null;
   return { ...(d.data() || {}), docId: d.id };
 }
 
 /** L'adresse du compte d'après Firebase Authentication (jamais d'après un document), et si elle est vérifiée. */
-async function emailDuCompte(uid: string): Promise<AdresseDuCompte> {
+export async function emailDuCompte(uid: string): Promise<AdresseDuCompte> {
   const compte = await (await getAdminAuth()).getUser(uid);
   return { email: compte?.email ? String(compte.email) : null, verifiee: compte?.emailVerified === true };
 }

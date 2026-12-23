@@ -98,17 +98,15 @@ async function findPartnerDoc(partnerId: string, db: any): Promise<any | null> {
   const prefixedSnap = await db.collection('partners').doc(`partner-${partnerId}`).get();
   if (prefixedSnap.exists) return prefixedSnap;
 
-  // 3. Email fallback : users/{partnerId}.email → partners where email == X
-  // Couvre les cas edge où le Partner doc id ne suit aucune des 2 conventions.
-  const userSnap = await db.collection('users').doc(partnerId).get();
-  const userEmail = userSnap.exists ? (userSnap.data()?.email as string | undefined) : undefined;
-  if (userEmail) {
-    const q = await db
-      .collection('partners')
-      .where('email', '==', userEmail)
-      .limit(1)
-      .get();
-    if (!q.empty) return q.docs[0];
+  // 3. 276 — Repli par l'adresse : celle du compte d'après Firebase Auth ET VÉRIFIÉE, jamais users/{uid}.email
+  // (écrit librement par le propriétaire : un inconnu y recopiait l'adresse d'un partenaire et le paiement partait
+  // vers le compte Stripe de ce partenaire). Fiche refusée si elle est rattachée à un autre compte.
+  try {
+    const { trouverFichePartenaire, emailDuCompte } = await import('@/lib/partner/acces');
+    const fiche = await trouverFichePartenaire(db, partnerId, emailDuCompte);
+    if (fiche?.docId) return await db.collection('partners').doc(String(fiche.docId)).get();
+  } catch {
+    /* compte inconnu de Firebase Auth : pas de liaison par l'adresse */
   }
 
   return null;
