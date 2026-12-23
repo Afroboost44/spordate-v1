@@ -110,6 +110,12 @@ import { useFeatureFlags } from '@/lib/site/useFeatureFlags';
 import BackButton from '@/components/BackButton';
 import ProfileActions from '@/components/ProfileActions';
 import { enEspaceMembre, duoDisponible } from '@/lib/duo259/espace';
+// 273 lot 2 — écran R8 « fin des profils » (à la place de la dernière carte grisée) et glissé
+// de la carte : gauche = Je passe, droite = J'aime, mêmes fonctions que les boutons ✕ / ♥.
+import FinDesProfils273 from '@/components/discovery/FinDesProfils273';
+import { useGlisserCarte273 } from '@/lib/discovery/useGlisserCarte273';
+import { styleCarte, intensiteBouton } from '@/lib/discovery/glisser273';
+import { performShare } from '@/lib/share/shareHelper';
 
 // Revenue storage key for admin sync (kept for backward compatibility)
 const TICKETS_STORAGE_KEY = 'spordate_tickets';
@@ -1811,6 +1817,28 @@ END:VCALENDAR`;
   const finDePile = vueDiscovery.showEndBanner;
   /** Pass / Like / Chat direct ont déjà été consommés sur cette carte. */
   const actionsConsommees = vueDiscovery.actionsDisabled;
+  // 273 lot 2 — le glissé. Fermé exactement quand les boutons le sont (actionsConsommees) ;
+  // la clé du profil fait revenir la nouvelle carte au centre.
+  const glisse = useGlisserCarte273({
+    bloque: actionsConsommees || !currentProfile,
+    cle: String((currentProfile as any)?.firestoreUid || (currentProfile as any)?.id || ''),
+    onLike: handleLike,
+    onPass: handlePass,
+  });
+  const styleGlisse = styleCarte(glisse.dx, glisse.phase, glisse.reduit);
+  // 273 lot 2 — « Inviter un ami » (R8) : le lien de parrainage EXISTANT (users.referralCode,
+  // posé par le serveur). Pas de code = pas de ligne (rien d'affiché qui ne marche pas).
+  const codeInvitation273 = typeof (userProfile as any)?.referralCode === 'string' && (userProfile as any).referralCode.trim()
+    ? String((userProfile as any).referralCode).trim()
+    : '';
+  const inviterUnAmi273 = async () => {
+    if (!codeInvitation273 || typeof window === 'undefined') return;
+    const base = (process.env.NEXT_PUBLIC_BASE_PATH || '').replace(/\/+$/, '');
+    const url = `${window.location.origin}${base}/signup?ref=${encodeURIComponent(codeInvitation273)}`;
+    const r = await performShare({ navigatorObj: navigator, payload: { title: 'SporDate', text: t('d273_fin_texte'), url } });
+    if (r === 'copied') toast({ title: t('d273_fin_lien_copie') });
+    if (r === 'unsupported') toast({ title: t('d273_fin_lien_indispo') });
+  };
   const profileImage = discoveryImages.find(img => img.id === currentProfile?.imageId);
   const hasTicket = currentProfile && confirmedTickets.includes(currentProfile.id);
 
@@ -1912,7 +1940,7 @@ END:VCALENDAR`;
   }, [realActivities, elementsAfroboost, boostedPartnerIds, boostedActivityIds]);
 
   return (
-    <div className={`d218 ${currentProfile ? '' : 'min-h-[calc(100vh-4rem)]'}`} data-testid="discovery-d218">
+    <div className={`d218 ${currentProfile && !finDePile ? '' : 'min-h-[calc(100vh-4rem)]'}`} data-testid="discovery-d218">
       {/* 241 — nouveau design 218 : titre de page (Newsreader) + « Où pratiquer ? » en pilule
           secondaire. BUG #10 — le bouton ouvre toujours le modal des activités boostées par ville.
           257 — avec une carte à l'écran, la maquette n'a pas cette ligne : le titre est dans
@@ -1933,7 +1961,7 @@ END:VCALENDAR`;
           )}
         </button>
       </div>}
-      {currentProfile ? (
+      {currentProfile && !finDePile ? (
         /* 257 — MAQUETTE 10 « Rencontre » (validée par le coach le 22/12 à 19:09) : une carte qui
            remplit l'écran entre l'en-tête et la barre du bas ; le nom au bas de la photo ; ✕ et cœur
            centrés DANS la carte, donc toujours AU-DESSUS de la barre (jamais cachés), à 390 comme à
@@ -1945,7 +1973,13 @@ END:VCALENDAR`;
           data-testid="discovery-257"
         >
           <div className="flex-1 min-h-0 flex justify-center">
-            <div className="relative h-full w-full md:w-auto md:aspect-[3/4] max-w-full rounded-[20px] bg-[color:var(--sv-carte-2)] overflow-hidden" data-testid="discovery-carte">
+            <div
+              className="relative h-full w-full md:w-auto md:aspect-[3/4] max-w-full rounded-[20px] bg-[color:var(--sv-carte-2)] overflow-hidden select-none"
+              data-testid="discovery-carte"
+              data-glisse={glisse.phase}
+              style={{ transform: styleGlisse.transform, transition: styleGlisse.transition, touchAction: 'pan-y', willChange: glisse.phase === 'repos' ? undefined : 'transform' }}
+              {...glisse.gestes}
+            >
               {/* Image / placeholder / initial — wrapped in Link if profileHref */}
               {profileHref ? (
                 <Link
@@ -2021,31 +2055,6 @@ END:VCALENDAR`;
                 </Menu257>
               </div>
 
-              {/* LOT R1 — Bandeau de fin de pile. Discret, posé sur le BAS de la
-                  photo (au-dessus du nom, sous le visage), non bloquant
-                  (pointer-events-none) : la carte, ses infos et « Réserver »
-                  restent entiers. Il remplace l'ancienne page noire.
-                  Texte volontairement HONNÊTE : aucune notification « nouveau
-                  profil » n'existe aujourd'hui, on ne promet donc pas d'alerte. */}
-              {finDePile && (
-                <div
-                  className="absolute left-3 right-3 bottom-[150px] z-20 pointer-events-none flex justify-center"
-                  data-testid="discovery-fin-de-pile-bandeau"
-                >
-                  <div className="w-full max-w-sm rounded-2xl bg-[rgb(10_10_11/0.82)] backdrop-blur-md border border-[color:var(--sv-filet-fort)] px-4 py-2.5">
-                    <p className="flex items-start gap-2 text-[13px] leading-snug font-light text-white break-words">
-                      <Info className="h-4 w-4 mt-0.5 shrink-0 text-[color:var(--sv-gris)]" />
-                      <span className="min-w-0">
-                        <span className="block">{t('discovery_end_banner_title')}</span>
-                        <span className="block text-white/55 text-[11px] mt-0.5">
-                          {t('discovery_end_banner_text')}
-                        </span>
-                      </span>
-                    </p>
-                  </div>
-                </div>
-              )}
-
               {/* Nom, âge et « ville · sports » (vraies données), au-dessus des deux boutons.
                   BUG #18 — le nom mène à la fiche ; BUG #84 — badge « vérifié ». */}
               <div className="absolute left-4 right-4 bottom-[84px] z-10 min-w-0" data-testid="discovery-identite">
@@ -2076,7 +2085,8 @@ END:VCALENDAR`;
               {/* ✕ et cœur, centrés au bas de la carte (maquette). BUG #25 — ✕ = handlePass (persisté). */}
               <div className="absolute left-0 right-0 bottom-4 z-20 flex justify-center gap-[18px]" data-testid="discovery-actions">
                 <button
-                  onClick={handlePass}
+                  onClick={() => { void glisse.partir('pass'); }}
+                  style={{ transform: `scale(${(1 + 0.12 * intensiteBouton(glisse.dx, 'pass')).toFixed(3)})` }}
                   disabled={actionsConsommees}
                   aria-disabled={actionsConsommees}
                   aria-label={t('d218_decouverte_passer')}
@@ -2086,7 +2096,8 @@ END:VCALENDAR`;
                   <Icone218 nom="croix" taille={22} trait={1.8} />
                 </button>
                 <button
-                  onClick={handleLike}
+                  onClick={() => { void glisse.partir('like'); }}
+                  style={{ transform: `scale(${(1 + 0.12 * intensiteBouton(glisse.dx, 'like')).toFixed(3)})` }}
                   disabled={actionsConsommees}
                   aria-disabled={actionsConsommees}
                   aria-label={t('d218_decouverte_like')}
@@ -2118,6 +2129,17 @@ END:VCALENDAR`;
             </button>
           </div>
         </div>
+      ) : finDePile ? (
+        /* 273 lot 2 — MAQUETTE R8 « Fin des profils » (validée par le coach le 23/12). Elle remplace
+           la dernière carte grisée : aucun ✕ / ♥ rouvert sur un profil déjà consommé, seulement
+           des sorties. « Revoir les profils passés » passe TOUJOURS par la confirmation. */
+        <FinDesProfils273
+          t={t}
+          onInviterMembres={user ? () => { router.push('/profile/contacts'); } : undefined}
+          onInviterAmi={codeInvitation273 ? () => { void inviterUnAmi273(); } : undefined}
+          onRejoindreActivite={() => { if (espaceMembre259) router.push('/reserver'); else router.push('/activities'); }}
+          onRevoir={lastSeenProfile || finDePile ? () => { setConfirmerReprise(true); } : undefined}
+        />
       ) : loadingProfiles || repliEnCours ? (
         /* LOT R1 — Chargement / résolution du repli : on ne montre AUCUN
            message tant qu'on ne sait pas s'il existe une dernière carte.

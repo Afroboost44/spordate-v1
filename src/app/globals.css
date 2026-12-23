@@ -307,3 +307,16 @@ video[controlslist*="nofullscreen"]::-webkit-media-controls-overflow-menu-button
 .d218-r259 a:focus-visible, .d218-r259 button:focus-visible, .d218-r259 input:focus-visible { outline: 2px solid var(--sv-violet); outline-offset: 2px; }
 .d218-r259 .r259-cible { position: relative; }
 .d218-r259 .r259-cible::after { content: ''; position: absolute; inset: -4px; }
+
+/* 273 lot 2 — animations de l'écran R8 « fin des profils » : arrivée douce, halo, cœur qui bat,
+   icône qui rebondit au toucher. Mêmes jetons que la planche 218 (aucune nouvelle couleur) ;
+   tout est coupé quand le téléphone demande de réduire les animations. */
+@keyframes d273-arrivee { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes d273-halo { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--sv-violet) 45%, transparent); } 70% { box-shadow: 0 0 0 14px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@keyframes d273-battement { 0%, 100% { transform: scale(1); } 14% { transform: scale(1.18); } 28% { transform: scale(1); } 42% { transform: scale(1.12); } 70% { transform: scale(1); } }
+.d273-arrivee { animation: d273-arrivee 420ms cubic-bezier(.2,.8,.2,1) both; }
+.d273-halo { animation: d273-halo 2.4s ease-out infinite; }
+.d273-coeur { animation: d273-battement 2.4s ease-in-out infinite; transform-origin: center; }
+.d273-icone svg { transition: transform .18s cubic-bezier(.2,.8,.2,1); }
+.d273-ligne:active .d273-icone svg, .d273-ligne:hover .d273-icone svg { transform: scale(1.15); }
+@media (prefers-reduced-motion: reduce) { .d273-arrivee, .d273-halo, .d273-coeur { animation: none; } .d273-icone svg { transition: none; } }

@@ -204,11 +204,11 @@ section('D/E — les actions consommées sont verrouillées');
   vrai(
     'D3. bouton Pass désactivé en fin de pile',
     /data-testid="discovery-action-pass"/.test(SOURCE_PAGE) &&
-      /onClick=\{handlePass\}\s*\n\s*disabled=\{actionsConsommees\}/.test(SOURCE_PAGE),
+      /onClick=\{\(\) => \{ void glisse\.partir\('pass'\); \}\}\s*\n[^\n]*\n\s*disabled=\{actionsConsommees\}/.test(SOURCE_PAGE),
   );
   vrai(
     'E2. bouton Like désactivé en fin de pile',
-    /onClick=\{handleLike\}\s*\n\s*disabled=\{actionsConsommees\}/.test(SOURCE_PAGE),
+    /onClick=\{\(\) => \{ void glisse\.partir\('like'\); \}\}\s*\n[^\n]*\n\s*disabled=\{actionsConsommees\}/.test(SOURCE_PAGE),
   );
   vrai(
     'E3. bouton Chat direct désactivé en fin de pile',
@@ -339,37 +339,20 @@ section('Parcours — « Revoir les profils passés » retiré, resetProfiles() 
 // =====================================================================
 // J — mobile : photo dominante, message compact, aucun débordement
 // =====================================================================
-section('J — mobile : bandeau compact, aucun débordement horizontal');
+section('J — fin de pile : écran R8 « Fin des profils » (273 lot 2, décision du coach 23/12)');
 {
-  const bandeau = SOURCE_PAGE.match(
-    /data-testid="discovery-fin-de-pile-bandeau"[\s\S]{0,900}?<\/div>\s*<\/div>\s*\)\}/,
-  );
-  vrai('J1. bandeau présent dans le JSX', bandeau !== null);
-  const bloc = bandeau ? bandeau[0] : '';
-  const ancrage = SOURCE_PAGE.match(/className="[^"]*"\s*\n\s*data-testid="discovery-fin-de-pile-bandeau"/);
-  const classesAncrage = ancrage ? ancrage[0] : '';
-  vrai(
-    'J2. largeur fluide (left/right), jamais une largeur fixe en pixels',
-    classesAncrage.includes('left-3') && classesAncrage.includes('right-3') && !/w-\[\d+px\]/.test(classesAncrage),
-  );
-  vrai('J3. bandeau borné en largeur (max-w-sm) → pas d\'étirement desktop', bloc.includes('max-w-sm'));
-  vrai('J4. non bloquant : pointer-events-none', classesAncrage.includes('pointer-events-none'));
-  vrai(
-    'J5. posé sur le BAS de la photo (pas sur le visage, pas en plein écran)',
-    classesAncrage.includes('bottom-28') && classesAncrage.includes('absolute'),
-  );
-  vrai('J6. texte compact (13px) et coupé proprement', bloc.includes('text-[13px]') && bloc.includes('break-words'));
-  vrai(
-    'J7. la carte n\'est PAS remplacée par un fond noir plein écran',
-    !/finDePile\s*\?\s*\(/.test(SOURCE_PAGE),
-  );
-  vrai(
-    'J8. le bandeau vit DANS la zone photo (donc la photo reste dominante)',
-    SOURCE_PAGE.indexOf('data-testid="discovery-fin-de-pile-bandeau"') >
-      SOURCE_PAGE.indexOf('=== PHOTO ZONE ===') &&
-      SOURCE_PAGE.indexOf('data-testid="discovery-fin-de-pile-bandeau"') <
-        SOURCE_PAGE.indexOf('=== INFO ZONE ==='),
-  );
+  // 273 lot 2 — le bandeau R1 posé sur la dernière carte grisée laissait l'utilisateur SANS
+  // sortie (audit 273 : « on ne peut plus swiper »). Le coach a validé la maquette R8 : en fin
+  // de pile, la carte consommée est remplacée par un écran de sorties. Ces contrôles
+  // remplacent les anciens J1-J8 (bandeau sur la photo), devenus sans objet.
+  vrai('J1. plus de bandeau posé sur la photo', !SOURCE_PAGE.includes('data-testid="discovery-fin-de-pile-bandeau"'));
+  vrai('J2. la carte n\'est affichée que hors fin de pile', /\{currentProfile && !finDePile \? \(/.test(SOURCE_PAGE));
+  vrai('J3. la fin de pile affiche l\'écran R8', /\) : finDePile \? \(\s*\n[\s\S]{0,600}?<FinDesProfils273/.test(SOURCE_PAGE));
+  const r8 = SOURCE_PAGE.slice(SOURCE_PAGE.indexOf('<FinDesProfils273'), SOURCE_PAGE.indexOf('<FinDesProfils273') + 900);
+  vrai('J4. aucun ✕ / ♥ rouvert dans R8 (aucun handlePass / handleLike / partir)', !/handlePass|handleLike|partir\(/.test(r8));
+  vrai('J5. « Revoir » passe par la confirmation, jamais resetProfiles en direct', /setConfirmerReprise\(true\)/.test(r8) && !/resetProfiles/.test(r8));
+  vrai('J6. la confirmation existante reste branchée sur resetProfiles', SOURCE_PAGE.includes('data-testid="discovery-revoir-confirmer"') && SOURCE_PAGE.includes('void resetProfiles();'));
+  vrai('J7. les handlers gardent leur verrou même si on les appelait', (SOURCE_PAGE.match(/if \(actionsConsommees\) return;/g) || []).length >= 3);
 }
 
 // =====================================================================

@@ -32,7 +32,7 @@ v('B4 ✕ sur fond encre au filet', /discovery-action-pass"[\s\S]{0,200}bg-\[col
 v('B5 nom + âge réels, « ville · sports » réels', /currentProfile\.name\}\{typeof \(currentProfile as any\)\.age === 'number'/.test(carte) && /sportsReels/.test(carte) && /(computeAge\(user\.birthDate|agePublic\(user)/.test(page));
 v('B6 259 (R1) : sous la carte, « Réserver un cours » + « Où pratiquer ? », traduits fr/en/de', /t\('r259_reserver_cours'\)/.test(sousCarte) && /t\('discovery_where_to_practice'\)/.test(sousCarte) && (trad.match(/r259_reserver_cours:/g) || []).length === 3);
 v('B7 rien n’est retiré : chat direct dans le « ⋯ » ; Réserver et Où pratiquer sous la carte, câblés comme avant hors espace membre', carte.includes('discovery-action-chat') && /handleDirectChat\(\)/.test(carte) && !carte.includes('discovery-points-reserver') && ['discovery-points-reserver', 'discovery-points-lieux'].every((x) => sousCarte.includes(x)) && /handleBookSession\(\)/.test(sousCarte) && /setShowWherePracticeModal\(true\)/.test(sousCarte) && /router\.push\(`\/reserver/.test(sousCarte) && /router\.push\('\/lieux'\)/.test(sousCarte));
-v('B8 portrait 3:4 sur ordinateur (pas de photo écrasée à 1280)', /md:w-auto md:aspect-\[3\/4\][^"]*" data-testid="discovery-carte"/.test(page));
+v('B8 portrait 3:4 sur ordinateur (pas de photo écrasée à 1280)', /md:w-auto md:aspect-\[3\/4\][^"]*"\s*\n?\s*data-testid="discovery-carte"/.test(page));
 
 // C — la barre du bas : 4 onglets centrés, actif en violet, la même partout
 const o = ongletsBarre({ integre: true, connecte: true });
