@@ -31,5 +31,10 @@ v('B2 domaine autonome : rien d’imposé (thème Firestore, comme avant)', coul
 const lire = (p: string) => readFileSync(join(SRC, p), 'utf8');
 v('B3 le thème du serveur passe par la couleur imposée', /couleurImposee\(\) \|\| await getCachedPrimaryColor\(\)/.test(lire('lib/theme/server.ts')));
 v('B4 le thème du navigateur ne relit pas Firestore en mode intégré', /const imposee = couleurImposee\(\);\s*if \(imposee\) \{ applyAccentColor\(imposee\); return; \}/.test(lire('components/ThemeProvider.tsx')));
+// 271 (retour Cowork 22:57, règle du coach : JAMAIS de nouvelle couleur) : ni #7A2FA8, ni orange ajouté pour la salsa.
+v('C1 aucune teinte #7A2FA8 dans les écrans', !fichiers.some((f) => /#7a2fa8/i.test(readFileSync(f, 'utf8'))));
+v('C2 salsa : couleur de la charte (accent / violet), pas d’orange', /salsa:[^\n]*color: 'from-accent to-purple-600'/.test(lire('types/firestore.ts')));
+v('C3 palettes admin : seulement des teintes déjà présentes (#A19E98 gris de la charte, #B04FE0 violet de l’espace)',
+  /'var\(--accent-color\)', '#A19E98', '#9C27B0'/.test(lire('app/admin/revenue/page.tsx')) && /'var\(--accent-color\)', '#B04FE0', '#7B1FA2'/.test(lire('app/admin/manage/page.tsx')));
 console.log(`\n${ok} PASS · ${ko} FAIL`);
 process.exit(ko ? 1 : 0);

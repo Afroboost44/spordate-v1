@@ -296,7 +296,7 @@ export const DANCE_ACTIVITIES: Record<DanceCategory, { label: string; emoji: str
   zumba:          { label: 'Zumba',            emoji: '💃', color: 'from-accent to-purple-700',     description: 'Danse latine, fitness fun et rythmes entraînants' },
   afro_dance:     { label: 'Afro Dance',       emoji: '🥁', color: 'from-amber-500 to-orange-600',  description: 'Mouvements africains authentiques, expression libre' },
   dance_fitness:  { label: 'Dance Fitness',    emoji: '⚡', color: 'from-violet-500 to-purple-600', description: 'Cardio dansé, sculpte ton corps en t\'éclatant' },
-  salsa:          { label: 'Salsa',            emoji: '🌶️', color: 'from-red-500 to-orange-600',      description: 'Rythmes latins, connexion et passion' },
+  salsa:          { label: 'Salsa',            emoji: '🌶️', color: 'from-accent to-purple-600',      description: 'Rythmes latins, connexion et passion' },
   bachata:        { label: 'Bachata',          emoji: '🎶', color: 'from-purple-500 to-accent',  description: 'Sensualité et douceur, danse à deux' },
   hiphop:         { label: 'Hip-Hop',          emoji: '🎤', color: 'from-slate-600 to-zinc-800',    description: 'Grooves urbains, freestyle et attitude' },
   dance_workout:  { label: 'Dance Workout',    emoji: '💪', color: 'from-emerald-500 to-teal-600',  description: 'Entraînement complet en mode danse' },

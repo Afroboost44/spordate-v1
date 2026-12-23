@@ -40,7 +40,7 @@ interface DailyRevenue {
   count: number;
 }
 
-const COLORS = ['var(--accent-color)', '#7A2FA8', '#9C27B0', '#7B1FA2', '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0'];
+const COLORS = ['var(--accent-color)', '#A19E98', '#9C27B0', '#7B1FA2', '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0'];
 
 function formatCHF(amount: number): string {
   return (amount / 100).toFixed(2) + ' CHF';

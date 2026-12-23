@@ -1582,7 +1582,7 @@ export default function AdminManagePage() {
                   <input type="color" value={siteConfig.primaryColor} onChange={e => updateSite('primaryColor', e.target.value)} className="w-12 h-12 rounded-lg border border-white/10 bg-transparent cursor-pointer" />
                   <Input value={siteConfig.primaryColor} onChange={e => updateSite('primaryColor', e.target.value)} className="bg-black border-white/15 h-11 text-white font-mono w-32" />
                   <div className="flex gap-2">
-                    {['var(--accent-color)', '#7A2FA8', '#7B1FA2', '#FF6B35', '#00BCD4', '#4CAF50'].map(c => (
+                    {['var(--accent-color)', '#B04FE0', '#7B1FA2', '#FF6B35', '#00BCD4', '#4CAF50'].map(c => (
                       <button key={c} onClick={() => updateSite('primaryColor', c)} className="w-8 h-8 rounded-lg border border-white/10 hover:scale-110 transition" style={{ backgroundColor: c }} />
                     ))}
                   </div>
