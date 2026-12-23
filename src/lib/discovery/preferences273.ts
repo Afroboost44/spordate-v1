@@ -9,8 +9,12 @@
  *   - genre    : `interestedIn` 'male' | 'female' garde seulement ce genre ; 'both' ou absent : tous ;
  *   - âge      : `ageRange` (18-99 = aucun filtre). Âge inconnu (date de naissance laissée « Plus
  *                tard », 274) : le profil est GARDÉ — on ne le punit pas d'une information manquante.
+ *   - pays / région (consigne 299) : codes ISO 3166-1 / 3166-2 (`countryCode`, `regionCode` du profil,
+ *                préférences du même nom). Profil SANS pays ou SANS région : GARDÉ (comme l'âge inconnu).
+ *                Ancien champ `canton` (texte, cantons suisses) : lu comme Suisse + canton s'il est valide.
  * Non branchés ici (et donc jamais promis à l'écran) : distance (aucune coordonnée sur les
- * profils), pays, quartier, religion, origines, options Premium.
+ * profils, retirée de /preferences), quartier, origines, options Premium. Religion : ABANDONNÉE
+ * (donnée sensible, décision du coach 23/12) — jamais lue.
  *
  * Le compte des exclus sert à « Élargir ma recherche » (R8) : la ligne n'apparaît que si un de
  * ces filtres a réellement retiré quelqu'un.
@@ -36,11 +40,40 @@ export function normaliserIntentions273(x: unknown): Intention273[] {
 export interface PreferencesDecouverte273 {
   interestedIn?: 'male' | 'female' | 'both' | string;
   ageRange?: { min?: number; max?: number } | null;
+  countryCode?: string;
+  regionCode?: string;
 }
 
 export interface ProfilFiltrable273 {
   gender?: string;
   intentions?: unknown;
+  countryCode?: unknown;
+  regionCode?: unknown;
+  canton?: unknown;
+}
+
+/** Les 26 cantons suisses (codes ISO 3166-2 sans le préfixe « CH- »), pour lire l'ancien champ `canton`. */
+const CANTONS_CH = new Set(['AG', 'AI', 'AR', 'BE', 'BL', 'BS', 'FR', 'GE', 'GL', 'GR', 'JU', 'LU', 'NE', 'NW', 'OW', 'SG', 'SH', 'SO', 'SZ', 'TG', 'TI', 'UR', 'VD', 'VS', 'ZG', 'ZH']);
+const RE_PAYS = /^[A-Z]{2}$/;
+const RE_REGION = /^([A-Z]{2})-[A-Z0-9]{1,3}$/;
+
+/** Pays et région EFFECTIFS d'un profil (codes ISO), ou null quand ils manquent. */
+export function paysRegionProfil273(p: ProfilFiltrable273): { pays: string | null; region: string | null } {
+  const pays = typeof p.countryCode === 'string' && RE_PAYS.test(p.countryCode) ? p.countryCode : null;
+  const m = typeof p.regionCode === 'string' ? RE_REGION.exec(p.regionCode) : null;
+  if (pays) return { pays, region: m && m[1] === pays ? (p.regionCode as string) : null };
+  if (m) return { pays: m[1], region: p.regionCode as string };
+  const canton = typeof p.canton === 'string' ? p.canton.trim().toUpperCase() : '';
+  if (CANTONS_CH.has(canton)) return { pays: 'CH', region: `CH-${canton}` };
+  return { pays: null, region: null };
+}
+
+/** Préférence pays / région effective (région ignorée si elle n'appartient pas au pays). */
+export function preferencePaysRegion273(p: PreferencesDecouverte273 | null | undefined): { pays: string | null; region: string | null } {
+  const pays = typeof p?.countryCode === 'string' && RE_PAYS.test(p.countryCode) ? p.countryCode : null;
+  if (!pays) return { pays: null, region: null };
+  const m = typeof p?.regionCode === 'string' ? RE_REGION.exec(p.regionCode) : null;
+  return { pays, region: m && m[1] === pays ? (p!.regionCode as string) : null };
 }
 
 export interface ResultatFiltre273<T> {
@@ -70,6 +103,7 @@ export function filtrerPreferences273<T extends ProfilFiltrable273>(
 ): ResultatFiltre273<T> {
   const genre = prefs?.interestedIn === 'male' || prefs?.interestedIn === 'female' ? prefs.interestedIn : null;
   const plage = plageAge273(prefs);
+  const lieu = preferencePaysRegion273(prefs);
   let exclusPastille = 0;
   let exclusPreferences = 0;
   const gardes: T[] = [];
@@ -81,6 +115,13 @@ export function filtrerPreferences273<T extends ProfilFiltrable273>(
     if (genre && p.gender !== genre) {
       exclusPreferences++;
       continue;
+    }
+    if (lieu.pays) {
+      const sien = paysRegionProfil273(p);
+      // Profil sans pays : gardé. Profil d'un autre pays : retiré.
+      if (sien.pays && sien.pays !== lieu.pays) { exclusPreferences++; continue; }
+      // Région demandée : profil sans région gardé ; autre région du même pays retirée.
+      if (lieu.region && sien.pays === lieu.pays && sien.region && sien.region !== lieu.region) { exclusPreferences++; continue; }
     }
     if (plage) {
       const age = ageDe(p);

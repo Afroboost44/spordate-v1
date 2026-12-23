@@ -4,7 +4,9 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { PAYS_273, regionsDe273, nomPays273, nomRegion273, estPays273, estRegionDe273 } from '../../src/lib/geo/paysRegions273';
 import {
+  paysRegionProfil273, preferencePaysRegion273,
   filtrerPreferences273, actionElargir273, plageAge273, normaliserIntentions273, continuerPagination273,
   estPastille273, INTENTIONS_273, TAILLE_PAGE_273, PAGES_MAX_273,
 } from '../../src/lib/discovery/preferences273';
@@ -79,5 +81,52 @@ v('F1 /preferences enregistre intentions nettoyées avec les préférences', /up
 v('F2 /preferences : setState comparé (pas de boucle)', /setIntentions\(\(prev\) => \(prev\.join\(','\) === intentionsProfil \? prev/.test(PREF) && /\}, \[intentionsProfil\]\);/.test(PREF));
 v('F3 intentions : champ non protégé, aucune règle à publier', !/'intentions'/.test(lire('firestore.rules')));
 
+// G — consigne 299 : pays (ISO 3166-1) et région (ISO 3166-2), données embarquées
+v('G1 tous les pays du monde, noms français', PAYS_273.length >= 249 && nomPays273('CH') === 'Suisse' && nomPays273('FR') === 'France' && nomPays273('CM') === 'Cameroun' && nomPays273('CA') === 'Canada');
+v('G2 Suisse : 26 cantons, noms français', regionsDe273('CH').length === 26 && nomRegion273('CH-NE') === 'Neuchâtel' && nomRegion273('CH-GE') === 'Genève');
+v('G3 France : régions de premier niveau (pas les départements)', regionsDe273('FR').some(([c]) => c === 'FR-IDF') && !regionsDe273('FR').some(([c]) => c === 'FR-75' || c === 'FR-01'));
+v('G4 Cameroun : 10 régions', regionsDe273('CM').length === 10 && nomRegion273('CM-EN') === 'Extrême-Nord');
+v('G5 Canada : 13 provinces et territoires', regionsDe273('CA').length === 13 && nomRegion273('CA-QC') !== '');
+v('G6 liste fermée : région d\'un autre pays refusée', estRegionDe273('CH', 'CH-VD') && !estRegionDe273('CH', 'FR-IDF') && !estPays273('XX'));
+v('G7 aucune donnée chargée par appel externe (JSON du dépôt)', !/fetch\(|https?:\/\//.test(sansComm(lire('src/lib/geo/paysRegions273.ts'))));
+type G = { id: string; countryCode?: string; regionCode?: string; canton?: string; age: number | null };
+const G_: G[] = [
+  { id: 'n', countryCode: 'CH', regionCode: 'CH-NE', age: 30 },
+  { id: 'g', countryCode: 'CH', regionCode: 'CH-GE', age: 30 },
+  { id: 's', countryCode: 'CH', age: 30 },
+  { id: 'f', countryCode: 'FR', regionCode: 'FR-IDF', age: 30 },
+  { id: 'y', countryCode: 'CM', regionCode: 'CM-CE', age: 30 },
+  { id: 'q', countryCode: 'CA', regionCode: 'CA-QC', age: 30 },
+  { id: 'x', age: 30 },
+  { id: 'k', canton: 'NE', age: 30 },
+];
+const gid = (r: { gardes: G[] }) => r.gardes.map((p) => p.id).join('');
+const ag = (p: G) => p.age;
+v('G8 pays Suisse : les autres pays retirés, profil sans pays GARDÉ, ancien canton lu', gid(filtrerPreferences273(G_, { countryCode: 'CH' }, 'tout', ag)) === 'ngsxk');
+const gn = filtrerPreferences273(G_, { countryCode: 'CH', regionCode: 'CH-NE' }, 'tout', ag);
+v('G9 région Neuchâtel : Genève retiré, sans région et sans pays gardés', gid(gn) === 'nsxk' && gn.exclusPreferences === 4, gn);
+v('G10 région Genève (2e région) : Neuchâtel et ancien canton NE retirés', gid(filtrerPreferences273(G_, { countryCode: 'CH', regionCode: 'CH-GE' }, 'tout', ag)) === 'gsx');
+v('G11 pays France', gid(filtrerPreferences273(G_, { countryCode: 'FR' }, 'tout', ag)) === 'fx');
+v('G12 pays Cameroun', gid(filtrerPreferences273(G_, { countryCode: 'CM' }, 'tout', ag)) === 'yx');
+v('G13 pays Canada, région Québec', gid(filtrerPreferences273(G_, { countryCode: 'CA', regionCode: 'CA-QC' }, 'tout', ag)) === 'qx');
+v('G14 région incohérente avec le pays : ignorée', JSON.stringify(preferencePaysRegion273({ countryCode: 'CH', regionCode: 'FR-IDF' })) === '{"pays":"CH","region":null}');
+v('G15 sans préférence de pays : personne retiré', gid(filtrerPreferences273(G_, {}, 'tout', ag)) === 'ngsfyqxk');
+v('G16 ancien canton invalide ignoré ; region seule donne le pays', JSON.stringify(paysRegionProfil273({ canton: 'Genève' })) === '{"pays":null,"region":null}'
+  && JSON.stringify(paysRegionProfil273({ regionCode: 'FR-IDF' })) === '{"pays":"FR","region":"FR-IDF"}');
+v('G17 ancienne préférence « country » (texte) jamais appliquée', gid(filtrerPreferences273(G_, { country: 'France' } as never, 'tout', ag)) === 'ngsfyqxk');
+// H — /preferences et profil (consigne 299)
+const PREF2 = sansComm(lire('src/app/preferences/page.tsx'));
+v('H1 /preferences : religion, distance et quartier retirés de l\'écran', !/religions/.test(PREF2) && !/maxDistanceKm/.test(PREF2) && !/neighborhood/.test(PREF2) && !/Religion/.test(PREF2));
+v('H2 /preferences : pays et région ISO (countryCode / regionCode)', /<ChoixPaysRegion273/.test(PREF2) && /update\('countryCode'/.test(PREF2) && /update\('regionCode'/.test(PREF2));
+v('H3 phrase « filtrent » = seulement ce qui filtre ; le reste annoncé comme non filtrant', /t\('d273_prefs_filtrent'\)/.test(PREF2) && /t\('d273_prefs_non_filtrant'\)/.test(PREF2)
+  && !/Ces critères filtrent les profils que tu vois dans Découverte\./.test(PREF2) && !/distance|religion|quartier/i.test((TR.match(/d273_prefs_filtrent: "([^"]*)"/) || ['', ''])[1]));
+v('H4 aucune valeur supprimée : l\'enregistrement repart des préférences existantes', /setPrefs\(\{ \.\.\.userProfile\.matchingPreferences \}\)/.test(PREF2));
+v('H5 profil : religion plus demandée ni affichée', !/religion/.test(sansComm(lire('src/components/profile/ProfileExtrasEditor.tsx'))) && !/religion/i.test(sansComm(lire('src/components/profile/ProfileInfoList.tsx'))));
+v('H6 profil : une seule entrée pays/région', (sansComm(lire('src/app/profile/page.tsx')).match(/<PaysRegionProfil273/g) || []).length === 1
+  && !/countryCode/.test(sansComm(lire('src/app/profile/infos/page.tsx'))));
+v('H7 entrée profil : setState comparé, champs du propriétaire', /setPays\(\(prev\) => \(prev === p0 \? prev : p0\)\)/.test(lire('src/components/geo/PaysRegionProfil273.tsx'))
+  && /updateUser\(uid, \{ countryCode: pays, regionCode: region \}\)/.test(lire('src/components/geo/PaysRegionProfil273.tsx'))
+  && !/'countryCode'|'regionCode'/.test(lire('firestore.rules')));
+v('H8 Découverte ne charge pas les listes (codes seulement)', !/paysRegions273/.test(lire('src/app/discovery/page.tsx')) && !/paysRegions273/.test(lire('src/lib/discovery/preferences273.ts')));
 console.log(`\n${ok} PASS · ${ko} FAIL`);
 process.exit(ko ? 1 : 0);

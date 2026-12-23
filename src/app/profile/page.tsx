@@ -19,6 +19,7 @@ import { useAuth } from "@/context/AuthContext";
 import { updateUser, updateUserAiOptIn, getUser } from "@/services/firestore";
 import { PushOptInSwitch } from "@/components/profile/PushOptInSwitch";
 import { ProfileExtrasEditor } from "@/components/profile/ProfileExtrasEditor";
+import PaysRegionProfil273 from "@/components/geo/PaysRegionProfil273";
 import { ProfilePreviewModal } from "@/components/profile/ProfilePreviewModal";
 import { ProfileSafetySection } from "@/components/profile/ProfileSafetySection";
 import { ProfilePremiumCard } from "@/components/profile/ProfilePremiumCard";
@@ -784,6 +785,15 @@ export default function ProfilePage() {
               </div>
             </div>
             </>)}
+            {/* 273 lot 4 (consigne 299) — pays et région : seule entrée, listes ISO fermées. */}
+            {user && (
+              <PaysRegionProfil273
+                t={t}
+                uid={user.uid}
+                paysProfil={userProfile?.countryCode}
+                regionProfil={userProfile?.regionCode}
+              />
+            )}
             <div className="space-y-2">
               <label className="text-sm text-gray-400">{t('profile_gender_label')}</label>
               <div className="flex gap-2">

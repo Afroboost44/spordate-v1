@@ -20,7 +20,6 @@
 
 import {
   Briefcase,
-  BookOpen,
   Home,
   GraduationCap,
   Globe2,
@@ -30,7 +29,6 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import type { UserProfile } from '@/types/firestore';
 import {
-  RELIGION_LABELS,
   STUDIES_LABELS,
   RELATIONSHIP_GOALS_LABELS,
   RELATIONSHIP_STYLE_LABELS,
@@ -55,9 +53,7 @@ export function ProfileInfoList({ profile, className = '' }: ProfileInfoListProp
   if (extras.profession && extras.profession.trim().length > 0) {
     rows.push({ key: 'profession', Icon: Briefcase, value: extras.profession });
   }
-  if (extras.religion) {
-    rows.push({ key: 'religion', Icon: BookOpen, value: RELIGION_LABELS[extras.religion] });
-  }
+  // 273 lot 4 — religion ABANDONNÉE (donnée sensible) : jamais affichée, même si une valeur existe.
   if (extras.hometown && extras.hometown.trim().length > 0) {
     rows.push({ key: 'hometown', Icon: Home, value: extras.hometown });
   }

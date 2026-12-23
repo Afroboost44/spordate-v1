@@ -25,7 +25,6 @@ import {
   FREQUENCY_OPTIONS,
   CHILDREN_OPTIONS,
   STUDIES_OPTIONS,
-  RELIGION_OPTIONS,
   RELATIONSHIP_GOALS_OPTIONS,
   RELATIONSHIP_STYLE_OPTIONS,
   HEIGHT_MIN_CM,
@@ -161,25 +160,8 @@ export function ProfileExtrasEditor({ value, onChange, disabled }: ProfileExtras
         </Select>
       </div>
 
-      {/* Religion */}
-      <div className="flex flex-col gap-1.5">
-        <Label className="text-xs uppercase tracking-wider text-white/60">{t('extras_religion_label')}</Label>
-        <Select
-          value={value.religion ?? UNSET}
-          onValueChange={(v) => set('religion', v === UNSET ? undefined : (v as Extras['religion']))}
-          disabled={disabled}
-        >
-          <SelectTrigger className={triggerClass}>
-            <SelectValue placeholder={t('extras_unspecified')} />
-          </SelectTrigger>
-          <SelectContent className={selectContentClass}>
-            <SelectItem value={UNSET}>{t('extras_unspecified')}</SelectItem>
-            {RELIGION_OPTIONS.map((o) => (
-              <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      {/* 273 lot 4 — Religion ABANDONNÉE (donnée sensible, décision du coach 23/12) : plus demandée.
+          Une valeur déjà enregistrée reste dans profileExtras (fusion par set()), jamais affichée. */}
 
       {/* Origines / Ethnicité */}
       <div className="flex flex-col gap-1.5">

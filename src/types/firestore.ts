@@ -160,6 +160,11 @@ export interface UserProfile {
    *  'couple' | 'amour'. Écrit par le propriétaire depuis /preferences ; lu par Découverte (filtre des
    *  pastilles). Champ non protégé : il ne donne aucun droit. */
   intentions?: string[];
+  /** 273 lot 4 (consigne 299) — pays du membre, code ISO 3166-1 alpha-2 (ex. 'CH'). Écrit par le
+   *  propriétaire depuis /profile ; filtre de Découverte. Absent : profil gardé partout. */
+  countryCode?: string;
+  /** 273 lot 4 — région du membre, code ISO 3166-2 de niveau supérieur (ex. 'CH-NE', 'FR-IDF'). */
+  regionCode?: string;
 
   /** BUG #80 (additif). Préférences de matching (filtre Discovery) style Hinge.
    *  Affichage public : non — utilisé uniquement par le moteur de matching pour
@@ -171,6 +176,10 @@ export interface UserProfile {
      *  pays (ex: 'France', 'Sénégal'). Optionnel : si absent, pas de filtrage
      *  par pays (match international). */
     country?: string;
+    /** 273 lot 4 (consigne 299) — pays recherché, ISO 3166-1 (remplace `country`, qui n'a jamais filtré). */
+    countryCode?: string;
+    /** 273 lot 4 — région recherchée, ISO 3166-2 du pays choisi. */
+    regionCode?: string;
     /** Quartier / ville préférée (texte libre). */
     neighborhood?: string;
     /** Distance maximale en km (slider 1-200, default 50). */

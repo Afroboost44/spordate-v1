@@ -5,12 +5,11 @@
  *
  *  Préférences du membre (gratuit) :
  *   - Je m'intéresse à : homme / femme / les deux
- *   - Mon quartier (texte)
- *   - Distance maximale (slider 1-200 km)
+ *   - Je cherche sur SporDate (273 lot 4)
+ *   - Pays et région, listes ISO (273 lot 4, consigne 299)
  *   - Tranche d'âge (range slider 18-99)
- *   - Origines (multi-select)
- *   - Religion (multi-select)
- *   - Type de relation
+ *   - Type de relation (ne filtre pas encore)
+ *   (273 lot 4 : quartier, distance et religion retirés de l'écran ; valeurs conservées.)
  *
  *  Préférences avancées (gated Premium — UI accessible mais save bloqué) :
  *   - Taille min
@@ -33,6 +32,7 @@ import {
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { INTENTIONS_273, normaliserIntentions273, type Intention273 } from '@/lib/discovery/preferences273';
+import ChoixPaysRegion273 from '@/components/geo/ChoixPaysRegion273';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -47,29 +47,11 @@ import { updateUser } from '@/services/firestore';
 import BackButton from '@/components/BackButton';
 import type { UserProfile } from '@/types/firestore';
 import {
-  STUDIES_OPTIONS, RELIGION_OPTIONS, FREQUENCY_OPTIONS, CHILDREN_OPTIONS,
+  STUDIES_OPTIONS, FREQUENCY_OPTIONS, CHILDREN_OPTIONS,
 } from '@/lib/profile/extras';
 
 type Prefs = NonNullable<UserProfile['matchingPreferences']>;
 const UNSET = '__any__';
-
-// Fix #173 — Liste des pays disponibles pour le filtre matching. Noms propres
-// (ne nécessitent pas de traduction, restent identiques FR/EN/DE).
-// Cohérent avec partners/page.tsx COUNTRIES (même set africain + européen).
-const COUNTRY_OPTIONS = [
-  'Suisse',
-  'France',
-  'Belgique',
-  'Canada',
-  'Côte d\'Ivoire',
-  'Sénégal',
-  'Cameroun',
-  'RD Congo',
-  'Maroc',
-  'Guinée',
-  'Mali',
-  'Burkina Faso',
-];
 
 export default function PreferencesPage() {
   const router = useRouter();
@@ -144,7 +126,6 @@ export default function PreferencesPage() {
 
   const ageMin = prefs.ageRange?.min ?? 18;
   const ageMax = prefs.ageRange?.max ?? 99;
-  const distance = prefs.maxDistanceKm ?? 50;
 
   if (!user) {
     return (
@@ -170,7 +151,7 @@ export default function PreferencesPage() {
                 <Users className="h-4 w-4 text-white/40" /> Préférences du membre
               </CardTitle>
               <p className="text-[11px] text-white/40 mt-1">
-                Qui veux-tu rencontrer ? Ces critères filtrent les profils que tu vois dans Découverte.
+                {t('d273_prefs_filtrent')}
               </p>
             </CardHeader>
             <CardContent className="flex flex-col gap-5">
@@ -228,65 +209,22 @@ export default function PreferencesPage() {
                 </div>
               </div>
 
-              {/* Fix #173 — Pays (filtre Discovery, juste au-dessus du quartier).
-                  Stocké dans matchingPreferences.country. UNSET ('__any__') =
-                  pas de filtre = match international ouvert. */}
-              <div className="flex flex-col gap-2">
-                <Label className="text-xs uppercase tracking-wider text-white/60 flex items-center gap-1.5">
-                  <MapPin className="h-3 w-3" /> {t('preferences_country_label')}
-                </Label>
-                <Select
-                  value={prefs.country ?? UNSET}
-                  onValueChange={(v) => update('country', v === UNSET ? undefined : v)}
-                >
-                  <SelectTrigger className="bg-zinc-900/60 border-white/10 text-white h-11">
-                    <SelectValue placeholder={t('preferences_country_placeholder')} />
-                  </SelectTrigger>
-                  <SelectContent className="bg-[#0F0F0F] border-white/15 text-white max-h-[60vh]">
-                    <SelectItem value={UNSET} className="text-white focus:bg-accent/20 focus:text-white">
-                      {t('preferences_country_any')}
-                    </SelectItem>
-                    {COUNTRY_OPTIONS.map((c) => (
-                      <SelectItem key={c} value={c} className="text-white focus:bg-accent/20 focus:text-white">
-                        {c}
-                      </SelectItem>
-                    ))}
-                    <SelectItem value="Autre" className="text-white focus:bg-accent/20 focus:text-white">
-                      {t('preferences_country_other')}
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Quartier */}
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="neighborhood" className="text-xs uppercase tracking-wider text-white/60 flex items-center gap-1.5">
-                  <MapPin className="h-3 w-3" /> {t('preferences_neighborhood_label')}
-                </Label>
-                <Input
-                  id="neighborhood"
-                  value={prefs.neighborhood ?? ''}
-                  onChange={(e) => update('neighborhood', e.target.value)}
-                  placeholder={t('preferences_neighborhood_placeholder')}
-                  className="bg-zinc-900/60 border-white/10 text-white"
-                />
-              </div>
-
-              {/* Distance max — slider */}
-              <div className="flex flex-col gap-2">
-                <Label className="text-xs uppercase tracking-wider text-white/60 flex items-center justify-between">
-                  <span>Distance maximale</span>
-                  <span className="text-white">{distance} km</span>
-                </Label>
-                <Slider
-                  value={[distance]}
-                  min={1}
-                  max={200}
-                  step={1}
-                  onValueChange={(v) => update('maxDistanceKm', v[0])}
-                  className="py-2"
-                />
-              </div>
+              {/* 273 lot 4 (consigne 299) — pays et région recherchés : listes ISO fermées, embarquées.
+                  Remplacent l'ancien pays (texte, jamais appliqué, NON repris : il ne filtrera qu'après un choix
+                  explicite du membre) ; quartier et distance retirés de
+                  l'écran (ils ne filtraient rien) — leurs valeurs enregistrées sont conservées. */}
+              <ChoixPaysRegion273
+                t={t}
+                pays={prefs.countryCode ?? ''}
+                region={prefs.regionCode ?? ''}
+                libellePays={t('d273_pays_recherche')}
+                libelleRegion={t('d273_region_recherche')}
+                toutLibelle={t('preferences_country_any')}
+                onChange={(pays, region) => {
+                  update('countryCode', pays || undefined);
+                  update('regionCode', region || undefined);
+                }}
+              />
 
               {/* Tranche d'âge — double slider simulé via 2 slider */}
               <div className="flex flex-col gap-2">
@@ -308,28 +246,11 @@ export default function PreferencesPage() {
                 />
               </div>
 
-              {/* Religion */}
-              <div className="flex flex-col gap-2">
-                <Label className="text-xs uppercase tracking-wider text-white/60">
-                  Religion (préférée)
-                </Label>
-                <Select
-                  value={(prefs.religions?.[0] as string) || UNSET}
-                  onValueChange={(v) =>
-                    update('religions', v === UNSET ? undefined : [v])
-                  }
-                >
-                  <SelectTrigger className="bg-zinc-900/60 border-white/10 text-white h-11">
-                    <SelectValue placeholder={t('preferences_open_to_all')} />
-                  </SelectTrigger>
-                  <SelectContent className="bg-zinc-950 border border-white/10 text-white">
-                    <SelectItem value={UNSET}>{t('preferences_open_to_all')}</SelectItem>
-                    {RELIGION_OPTIONS.map((o) => (
-                      <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+              {/* 273 lot 4 — Religion ABANDONNÉE (donnée sensible, décision du coach 23/12) : plus demandée
+                  ni affichée ; une valeur déjà enregistrée reste en base, jamais lue. */}
+
+              {/* 273 lot 4 — à partir d'ici, rien ne filtre encore la Découverte : le texte le dit. */}
+              <p className="text-[11px] text-white/40 -mb-2" data-testid="preferences-non-filtrant">{t('d273_prefs_non_filtrant')}</p>
 
               {/* Type de relation */}
               <div className="flex flex-col gap-2">
@@ -365,7 +286,7 @@ export default function PreferencesPage() {
               </CardTitle>
               <p className="text-[11px] text-white/40 mt-1">
                 {isPremium
-                  ? 'Affine ton matching avec ces critères.'
+                  ? t('d273_prefs_non_filtrant')
                   : 'Réservé aux membres Spordateur Premium.'}
               </p>
             </CardHeader>

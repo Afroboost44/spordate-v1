@@ -58,7 +58,9 @@ const nonConditionnes: [string, RegExp][] = [
 ];
 for (const [nom, re] of nonConditionnes) v(`D ${nom} : présent`, re.test(pp));
 const extras = lire('components/profile/ProfileExtrasEditor.tsx');
-v('D les champs sensibles sont bien ceux de l\'éditeur', ['height', 'religion', 'ethnicity', 'alcohol', 'smoking', 'cannabis', 'drugs'].every((k) => extras.includes(k)));
+v('D les champs sensibles sont bien ceux de l\'éditeur', ['height', 'ethnicity', 'alcohol', 'smoking', 'cannabis', 'drugs'].every((k) => extras.includes(k)));
+// 273 lot 4 (consigne 299) — religion abandonnée : l'éditeur ne la demande plus.
+v('D religion plus demandée (273 lot 4)', !/set\('religion'/.test(extras));
 v('D l\'édition est ouverte d\'office en mode infos (pas de bouton « Modifier » en plus)', /const editionOuverte = edition \|\| infosRencontre;/.test(pp) && /\{editionOuverte && \(/.test(pp));
 
 // E — textes traduits, pas de « Spordateur » à l'écran, icônes SVG
