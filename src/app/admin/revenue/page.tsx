@@ -19,12 +19,14 @@ import {
   collection, query, getDocs, orderBy, where, Timestamp
 } from 'firebase/firestore';
 import { useLanguage } from '@/context/LanguageContext';
+import { statsRevenus, montantEncaisseCentimes, formatMontant, montantCsv } from '@/lib/admin/revenus';
 
 // Types
 interface Transaction {
   transactionId: string;
   userId: string;
-  amount: number;
+  amount?: number;
+  amountChf?: number;   // 289 — dépenses de crédits : pas de `amount`, voir lib/admin/revenus.ts
   currency: string;
   paymentMethod: string;
   status: string;
@@ -41,10 +43,6 @@ interface DailyRevenue {
 }
 
 const COLORS = ['var(--accent-color)', '#A19E98', '#9C27B0', '#7B1FA2', '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0'];
-
-function formatCHF(amount: number): string {
-  return (amount / 100).toFixed(2) + ' CHF';
-}
 
 function formatDate(ts: Timestamp | null): string {
   if (!ts) return '—';
@@ -101,9 +99,11 @@ export default function RevenueDashboardPage() {
   }, [transactions, dateFrom, dateTo, filterMethod]);
 
   // Stats
-  const totalRevenue = filtered.reduce((sum, tx) => sum + tx.amount, 0);
+  // 289 — revenus = montants ENCAISSÉS seulement (jamais NaN) ; crédits vendus = crédits positifs seulement.
+  const stats = useMemo(() => statsRevenus(filtered), [filtered]);
+  const totalRevenue = stats.revenusCentimes;
   const totalTransactions = filtered.length;
-  const avgTransaction = totalTransactions > 0 ? totalRevenue / totalTransactions : 0;
+  const avgTransaction = stats.panierMoyenCentimes;
 
   // Revenue by day
   const dailyData = useMemo(() => {
@@ -112,7 +112,9 @@ export default function RevenueDashboardPage() {
       if (!tx.createdAt) return;
       const day = tx.createdAt.toDate().toISOString().split('T')[0];
       if (!map[day]) map[day] = { date: day, revenue: 0, count: 0 };
-      map[day].revenue += tx.amount / 100;
+      const m = montantEncaisseCentimes(tx);
+      if (m === null) return;
+      map[day].revenue += m / 100;
       map[day].count += 1;
     });
     return Object.values(map).sort((a, b) => a.date.localeCompare(b.date)).slice(-30);
@@ -122,8 +124,10 @@ export default function RevenueDashboardPage() {
   const byMethod = useMemo(() => {
     const map: Record<string, number> = {};
     filtered.forEach(tx => {
+      const montant = montantEncaisseCentimes(tx);
+      if (montant === null) return;
       const m = tx.paymentMethod || 'card';
-      map[m] = (map[m] || 0) + tx.amount / 100;
+      map[m] = (map[m] || 0) + montant / 100;
     });
     return Object.entries(map).map(([name, value]) => ({ name: name === 'card' ? 'Carte' : name === 'twint' ? 'TWINT' : name, value: Math.round(value * 100) / 100 }));
   }, [filtered]);
@@ -132,8 +136,10 @@ export default function RevenueDashboardPage() {
   const byPackage = useMemo(() => {
     const map: Record<string, number> = {};
     filtered.forEach(tx => {
+      const montant = montantEncaisseCentimes(tx);
+      if (montant === null) return;
       const p = tx.package || 'unknown';
-      map[p] = (map[p] || 0) + tx.amount / 100;
+      map[p] = (map[p] || 0) + montant / 100;
     });
     return Object.entries(map).map(([name, value]) => ({
       name: name === '1_date' ? '1 Date' : name === '3_dates' ? '3 Dates' : name === '10_dates' ? '10 Dates' : name === 'test_1chf' ? 'Test 1CHF' : name === 'premium_monthly' ? 'Premium Mensuel' : name === 'premium_yearly' ? 'Premium Annuel' : name,
@@ -145,8 +151,10 @@ export default function RevenueDashboardPage() {
   const byCity = useMemo(() => {
     const map: Record<string, number> = {};
     filtered.forEach(tx => {
+      const montant = montantEncaisseCentimes(tx);
+      if (montant === null) return;
       const city = tx.metadata?.city || 'Non spécifié';
-      map[city] = (map[city] || 0) + tx.amount / 100;
+      map[city] = (map[city] || 0) + montant / 100;
     });
     return Object.entries(map).map(([name, value]) => ({ name, value: Math.round(value * 100) / 100 })).sort((a, b) => b.value - a.value);
   }, [filtered]);
@@ -156,7 +164,7 @@ export default function RevenueDashboardPage() {
     const headers = 'Date,Montant CHF,Méthode,Package,Crédits,UserId,Status\n';
     const rows = filtered.map(tx => {
       const date = tx.createdAt ? tx.createdAt.toDate().toISOString() : '';
-      return `${date},${(tx.amount / 100).toFixed(2)},${tx.paymentMethod},${tx.package},${tx.creditsGranted},${tx.userId},${tx.status}`;
+      return `${date},${montantCsv(tx)},${tx.paymentMethod},${tx.package},${tx.creditsGranted},${tx.userId},${tx.status}`;
     }).join('\n');
 
     const blob = new Blob([headers + rows], { type: 'text/csv;charset=utf-8;' });
@@ -246,7 +254,7 @@ export default function RevenueDashboardPage() {
           <Card className="bg-[#1A1A1A] border-white/5">
             <CardContent className="p-4">
               <div className="flex items-center gap-2 mb-2"><Users className="h-4 w-4 text-amber-400" /><span className="text-xs text-white/40 uppercase tracking-wider">{t('admin_revenue_credits_sold')}</span></div>
-              <p className="text-2xl font-light">{filtered.reduce((s, tx) => s + (tx.creditsGranted || 0), 0)}</p>
+              <p className="text-2xl font-light">{stats.creditsVendus}</p>
             </CardContent>
           </Card>
         </div>
@@ -383,7 +391,7 @@ export default function RevenueDashboardPage() {
                   {filtered.slice(0, 20).map((tx) => (
                     <tr key={tx.transactionId} className="border-b border-white/5">
                       <td className="py-2 px-2 text-white/50">{formatDate(tx.createdAt)}</td>
-                      <td className="py-2 px-2 text-accent font-medium">{formatCHF(tx.amount)}</td>
+                      <td className="py-2 px-2 text-accent font-medium">{formatMontant(tx)}</td>
                       <td className="py-2 px-2">
                         <Badge className={`text-xs ${tx.paymentMethod === 'twint' ? 'bg-purple-500/10 text-purple-400 border-purple-500/20' : 'bg-blue-500/10 text-blue-400 border-blue-500/20'}`}>
                           {tx.paymentMethod === 'twint' ? 'TWINT' : 'Carte'}
