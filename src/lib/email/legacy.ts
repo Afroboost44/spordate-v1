@@ -14,7 +14,7 @@ const getResend = () => {
 };
 
 // Sender email - use Resend's test domain or your verified domain
-const SENDER_EMAIL = process.env.SENDER_EMAIL || 'Spordateur <onboarding@resend.dev>';
+const SENDER_EMAIL = process.env.SENDER_EMAIL || 'SporDate <onboarding@resend.dev>';
 
 /**
  * Email template for booking confirmation to customer
@@ -117,7 +117,7 @@ function getBookingConfirmationTemplate(data: {
           <tr>
             <td style="padding: 20px 30px; background: rgba(0,0,0,0.3); text-align: center;">
               <p style="color: #64748b; font-size: 12px; margin: 0;">
-                © 2026 Spordateur - La communauté sportive
+                © 2026 SporDate - La communauté sportive
               </p>
             </td>
           </tr>
@@ -222,7 +222,7 @@ function getPartnerNotificationTemplate(data: {
           <tr>
             <td style="padding: 20px 30px; background: rgba(0,0,0,0.3); text-align: center;">
               <p style="color: #64748b; font-size: 12px; margin: 0;">
-                © 2026 Spordateur - Partenaires
+                © 2026 SporDate - Partenaires
               </p>
             </td>
           </tr>

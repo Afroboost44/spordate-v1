@@ -331,15 +331,15 @@ const FOOTER_BY_LANG: Record<EmailLang, string> = {
 
 // Fallback générique pour personnaliser le greeting quand userName/displayName est vide.
 const MEMBER_FALLBACK: Record<EmailLang, string> = {
-  fr: 'membre Spordateur',
-  en: 'Spordateur member',
-  de: 'Spordateur-Mitglied',
+  fr: 'membre SporDate',
+  en: 'SporDate member',
+  de: 'SporDate-Mitglied',
 };
 
 const PARTNER_FALLBACK: Record<EmailLang, string> = {
-  fr: 'partenaire Spordateur',
-  en: 'Spordateur partner',
-  de: 'Spordateur-Partner',
+  fr: 'partenaire SporDate',
+  en: 'SporDate partner',
+  de: 'SporDate-Partner',
 };
 
 const BONJOUR: Record<EmailLang, string> = { fr: 'Bonjour', en: 'Hello', de: 'Hallo' };
@@ -554,7 +554,7 @@ function renderReviewBonusGranted(d: TemplateDataMap['reviewBonusGranted'], lang
       greeting: `Bonjour ${d.userName || fallback},`,
       published: `Ton avis ★${d.rating}${d.sessionTitle ? ` sur ${d.sessionTitle}` : ''} vient d'être publié.`,
       bonus: `<strong style="color:#D91CD2;">+${d.creditsAdded} crédits chat</strong> ont été ajoutés à ton compte en remerciement. Ils te permettront d'échanger avec d'autres membres après tes prochaines sessions.`,
-      foot: `Continue à partager tes expériences — ça aide la communauté Spordateur à choisir les bonnes sessions.`,
+      foot: `Continue à partager tes expériences — ça aide la communauté SporDate à choisir les bonnes sessions.`,
     },
     en: {
       titleSuffix: d.sessionTitle ? ` for ${d.sessionTitle}` : '',
@@ -564,7 +564,7 @@ function renderReviewBonusGranted(d: TemplateDataMap['reviewBonusGranted'], lang
       greeting: `Hello ${d.userName || fallback},`,
       published: `Your ★${d.rating} review${d.sessionTitle ? ` for ${d.sessionTitle}` : ''} has just been published.`,
       bonus: `<strong style="color:#D91CD2;">+${d.creditsAdded} chat credits</strong> have been added to your account as a thank you. They let you chat with other members after your next sessions.`,
-      foot: `Keep sharing your experiences — it helps the Spordateur community choose great sessions.`,
+      foot: `Keep sharing your experiences — it helps the SporDate community choose great sessions.`,
     },
     de: {
       titleSuffix: d.sessionTitle ? ` für ${d.sessionTitle}` : '',
@@ -574,7 +574,7 @@ function renderReviewBonusGranted(d: TemplateDataMap['reviewBonusGranted'], lang
       greeting: `Hallo ${d.userName || fallback},`,
       published: `Deine ★${d.rating}-Bewertung${d.sessionTitle ? ` für ${d.sessionTitle}` : ''} wurde soeben veröffentlicht.`,
       bonus: `<strong style="color:#D91CD2;">+${d.creditsAdded} Chat-Credits</strong> wurden deinem Konto als Dankeschön gutgeschrieben. Damit kannst du nach deinen nächsten Sessions mit anderen Mitgliedern chatten.`,
-      foot: `Teile weiterhin deine Erfahrungen — das hilft der Spordateur-Community, die richtigen Sessions auszuwählen.`,
+      foot: `Teile weiterhin deine Erfahrungen — das hilft der SporDate-Community, die richtigen Sessions auszuwählen.`,
     },
   }[lang];
 
@@ -647,7 +647,7 @@ function renderReviewModerationDecision(d: TemplateDataMap['reviewModerationDeci
         h1: `Ton avis est publié`,
         greeting: `Bonjour ${d.userName || fallback},`,
         published: `Ton avis ★${d.rating}${titleSuffix} a été publié anonymement après modération de notre équipe (cohérent CGU section 7.ter).`,
-        bonus: `Tu reçois également <strong style="color:#D91CD2;">+5 crédits chat</strong> en bonus pour ton retour. Merci pour ta contribution à la qualité de la communauté Spordateur.`,
+        bonus: `Tu reçois également <strong style="color:#D91CD2;">+5 crédits chat</strong> en bonus pour ton retour. Merci pour ta contribution à la qualité de la communauté SporDate.`,
         contact: `Pour tout désaccord ou question, contacte-nous à contact@spordateur.com.`,
       },
       en: {
@@ -656,7 +656,7 @@ function renderReviewModerationDecision(d: TemplateDataMap['reviewModerationDeci
         h1: `Your review is published`,
         greeting: `Hello ${d.userName || fallback},`,
         published: `Your ★${d.rating} review${titleSuffix} has been published anonymously after moderation by our team (in line with Terms section 7.ter).`,
-        bonus: `You also receive <strong style="color:#D91CD2;">+5 chat credits</strong> as a bonus for your feedback. Thank you for contributing to the quality of the Spordateur community.`,
+        bonus: `You also receive <strong style="color:#D91CD2;">+5 chat credits</strong> as a bonus for your feedback. Thank you for contributing to the quality of the SporDate community.`,
         contact: `For any disagreement or question, contact us at contact@spordateur.com.`,
       },
       de: {
@@ -665,7 +665,7 @@ function renderReviewModerationDecision(d: TemplateDataMap['reviewModerationDeci
         h1: `Deine Bewertung ist veröffentlicht`,
         greeting: `Hallo ${d.userName || fallback},`,
         published: `Deine ★${d.rating}-Bewertung${titleSuffix} wurde nach Moderation durch unser Team anonym veröffentlicht (gemäss AGB Abschnitt 7.ter).`,
-        bonus: `Du erhältst zusätzlich <strong style="color:#D91CD2;">+5 Chat-Credits</strong> als Bonus für dein Feedback. Danke für deinen Beitrag zur Qualität der Spordateur-Community.`,
+        bonus: `Du erhältst zusätzlich <strong style="color:#D91CD2;">+5 Chat-Credits</strong> als Bonus für dein Feedback. Danke für deinen Beitrag zur Qualität der SporDate-Community.`,
         contact: `Bei Einwänden oder Fragen kontaktiere uns unter contact@spordateur.com.`,
       },
     }[lang];
@@ -739,7 +739,7 @@ function renderReportSubmitted(d: TemplateDataMap['reportSubmitted'], lang: Emai
       greeting: `Bonjour ${d.reporterName || fallback},`,
       received: `Nous avons bien reçu ton signalement de catégorie <strong style="color:#ffffff;">${d.categoryLabel}</strong>.`,
       anonymity: `<strong style="color:#ffffff;">Anonymat garanti</strong> : la personne signalée ne saura jamais qui l'a signalée. Notre équipe modération examinera ton signalement sous <strong style="color:#ffffff;">${d.slaHours}h</strong> (cf. CGU section 7.bis).`,
-      thanks: `Merci de contribuer à la sécurité de la communauté Spordateur. Pour toute question : contact@spordateur.com.`,
+      thanks: `Merci de contribuer à la sécurité de la communauté SporDate. Pour toute question : contact@spordateur.com.`,
     },
     en: {
       subject: 'Report received',
@@ -748,7 +748,7 @@ function renderReportSubmitted(d: TemplateDataMap['reportSubmitted'], lang: Emai
       greeting: `Hello ${d.reporterName || fallback},`,
       received: `We have received your report in the <strong style="color:#ffffff;">${d.categoryLabel}</strong> category.`,
       anonymity: `<strong style="color:#ffffff;">Anonymity guaranteed</strong>: the reported person will never know who reported them. Our moderation team will review your report within <strong style="color:#ffffff;">${d.slaHours}h</strong> (see Terms section 7.bis).`,
-      thanks: `Thank you for contributing to the safety of the Spordateur community. For any question: contact@spordateur.com.`,
+      thanks: `Thank you for contributing to the safety of the SporDate community. For any question: contact@spordateur.com.`,
     },
     de: {
       subject: 'Meldung eingegangen',
@@ -757,7 +757,7 @@ function renderReportSubmitted(d: TemplateDataMap['reportSubmitted'], lang: Emai
       greeting: `Hallo ${d.reporterName || fallback},`,
       received: `Wir haben deine Meldung in der Kategorie <strong style="color:#ffffff;">${d.categoryLabel}</strong> erhalten.`,
       anonymity: `<strong style="color:#ffffff;">Anonymität garantiert</strong>: Die gemeldete Person wird nie erfahren, wer sie gemeldet hat. Unser Moderationsteam prüft deine Meldung innerhalb von <strong style="color:#ffffff;">${d.slaHours}h</strong> (siehe AGB Abschnitt 7.bis).`,
-      thanks: `Danke, dass du zur Sicherheit der Spordateur-Community beiträgst. Bei Fragen: contact@spordateur.com.`,
+      thanks: `Danke, dass du zur Sicherheit der SporDate-Community beiträgst. Bei Fragen: contact@spordateur.com.`,
     },
   }[lang];
 
@@ -776,10 +776,10 @@ function renderUserSanctionNotice(d: TemplateDataMap['userSanctionNotice'], lang
   const levelLabel = SANCTION_LEVEL_LABELS[lang][d.level];
   const reasonLabel = SANCTION_REASON_LABELS[lang][d.reason];
   const subject = lang === 'fr'
-    ? `${levelLabel} — Spordateur`
+    ? `${levelLabel} — SporDate`
     : lang === 'en'
-      ? `${levelLabel} — Spordateur`
-      : `${levelLabel} — Spordateur`;
+      ? `${levelLabel} — SporDate`
+      : `${levelLabel} — SporDate`;
 
   const T = {
     fr: {
@@ -851,7 +851,7 @@ function renderNoShowWarningNotice(d: TemplateDataMap['noShowWarningNotice'], la
       third: { subject: `3ème no-show — suspension 30 jours`, h1: 'No-show enregistré', escalation: `<strong style="color:#D91CD2;">3ème no-show cumulé</strong> (90 jours rolling). Une suspension 30 jours est automatiquement appliquée + remboursement partner. Tu peux faire appel par email à contact@spordateur.com.` },
       ban: { subject: `Ban permanent — no-shows répétés`, h1: 'Ban permanent', escalation: `<strong style="color:#D91CD2;">${d.noShowCount}ème no-show cumulé</strong>. Bannissement permanent appliqué. Tu peux faire appel 1× via contact@spordateur.com.` },
       error: `Si c'est une erreur, contacte <strong style="color:#D91CD2;">contact@spordateur.com</strong> dans les 24h. Le partenaire peut aussi annuler le marquage depuis son dashboard pendant ce délai.`,
-      legal: `Cf. CGU section 7.bis pour le détail du workflow no-show. Spordateur applique une politique de fair-play : honorer ses réservations protège la communauté.`,
+      legal: `Cf. CGU section 7.bis pour le détail du workflow no-show. SporDate applique une politique de fair-play : honorer ses réservations protège la communauté.`,
     },
     en: {
       badge: 'Trust & Safety',
@@ -862,7 +862,7 @@ function renderNoShowWarningNotice(d: TemplateDataMap['noShowWarningNotice'], la
       third: { subject: `3rd no-show — 30-day suspension`, h1: 'No-show recorded', escalation: `<strong style="color:#D91CD2;">3rd cumulative no-show</strong> (rolling 90 days). A 30-day suspension is automatically applied + partner refund. You can appeal by email at contact@spordateur.com.` },
       ban: { subject: `Permanent ban — repeated no-shows`, h1: 'Permanent ban', escalation: `<strong style="color:#D91CD2;">${d.noShowCount}th cumulative no-show</strong>. Permanent ban applied. You can appeal 1× via contact@spordateur.com.` },
       error: `If this is a mistake, contact <strong style="color:#D91CD2;">contact@spordateur.com</strong> within 24 hours. The partner can also cancel the marking from their dashboard during this window.`,
-      legal: `See Terms section 7.bis for the no-show workflow. Spordateur applies a fair-play policy: honouring your bookings protects the community.`,
+      legal: `See Terms section 7.bis for the no-show workflow. SporDate applies a fair-play policy: honouring your bookings protects the community.`,
     },
     de: {
       badge: 'Trust & Safety',
@@ -873,7 +873,7 @@ function renderNoShowWarningNotice(d: TemplateDataMap['noShowWarningNotice'], la
       third: { subject: `3. No-Show — 30-tägige Sperre`, h1: 'No-Show erfasst', escalation: `<strong style="color:#D91CD2;">3. kumulierter No-Show</strong> (rollierend 90 Tage). Eine 30-tägige Sperre wird automatisch verhängt + Partner-Rückerstattung. Du kannst per E-Mail an contact@spordateur.com Einspruch erheben.` },
       ban: { subject: `Dauerhafte Sperre — wiederholte No-Shows`, h1: 'Dauerhafte Sperre', escalation: `<strong style="color:#D91CD2;">${d.noShowCount}. kumulierter No-Show</strong>. Dauerhafte Sperre verhängt. Du kannst 1× über contact@spordateur.com Einspruch erheben.` },
       error: `Falls es ein Fehler ist, kontaktiere <strong style="color:#D91CD2;">contact@spordateur.com</strong> innerhalb von 24 Stunden. Der Partner kann die Markierung in diesem Zeitraum ebenfalls über sein Dashboard rückgängig machen.`,
-      legal: `Siehe AGB Abschnitt 7.bis für den No-Show-Ablauf. Spordateur verfolgt eine Fair-Play-Politik: Wer seine Buchungen einhält, schützt die Community.`,
+      legal: `Siehe AGB Abschnitt 7.bis für den No-Show-Ablauf. SporDate verfolgt eine Fair-Play-Politik: Wer seine Buchungen einhält, schützt die Community.`,
     },
   }[lang];
 
@@ -901,7 +901,7 @@ function renderPartnerNoShowConfirmed(d: TemplateDataMap['partnerNoShowConfirmed
       marked: `Tu as marqué <strong style="color:#ffffff;">${d.userName}</strong> comme no-show à la session <strong style="color:#ffffff;">${d.sessionTitle}</strong> (${d.sessionDate}).`,
       notified: `Le participant a été notifié par email. La sanction (warning, suspension ou ban) est appliquée automatiquement selon son cumul de no-shows sur 90 jours.`,
       cancel: `<strong style="color:#D91CD2;">Tu peux annuler ce marquage</strong> dans les <strong style="color:#ffffff;">${d.cancelWindowHours}h</strong> qui suivent depuis ton dashboard partner (en cas d'erreur ou retard de dernière minute découvert).`,
-      thanks: `Merci de contribuer à la qualité de la communauté Spordateur en honorant cette responsabilité.`,
+      thanks: `Merci de contribuer à la qualité de la communauté SporDate en honorant cette responsabilité.`,
     },
     en: {
       subject: `No-show confirmation — ${d.userName}`,
@@ -911,7 +911,7 @@ function renderPartnerNoShowConfirmed(d: TemplateDataMap['partnerNoShowConfirmed
       marked: `You marked <strong style="color:#ffffff;">${d.userName}</strong> as a no-show for the session <strong style="color:#ffffff;">${d.sessionTitle}</strong> (${d.sessionDate}).`,
       notified: `The participant has been notified by email. The sanction (warning, suspension or ban) is applied automatically based on their cumulative no-shows over 90 days.`,
       cancel: `<strong style="color:#D91CD2;">You can cancel this marking</strong> within <strong style="color:#ffffff;">${d.cancelWindowHours}h</strong> from your partner dashboard (in case of error or last-minute late arrival discovered).`,
-      thanks: `Thank you for contributing to the quality of the Spordateur community by honouring this responsibility.`,
+      thanks: `Thank you for contributing to the quality of the SporDate community by honouring this responsibility.`,
     },
     de: {
       subject: `No-Show-Bestätigung — ${d.userName}`,
@@ -921,7 +921,7 @@ function renderPartnerNoShowConfirmed(d: TemplateDataMap['partnerNoShowConfirmed
       marked: `Du hast <strong style="color:#ffffff;">${d.userName}</strong> als No-Show für die Session <strong style="color:#ffffff;">${d.sessionTitle}</strong> (${d.sessionDate}) markiert.`,
       notified: `Die teilnehmende Person wurde per E-Mail benachrichtigt. Die Sanktion (Verwarnung, Sperre oder Bann) wird automatisch basierend auf den kumulierten No-Shows der letzten 90 Tage angewendet.`,
       cancel: `<strong style="color:#D91CD2;">Du kannst diese Markierung</strong> innerhalb von <strong style="color:#ffffff;">${d.cancelWindowHours}h</strong> über dein Partner-Dashboard rückgängig machen (bei Fehler oder erst nachträglich festgestellter Verspätung).`,
-      thanks: `Danke, dass du mit dieser Verantwortung zur Qualität der Spordateur-Community beiträgst.`,
+      thanks: `Danke, dass du mit dieser Verantwortung zur Qualität der SporDate-Community beiträgst.`,
     },
   }[lang];
 
@@ -947,7 +947,7 @@ function renderUserSanctionOverturned(d: TemplateDataMap['userSanctionOverturned
       greeting: `Bonjour ${d.userName || fallback},`,
       good: `Bonne nouvelle : la sanction <strong style="color:#ffffff;">${levelLabel}</strong> appliquée à ton compte a été <strong style="color:#D91CD2;">annulée</strong> par notre équipe modération.`,
       reasonLabel: 'Motif',
-      restored: `Ton compte est de nouveau pleinement opérationnel. Tu peux à nouveau réserver, matcher et participer aux sessions Spordateur normalement.`,
+      restored: `Ton compte est de nouveau pleinement opérationnel. Tu peux à nouveau réserver, matcher et participer aux sessions SporDate normalement.`,
       contact: `Pour toute question : contact@spordateur.com.`,
     },
     en: {
@@ -957,7 +957,7 @@ function renderUserSanctionOverturned(d: TemplateDataMap['userSanctionOverturned
       greeting: `Hello ${d.userName || fallback},`,
       good: `Good news: the <strong style="color:#ffffff;">${levelLabel}</strong> sanction applied to your account has been <strong style="color:#D91CD2;">overturned</strong> by our moderation team.`,
       reasonLabel: 'Reason',
-      restored: `Your account is fully operational again. You can book, match, and participate in Spordateur sessions normally again.`,
+      restored: `Your account is fully operational again. You can book, match, and participate in SporDate sessions normally again.`,
       contact: `For any question: contact@spordateur.com.`,
     },
     de: {
@@ -967,7 +967,7 @@ function renderUserSanctionOverturned(d: TemplateDataMap['userSanctionOverturned
       greeting: `Hallo ${d.userName || fallback},`,
       good: `Gute Nachricht: Die gegen dein Konto verhängte Sanktion <strong style="color:#ffffff;">${levelLabel}</strong> wurde von unserem Moderationsteam <strong style="color:#D91CD2;">aufgehoben</strong>.`,
       reasonLabel: 'Begründung',
-      restored: `Dein Konto ist wieder voll funktionsfähig. Du kannst wieder buchen, matchen und an Spordateur-Sessions teilnehmen.`,
+      restored: `Dein Konto ist wieder voll funktionsfähig. Du kannst wieder buchen, matchen und an SporDate-Sessions teilnehmen.`,
       contact: `Bei Fragen: contact@spordateur.com.`,
     },
   }[lang];
@@ -1002,10 +1002,10 @@ function renderAppealResolved(d: TemplateDataMap['appealResolved'], lang: EmailL
       greeting: `Bonjour ${d.userName || fallback},`,
       reviewedOverturned: `Notre équipe modération a examiné ton appel concernant la sanction <strong style="color:#ffffff;">${levelLabel}</strong>.`,
       decisionOverturned: `<strong style="color:#D91CD2;">Décision : appel accepté</strong>. La sanction est annulée et ton compte est de nouveau pleinement opérationnel.`,
-      thanksOverturned: `Merci d'avoir fait remonter ces éléments. Spordateur applique une politique de fair process — chaque appel est traité humainement avec attention.`,
+      thanksOverturned: `Merci d'avoir fait remonter ces éléments. SporDate applique une politique de fair process — chaque appel est traité humainement avec attention.`,
       reviewedUpheld: `Notre équipe modération a examiné ton appel concernant la sanction <strong style="color:#ffffff;">${levelLabel}</strong>.`,
       decisionUpheld: `<strong style="color:#ffffff;">Décision : sanction maintenue</strong>. Après examen des éléments contradictoires, la sanction reste active.`,
-      noAppeal: `Conformément à la doctrine §F (1× appel par niveau), tu ne peux pas faire un nouvel appel sur cette sanction. Tu peux contester sur d'autres voies (médiation externe, recours juridique) — Spordateur respecte les droits LPD/nLPD.`,
+      noAppeal: `Conformément à la doctrine §F (1× appel par niveau), tu ne peux pas faire un nouvel appel sur cette sanction. Tu peux contester sur d'autres voies (médiation externe, recours juridique) — SporDate respecte les droits LPD/nLPD.`,
       contact: `Pour toute question : contact@spordateur.com.`,
       reasonLabel: 'Motif décision admin',
     },
@@ -1018,10 +1018,10 @@ function renderAppealResolved(d: TemplateDataMap['appealResolved'], lang: EmailL
       greeting: `Hello ${d.userName || fallback},`,
       reviewedOverturned: `Our moderation team reviewed your appeal regarding the <strong style="color:#ffffff;">${levelLabel}</strong> sanction.`,
       decisionOverturned: `<strong style="color:#D91CD2;">Decision: appeal accepted</strong>. The sanction is overturned and your account is fully operational again.`,
-      thanksOverturned: `Thank you for raising these elements. Spordateur applies a fair-process policy — every appeal is handled humanely and attentively.`,
+      thanksOverturned: `Thank you for raising these elements. SporDate applies a fair-process policy — every appeal is handled humanely and attentively.`,
       reviewedUpheld: `Our moderation team reviewed your appeal regarding the <strong style="color:#ffffff;">${levelLabel}</strong> sanction.`,
       decisionUpheld: `<strong style="color:#ffffff;">Decision: sanction upheld</strong>. After review of the contradictory evidence, the sanction remains active.`,
-      noAppeal: `In accordance with doctrine §F (1× appeal per level), you cannot make a new appeal on this sanction. You may dispute it through other channels (external mediation, legal recourse) — Spordateur respects FADP/revFADP and GDPR rights.`,
+      noAppeal: `In accordance with doctrine §F (1× appeal per level), you cannot make a new appeal on this sanction. You may dispute it through other channels (external mediation, legal recourse) — SporDate respects FADP/revFADP and GDPR rights.`,
       contact: `For any question: contact@spordateur.com.`,
       reasonLabel: 'Admin decision reason',
     },
@@ -1034,10 +1034,10 @@ function renderAppealResolved(d: TemplateDataMap['appealResolved'], lang: EmailL
       greeting: `Hallo ${d.userName || fallback},`,
       reviewedOverturned: `Unser Moderationsteam hat deinen Einspruch zur Sanktion <strong style="color:#ffffff;">${levelLabel}</strong> geprüft.`,
       decisionOverturned: `<strong style="color:#D91CD2;">Entscheidung: Einspruch angenommen</strong>. Die Sanktion wird aufgehoben und dein Konto ist wieder voll funktionsfähig.`,
-      thanksOverturned: `Danke, dass du diese Elemente eingebracht hast. Spordateur verfolgt eine Fair-Process-Politik — jeder Einspruch wird menschlich und sorgfältig behandelt.`,
+      thanksOverturned: `Danke, dass du diese Elemente eingebracht hast. SporDate verfolgt eine Fair-Process-Politik — jeder Einspruch wird menschlich und sorgfältig behandelt.`,
       reviewedUpheld: `Unser Moderationsteam hat deinen Einspruch zur Sanktion <strong style="color:#ffffff;">${levelLabel}</strong> geprüft.`,
       decisionUpheld: `<strong style="color:#ffffff;">Entscheidung: Sanktion aufrechterhalten</strong>. Nach Prüfung der widersprechenden Belege bleibt die Sanktion aktiv.`,
-      noAppeal: `Gemäss Doktrin §F (1× Einspruch pro Stufe) kannst du keinen neuen Einspruch zu dieser Sanktion einlegen. Du kannst sie über andere Wege anfechten (externe Mediation, Rechtsweg) — Spordateur respektiert die Rechte gemäss DSG/revDSG und DSGVO.`,
+      noAppeal: `Gemäss Doktrin §F (1× Einspruch pro Stufe) kannst du keinen neuen Einspruch zu dieser Sanktion einlegen. Du kannst sie über andere Wege anfechten (externe Mediation, Rechtsweg) — SporDate respektiert die Rechte gemäss DSG/revDSG und DSGVO.`,
       contact: `Bei Fragen: contact@spordateur.com.`,
       reasonLabel: 'Begründung der Admin-Entscheidung',
     },
@@ -1139,10 +1139,10 @@ function renderLeakEscalationAdmin(d: TemplateDataMap['leakEscalationAdmin'], la
  *        → page /invite/[id] où user peut Accepter (Stripe) ou Décliner.
  */
 function renderInviteReceived(d: TemplateDataMap['inviteReceived'], lang: EmailLang) {
-  const fromLabel = d.fromUserName || (lang === 'fr' ? 'Un membre Spordateur' : lang === 'en' ? 'A Spordateur member' : 'Ein Spordateur-Mitglied');
+  const fromLabel = d.fromUserName || (lang === 'fr' ? 'Un membre SporDate' : lang === 'en' ? 'A SporDate member' : 'Ein SporDate-Mitglied');
   const T = {
     fr: {
-      subject: `${fromLabel} t'invite à ${d.activityTitle} sur Spordateur`,
+      subject: `${fromLabel} t'invite à ${d.activityTitle} sur SporDate`,
       badge: 'Invitation',
       h1: `Tu es invité·e !`,
       greeting: d.toUserName ? `Bonjour ${d.toUserName},` : 'Bonjour,',
@@ -1152,7 +1152,7 @@ function renderInviteReceived(d: TemplateDataMap['inviteReceived'], lang: EmailL
       footer: `Tu peux accepter (paiement direct ta part — Phase 8 mode Individuel) ou décliner depuis la page d'invitation. L'invitation expire automatiquement (max 7 jours, jamais après le début de la session).`,
     },
     en: {
-      subject: `${fromLabel} invites you to ${d.activityTitle} on Spordateur`,
+      subject: `${fromLabel} invites you to ${d.activityTitle} on SporDate`,
       badge: 'Invitation',
       h1: `You're invited!`,
       greeting: d.toUserName ? `Hello ${d.toUserName},` : 'Hello,',
@@ -1162,7 +1162,7 @@ function renderInviteReceived(d: TemplateDataMap['inviteReceived'], lang: EmailL
       footer: `You can accept (direct payment of your part — Phase 8 Individual mode) or decline from the invitation page. The invitation expires automatically (max 7 days, never after the session starts).`,
     },
     de: {
-      subject: `${fromLabel} lädt dich zu ${d.activityTitle} auf Spordateur ein`,
+      subject: `${fromLabel} lädt dich zu ${d.activityTitle} auf SporDate ein`,
       badge: 'Einladung',
       h1: `Du bist eingeladen!`,
       greeting: d.toUserName ? `Hallo ${d.toUserName},` : 'Hallo,',
@@ -1192,7 +1192,7 @@ function renderInviteReceived(d: TemplateDataMap['inviteReceived'], lang: EmailL
 // =====================================================================
 
 function renderInviteReceivedSplit(d: TemplateDataMap['inviteReceivedSplit'], lang: EmailLang) {
-  const fromLabel = d.fromUserName || (lang === 'fr' ? 'Un membre Spordateur' : lang === 'en' ? 'A Spordateur member' : 'Ein Spordateur-Mitglied');
+  const fromLabel = d.fromUserName || (lang === 'fr' ? 'Un membre SporDate' : lang === 'en' ? 'A SporDate member' : 'Ein SporDate-Mitglied');
   const T = {
     fr: {
       subject: `${fromLabel} t'invite à ${d.activityTitle} — partagez la note`,
@@ -1249,7 +1249,7 @@ function renderInviteReceivedSplit(d: TemplateDataMap['inviteReceivedSplit'], la
 }
 
 function renderInviteReceivedGift(d: TemplateDataMap['inviteReceivedGift'], lang: EmailLang) {
-  const fromLabel = d.fromUserName || (lang === 'fr' ? 'Un membre Spordateur' : lang === 'en' ? 'A Spordateur member' : 'Ein Spordateur-Mitglied');
+  const fromLabel = d.fromUserName || (lang === 'fr' ? 'Un membre SporDate' : lang === 'en' ? 'A SporDate member' : 'Ein SporDate-Mitglied');
   const T = {
     fr: {
       subject: `${fromLabel} t'offre ${d.activityTitle} — c'est cadeau !`,
@@ -1311,7 +1311,7 @@ function renderInviteReceivedGift(d: TemplateDataMap['inviteReceivedGift'], lang
  * contractuelle.
  */
 function renderPremiumFixedEnding(d: TemplateDataMap['premiumFixedEnding'], _lang: EmailLang) {
-  const subject = 'Ton accès Premium Spordateur se termine bientôt';
+  const subject = 'Ton accès Premium SporDate se termine bientôt';
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;padding:28px 24px;background:#0a0a0a;color:#e9e9e9;font-size:15px;line-height:1.65;border-radius:16px;">
   <p style="margin:0 0 18px;">Bonjour ${d.firstName},</p>
   <p style="margin:0 0 18px;">
@@ -1325,7 +1325,7 @@ function renderPremiumFixedEnding(d: TemplateDataMap['premiumFixedEnding'], _lan
     Pour continuer, reprends un accès quand tu veux :
     <a href="${d.link}" style="color:#10b981;font-weight:bold;">${d.link}</a>
   </p>
-  <p style="margin:0;">À bientôt sur Spordateur&nbsp;!</p>
+  <p style="margin:0;">À bientôt sur SporDate&nbsp;!</p>
 </div>`;
   return { subject, html };
 }
@@ -1445,7 +1445,7 @@ function renderChatMessageReceived(d: TemplateDataMap['chatMessageReceived'], la
 
   const T = {
     fr: {
-      subject: `${d.fromUserName} t'a écrit sur Spordateur`,
+      subject: `${d.fromUserName} t'a écrit sur SporDate`,
       badge: 'Message',
       h1: `Nouveau message`,
       greeting: d.toUserName ? `Salut ${d.toUserName} !` : `Salut !`,
@@ -1454,7 +1454,7 @@ function renderChatMessageReceived(d: TemplateDataMap['chatMessageReceived'], la
       tip: `Active les notifications push dans Réglages pour recevoir les messages en direct.`,
     },
     en: {
-      subject: `${d.fromUserName} sent you a message on Spordateur`,
+      subject: `${d.fromUserName} sent you a message on SporDate`,
       badge: 'Message',
       h1: `New message`,
       greeting: d.toUserName ? `Hi ${d.toUserName}!` : `Hi!`,
@@ -1463,7 +1463,7 @@ function renderChatMessageReceived(d: TemplateDataMap['chatMessageReceived'], la
       tip: `Enable push notifications in Settings to receive messages in real time.`,
     },
     de: {
-      subject: `${d.fromUserName} hat dir auf Spordateur geschrieben`,
+      subject: `${d.fromUserName} hat dir auf SporDate geschrieben`,
       badge: 'Nachricht',
       h1: `Neue Nachricht`,
       greeting: d.toUserName ? `Hallo ${d.toUserName}!` : `Hallo!`,
@@ -1508,36 +1508,36 @@ function renderPartnerContactRequest(d: TemplateDataMap['partnerContactRequest']
 
   const T = {
     fr: {
-      subject: `[Spordateur] Nouveau message partenaire — ${d.fromName}${d.studioName ? ` (${d.studioName})` : ''}`,
+      subject: `[SporDate] Nouveau message partenaire — ${d.fromName}${d.studioName ? ` (${d.studioName})` : ''}`,
       badge: 'Contact',
       h1: `Nouveau message`,
       intro: `Un visiteur a rempli le formulaire "Nous contacter" depuis la page d'accueil.`,
       labels: { name: 'Nom', email: 'Email', studio: 'Studio', phone: 'Téléphone', city: 'Ville' },
       messageTitle: 'Message',
       cta: `Répondre à ${safeName}`,
-      ctaSubject: 'Re: contact partenaire Spordateur',
+      ctaSubject: 'Re: contact partenaire SporDate',
       footer: `Pour répondre, clique sur le bouton ou utilise simplement la fonction "Répondre" de ton client mail — l'expéditeur recevra ta réponse directement.`,
     },
     en: {
-      subject: `[Spordateur] New partner message — ${d.fromName}${d.studioName ? ` (${d.studioName})` : ''}`,
+      subject: `[SporDate] New partner message — ${d.fromName}${d.studioName ? ` (${d.studioName})` : ''}`,
       badge: 'Contact',
       h1: `New message`,
       intro: `A visitor filled out the "Contact us" form from the home page.`,
       labels: { name: 'Name', email: 'Email', studio: 'Studio', phone: 'Phone', city: 'City' },
       messageTitle: 'Message',
       cta: `Reply to ${safeName}`,
-      ctaSubject: 'Re: Spordateur partner contact',
+      ctaSubject: 'Re: SporDate partner contact',
       footer: `To reply, click the button or just use the "Reply" function of your mail client — the sender will receive your reply directly.`,
     },
     de: {
-      subject: `[Spordateur] Neue Partner-Nachricht — ${d.fromName}${d.studioName ? ` (${d.studioName})` : ''}`,
+      subject: `[SporDate] Neue Partner-Nachricht — ${d.fromName}${d.studioName ? ` (${d.studioName})` : ''}`,
       badge: 'Kontakt',
       h1: `Neue Nachricht`,
       intro: `Eine besuchende Person hat das "Kontakt"-Formular auf der Startseite ausgefüllt.`,
       labels: { name: 'Name', email: 'E-Mail', studio: 'Studio', phone: 'Telefon', city: 'Stadt' },
       messageTitle: 'Nachricht',
       cta: `${safeName} antworten`,
-      ctaSubject: 'Re: Spordateur-Partnerkontakt',
+      ctaSubject: 'Re: SporDate-Partnerkontakt',
       footer: `Um zu antworten, klicke auf den Button oder nutze einfach die "Antworten"-Funktion deines Mail-Clients — der Absender erhält deine Antwort direkt.`,
     },
   }[lang];
@@ -1570,31 +1570,31 @@ function renderPartnerContactRequest(d: TemplateDataMap['partnerContactRequest']
 function renderPasswordResetCustom(d: TemplateDataMap['passwordResetCustom'], lang: EmailLang) {
   const T = {
     fr: {
-      subject: `Réinitialise ton mot de passe Spordateur`,
+      subject: `Réinitialise ton mot de passe SporDate`,
       badge: 'Mot de passe',
       h1: `Mot de passe oublié ?`,
       greeting: d.userName ? `Salut ${d.userName} !` : `Salut !`,
-      intro: `Tu as demandé à réinitialiser ton mot de passe sur Spordateur. Clique sur le bouton ci-dessous pour choisir un nouveau mot de passe.`,
+      intro: `Tu as demandé à réinitialiser ton mot de passe sur SporDate. Clique sur le bouton ci-dessous pour choisir un nouveau mot de passe.`,
       cta: `Choisir un nouveau mot de passe`,
       expires: `Ce lien expire dans <strong style="color:#ffffff;">${d.expiresInHours}h</strong>. Au-delà, tu devras refaire la demande.`,
       noRequest: `Si tu n'as pas demandé cette réinitialisation, ignore cet email — ton compte est en sécurité.`,
     },
     en: {
-      subject: `Reset your Spordateur password`,
+      subject: `Reset your SporDate password`,
       badge: 'Password',
       h1: `Forgot your password?`,
       greeting: d.userName ? `Hi ${d.userName}!` : `Hi!`,
-      intro: `You requested to reset your password on Spordateur. Click the button below to choose a new password.`,
+      intro: `You requested to reset your password on SporDate. Click the button below to choose a new password.`,
       cta: 'Choose a new password',
       expires: `This link expires in <strong style="color:#ffffff;">${d.expiresInHours}h</strong>. After that, you'll need to request a new one.`,
       noRequest: `If you didn't request this reset, ignore this email — your account is safe.`,
     },
     de: {
-      subject: `Setze dein Spordateur-Passwort zurück`,
+      subject: `Setze dein SporDate-Passwort zurück`,
       badge: 'Passwort',
       h1: `Passwort vergessen?`,
       greeting: d.userName ? `Hallo ${d.userName}!` : `Hallo!`,
-      intro: `Du hast angefordert, dein Passwort auf Spordateur zurückzusetzen. Klicke auf den Button unten, um ein neues Passwort zu wählen.`,
+      intro: `Du hast angefordert, dein Passwort auf SporDate zurückzusetzen. Klicke auf den Button unten, um ein neues Passwort zu wählen.`,
       cta: 'Neues Passwort wählen',
       expires: `Dieser Link läuft in <strong style="color:#ffffff;">${d.expiresInHours}h</strong> ab. Danach musst du eine neue Anfrage stellen.`,
       noRequest: `Wenn du diese Zurücksetzung nicht angefordert hast, ignoriere diese E-Mail — dein Konto ist sicher.`,
