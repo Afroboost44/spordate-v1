@@ -36,7 +36,7 @@ v('B8 portrait 3:4 sur ordinateur (pas de photo écrasée à 1280)', /md:w-auto 
 
 // C — la barre du bas : 4 onglets centrés, actif en violet, la même partout
 const o = ongletsBarre({ integre: true, connecte: true });
-v('C1 quatre onglets : Accueil, Chat, Live, Rencontre', o.map((x) => x.label).join() === 'Accueil,Chat,Live,Rencontre');
+v('C1 quatre onglets : Accueil, Chat, Live, SporDate (273)', o.map((x) => x.label).join() === 'Accueil,Chat,Live,SporDate');
 v('C2 260 : écarts du site (4 colonnes, onglets 52 px, gap 3 px), actif violet souligné', /\.d218-barre \{[^}]*grid-template-columns: repeat\(4/.test(css) && /\.d218-barre a \{[^}]*gap: 3px;\s*min-height: 52px/.test(css) && /\.d218-barre a\[aria-current="page"\] \{ color: var\(--sv-violet\); \}/.test(css) && /a\[aria-current="page"\]::after/.test(css));
 
 // D — l'en-tête : ☰, ←, titre, QR, cloche — une seule fois chacun

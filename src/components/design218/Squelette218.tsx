@@ -23,7 +23,7 @@ export function SquelettePage218() {
       data-testid="squelette-page"
       role="status"
       aria-live="polite"
-      aria-label="Ouverture de Rencontre"
+      aria-label="Ouverture de SporDate"
     >
       <div className="flex h-14 items-center justify-between px-3" style={{ borderBottom: '1px solid var(--sv-filet)' }}>
         <div className="flex items-center gap-2">

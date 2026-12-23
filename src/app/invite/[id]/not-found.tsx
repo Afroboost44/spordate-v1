@@ -13,7 +13,7 @@ export default function InvitationIntrouvable() {
   return (
     <div className="d218 flex items-center justify-center min-h-screen p-4">
       <div className="d218-carte w-full max-w-sm p-7 text-center space-y-4">
-        <p className="d218-sur">Rencontre</p>
+        <p className="d218-sur">SporDate</p>
         <h1 className="d218-titre !text-[34px]">{t('d218_invitation_introuvable')}</h1>
         <p className="d218-sous">{t('d218_invitation_introuvable_texte')}</p>
         <div className="flex flex-col gap-3 pt-2">

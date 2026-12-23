@@ -34,7 +34,7 @@ import { usePathname, useRouter } from 'next/navigation';
 
 // 218 — nouveau design : le nom visible est « Rencontre » dans les deux modes (jamais
 // « Spordateur »). L'en-tête porte, comme sur les maquettes : logo, chat, « ⋯ » de la page, menu.
-const NOM_VISIBLE = 'Rencontre';
+const NOM_VISIBLE = 'SporDate';
 // 259 — maquettes R2-R6 : le titre de l'en-tête nomme la page (« Réserver », « Où pratiquer ? »).
 const TITRE_DE_PAGE: Record<string, string> = { '/reserver': 'r259_reserver', '/lieux': 'discovery_where_to_practice' };
 
@@ -131,7 +131,7 @@ export default function Header() {
   const navLinks = [
     { href: "/activities", label: t('nav_activities') || "Activités" },
     ...(discoveryEnabled
-      ? [{ href: "/discovery", label: t('nav_discovery') || "Rencontres" }]
+      ? [{ href: "/discovery", label: t('nav_discovery') || "SporDate" }]
       : []),
     { href: "/profile", label: t('nav_profile') || "Mon Profil" },
     { href: "/premium", label: "Premium", isPremium: true },

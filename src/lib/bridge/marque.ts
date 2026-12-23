@@ -4,4 +4,4 @@
  */
 import { EN_MODE_INTEGRE } from './destination';
 
-export const NOM_ONGLET = EN_MODE_INTEGRE ? 'Rencontre · Afroboost' : 'Spordateur';
+export const NOM_ONGLET = EN_MODE_INTEGRE ? 'SporDate · Afroboost' : 'Spordateur';

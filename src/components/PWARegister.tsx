@@ -606,7 +606,7 @@ export default function PWARegister() {
           <SpordateurLogo className="h-24 w-24 text-accent" />
         </div>
         <h1 style={{ color: 'var(--accent-color)', fontSize: 36, fontWeight: 700, margin: 0, letterSpacing: -0.5 }}>
-          Rencontre
+          SporDate
         </h1>
         <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 15, marginTop: 8 }}>
           Rencontres sportives en Suisse

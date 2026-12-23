@@ -36,7 +36,7 @@ function SLogo({ className = "h-8 w-8" }: { className?: string }) {
   // 218 — logo dans un carré au filet, couleur papier (maquette re-1).
   return (
     <span className="inline-grid place-items-center w-[34px] h-[34px] rounded-[10px] border border-[color:var(--sv-filet)] shrink-0">
-      <SpordateurLogo className={className} ariaLabel="Rencontre" />
+      <SpordateurLogo className={className} ariaLabel="SporDate" />
     </span>
   );
 }
@@ -177,7 +177,7 @@ export default function LandingPageClient({ initialSite }: LandingPageClientProp
         <div className="container mx-auto px-4 md:px-6 h-[60px] flex items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-2.5 min-w-0">
             <SLogo className="h-5 w-5" />
-            <span className="text-[17px] font-semibold">Rencontre</span>
+            <span className="text-[17px] font-semibold">SporDate</span>
           </Link>
           <div className="flex items-center gap-1">
             <Link href="/signup" className="d218-pilule-2 hidden md:inline-flex !min-h-[40px]">{t('landing_join')}</Link>
@@ -190,7 +190,7 @@ export default function LandingPageClient({ initialSite }: LandingPageClientProp
       <section className="container mx-auto px-5 md:px-6 pt-8 md:pt-12 pb-12">
         <div className="grid gap-8 md:grid-cols-2 md:gap-12 md:items-center">
           <div className="space-y-6">
-            <p className="d218-sur">Afroboost Rencontre</p>
+            <p className="d218-sur">Afroboost SporDate</p>
             <h1 className="d218-titre">
               {site.heroTitle1} {site.heroTitle2} <span className="d218-ital">{site.heroTitle3}</span>
             </h1>
@@ -362,7 +362,7 @@ export default function LandingPageClient({ initialSite }: LandingPageClientProp
             <div className="col-span-2 md:col-span-1 space-y-3">
               <div className="flex items-center gap-2.5">
                 <SLogo className="h-5 w-5" />
-                <span className="text-base font-semibold">Rencontre</span>
+                <span className="text-base font-semibold">SporDate</span>
               </div>
               <p className="d218-petit !text-xs leading-relaxed">{t('footer_baseline')}</p>
             </div>

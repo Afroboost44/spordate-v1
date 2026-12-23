@@ -67,7 +67,7 @@ const ADMINISTRATION = [
   o('admin-coachs', '/admin/manage?onglet=partners', ['Coachs et partenaires', 'Coaches and partners', 'Coaches und Partner'], ['Demandes, accès et commissions.', 'Requests, access and commissions.', 'Anfragen, Zugänge und Provisionen.']),
   o('admin-comptes', '/admin/manage?onglet=users', ['Comptes', 'Accounts', 'Konten'], ['Une personne à la fois.', 'One person at a time.', 'Eine Person auf einmal.']),
   o('admin-tarifs', '/admin/manage?onglet=tarifs', ['Tarifs et crédits', 'Prices and credits', 'Preise und Guthaben'], ['Packs, prix et promotions.', 'Packs, prices and promotions.', 'Pakete, Preise und Aktionen.']),
-  o('admin-statistiques', '/admin/revenue', ['Statistiques', 'Statistics', 'Statistiken'], ['Les ventes de Rencontre.', 'Sales on the dating site.', 'Verkäufe der Dating-Seite.']),
+  o('admin-statistiques', '/admin/revenue', ['Statistiques', 'Statistics', 'Statistiken'], ['Les ventes de SporDate.', 'Sales on the dating site.', 'Verkäufe der Dating-Seite.']),
   o('admin-virements', '/admin/payouts', ['Demandes de virement', 'Payout requests', 'Auszahlungsanträge'], ['Ce que les partenaires attendent.', 'What partners are waiting for.', 'Worauf Partner warten.']),
   o('admin-moderation', '/admin/dashboard?onglet=ts-reports', ['Modération', 'Moderation', 'Moderation'], ['Signalements, avis, sanctions et historique.', 'Reports, reviews, sanctions and history.', 'Meldungen, Bewertungen, Sanktionen und Verlauf.']),
   o('admin-sites', '/admin/manage?onglet=site', ['Sites', 'Sites', 'Websites'], ['Accueil, découverte et logo.', 'Home, discovery and logo.', 'Startseite, Entdecken und Logo.']),
@@ -81,7 +81,7 @@ export function tiroirsPour(c: Compte): Tiroir[] {
   const pro = c.partenaire || c.admin;
   const acces: Outil[] = [
     ...(c.integre ? [{ id: 'afroboost', href: '/', dehors: true, label: ['Afroboost', 'Afroboost', 'Afroboost'] as Textes, aide: ['Revenir à ton espace Afroboost.', 'Back to your Afroboost space.', 'Zurück zu Afroboost.'] as Textes }] : []),
-    ...(c.decouverte ? [o('rencontres', '/discovery', ['Rencontres', 'Dating', 'Dating'], ['Voir les profils.', 'See profiles.', 'Profile ansehen.'])] : []),
+    ...(c.decouverte ? [o('rencontres', '/discovery', ['SporDate', 'SporDate', 'SporDate'], ['Voir les profils.', 'See profiles.', 'Profile ansehen.'])] : []),
     o('messages', '/chat', ['Messages', 'Messages', 'Nachrichten'], ['Tes conversations.', 'Your conversations.', 'Deine Unterhaltungen.']),
     ...(pro || !c.formule ? [ACTIVITES] : []),
     ...(!pro && !c.formule ? FORMULE : []),
@@ -89,12 +89,12 @@ export function tiroirsPour(c: Compte): Tiroir[] {
   const tous: Tiroir[] = pro ? [
     g('acces', ['Mes accès', 'My access', 'Meine Zugänge'], 'grid', acces),
     g('offres', ['Offres', 'Offers', 'Angebote'], 'gift', c.partenaire ? [
-      o('offres', '/partner/offers', ['Activités Rencontre', 'My activities', 'Meine Aktivitäten'], ['Ce que tu proposes sur Rencontre.', 'What you offer here.', 'Was du hier anbietest.']),
+      o('offres', '/partner/offers', ['Activités SporDate', 'My activities', 'Meine Aktivitäten'], ['Ce que tu proposes sur SporDate.', 'What you offer here.', 'Was du hier anbietest.']),
       o('boost', '/partner/boost', ['Mise en avant', 'Promotion', 'Hervorhebung'], ['Faire voir une activité.', 'Make an activity visible.', 'Eine Aktivität sichtbar machen.']),
     ] : []),
     g('paiements', ['Paiements', 'Payments', 'Zahlungen'], 'card', [
       ...(c.partenaire ? [
-        o('ventes', '/partner/dashboard', ['Ventes Rencontre', 'Sales', 'Verkäufe'], ['Réservations, présences et ventes.', 'Bookings, attendance and sales.', 'Buchungen, Anwesenheit und Verkäufe.']),
+        o('ventes', '/partner/dashboard', ['Ventes SporDate', 'Sales', 'Verkäufe'], ['Réservations, présences et ventes.', 'Bookings, attendance and sales.', 'Buchungen, Anwesenheit und Verkäufe.']),
         o('virements', '/partner/wallet', ['Virements', 'Payouts', 'Auszahlungen'], ['Ton solde et tes demandes.', 'Your balance and requests.', 'Dein Guthaben und deine Anträge.']),
       ] : []),
       ...FORMULE, INVITER[2],

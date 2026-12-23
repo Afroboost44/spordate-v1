@@ -45,7 +45,7 @@ export function ongletsBarre(ctx: { integre: boolean; origine?: string | null; c
       { id: 'accueil', cle: 'd218_barre_accueil', label: 'Accueil', icone: 'maison', href: `/espace/${code}`, dehors: true },
       { id: 'chat', cle: 'd218_barre_chat', label: 'Chat', icone: 'chat', href: `/espace/${code}?chat=1`, dehors: true },
       { id: 'live', cle: 'd218_barre_live', label: 'Live', icone: 'casque', href: '/live', dehors: true },
-      { id: 'rencontre', cle: 'd218_barre_rencontre', label: 'Rencontre', icone: 'coeur', href: ctx.connecte ? '/activities' : '/', dehors: false },
+      { id: 'rencontre', cle: 'd218_barre_rencontre', label: 'SporDate', icone: 'coeur', href: ctx.connecte ? '/activities' : '/', dehors: false },
     ];
   }
   return [
@@ -57,7 +57,7 @@ export function ongletsBarre(ctx: { integre: boolean; origine?: string | null; c
       ? { id: 'chat', cle: 'd218_barre_chat', label: 'Chat', icone: 'chat', href: '/chat', dehors: false }
       : { id: 'chat', cle: 'd218_barre_chat', label: 'Chat', icone: 'chat', href: `${o}/?chat=1`, dehors: true },
     { id: 'live', cle: 'd218_barre_live', label: 'Live', icone: 'casque', href: `${o}/live`, dehors: true },
-    { id: 'rencontre', cle: 'd218_barre_rencontre', label: 'Rencontre', icone: 'coeur', href: ctx.connecte ? '/activities' : '/', dehors: false },
+    { id: 'rencontre', cle: 'd218_barre_rencontre', label: 'SporDate', icone: 'coeur', href: ctx.connecte ? '/activities' : '/', dehors: false },
   ];
 }
 

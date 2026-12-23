@@ -95,7 +95,7 @@ export function PartnerDiscoveryOptInCard() {
       }
       // State updated via onSnapshot (no manual setIncludeInDiscovery here)
       toast({
-        title: next ? 'Participants visibles dans Rencontres' : 'Participants masqués des Rencontres',
+        title: next ? 'Participants visibles dans SporDate' : 'Participants masqués de SporDate',
         description: next
           ? 'Tes participants pourront se rencontrer entre eux et avec d\'autres participants des partenaires opt-in.'
           : 'Tes participants ne seront pas visibles dans /discovery (opt-out).',
@@ -119,7 +119,7 @@ export function PartnerDiscoveryOptInCard() {
           <div className="flex items-center justify-between gap-3">
             <div className="flex flex-col gap-1">
               <span className="text-sm text-white font-medium">
-                Mes participants apparaissent dans les Rencontres
+                Mes participants apparaissent dans SporDate
               </span>
               <span className="text-[11px] text-white/50 leading-relaxed">
                 Les users avec une réservation confirmée sur tes activités pourront se rencontrer

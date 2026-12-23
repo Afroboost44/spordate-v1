@@ -36,7 +36,7 @@ v('B5 plus de croix « × » en caractère ni d’émoji', !/>\s*×\s*</.test(pw
 v('B7 une seule fenêtre d\'installation : en mode intégré, aucun bandeau Rencontre', /const BANDEAU_INSTALLATION_ACTIF = !EN_MODE_INTEGRE;/.test(pwa) && /const variante: [^=]+= !BANDEAU_INSTALLATION_ACTIF\s*\?\s*null/.test(pwa));
 v('B8 l\'événement natif reste capté (pas de mini-barre du navigateur)', /e\.preventDefault\(\);\s*deferredPrompt = e;/.test(pwa));
 const trad = readFileSync(join(SRC, 'context', 'LanguageContext.tsx'), 'utf8');
-v('B9 titre d\'installation « Rencontre » (FR/EN/DE), plus « Spordateur »', (trad.match(/pwa_install_title: "[^"]*Rencontre[^"]*"/g) || []).length === 3 && !/pwa_install_title: "[^"]*Spordateur/.test(trad));
+v('B9 titre d\'installation « SporDate » (FR/EN/DE), plus « Spordateur » (273)', (trad.match(/pwa_install_title: "[^"]*SporDate[^"]*"/g) || []).length === 3 && !/pwa_install_title: "[^"]*Spordateur/.test(trad));
 v('B10 écran de démarrage « Rencontre »', !/>\s*Spordateur\s*</.test(pwa));
 v('B6 au-dessus de la barre du bas', /bottom: 'calc\(var\(--d218-barre-h/.test(pwa));
 

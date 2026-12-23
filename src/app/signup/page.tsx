@@ -150,7 +150,7 @@ export default function SignupPage() {
               <Link href="/" className="flex items-center justify-center space-x-2 mb-4">
                   {/* Accent feature — SVG inline qui suit text-[color:var(--sv-papier)] (admin Couleur principale). */}
                   <SpordateurLogo className="h-10 w-10 text-[color:var(--sv-papier)]" />
-                  <span className="d218-titre-2">Rencontre</span>
+                  <span className="d218-titre-2">SporDate</span>
               </Link>
             <CardTitle className="d218-titre !text-[34px]">Inscription</CardTitle>
             <CardDescription>

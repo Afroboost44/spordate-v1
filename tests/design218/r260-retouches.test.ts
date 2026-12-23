@@ -18,7 +18,7 @@ const layout = lire('app/layout.tsx');
 
 v('1a la note « Ici, l’onglet Chat ouvre… » n’existe plus (page ni traductions)', !/onglet Chat ouvre|Chat tab opens|d218_decouverte_legende/.test(trad + page));
 v('1b aucune autre note de maquette copiée', !/Anneau violet|Un seul « Où pratiquer|Un seul Où pratiquer|\[À confirmer/.test(trad + page + barre));
-v('7a onglet : « Rencontre · Afroboost » en mode intégré', /EN_MODE_INTEGRE \? 'Rencontre · Afroboost'/.test(lire('lib/bridge/marque.ts')) && /default: NOM_ONGLET/.test(layout) && /template: `%s · \$\{NOM_ONGLET\}`/.test(layout));
+v('7a onglet : « SporDate · Afroboost » en mode intégré (273)', /EN_MODE_INTEGRE \? 'SporDate · Afroboost'/.test(lire('lib/bridge/marque.ts')) && /default: NOM_ONGLET/.test(layout) && /template: `%s · \$\{NOM_ONGLET\}`/.test(layout));
 v('7b plus de « — Spordateur » doublé dans les titres d’onglet des pages', ['app/activities/[id]/page.tsx', 'app/sessions/[sessionId]/page.tsx', 'app/invite/[id]/page.tsx', 'app/sessions/layout.tsx']
   .every((p) => !/^\s*title: [`'][^`']*— Spordateur[`'],/m.test(lire(p))));
 v('8a icônes au trait 2, 22 px, comme le SvgIcon du site', /width=\{22\} height=\{22\}/.test(barre) && /strokeWidth=\{2\}/.test(barre) && !/Icone218/.test(barre));

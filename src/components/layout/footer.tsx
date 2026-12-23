@@ -19,7 +19,7 @@ export default function Footer() {
                 statique pour cohérence avec header + landing + PWA install. */}
             <SpordateurLogo className="h-7 w-7 text-accent" />
             {/* 245 — nom visible : « Rencontre » (jamais « Spordateur ») ; la mention légale du bas garde la raison sociale. */}
-            <span className="font-light text-lg text-[color:var(--sv-papier,#F4F2EE)]">Rencontre</span>
+            <span className="font-light text-lg text-[color:var(--sv-papier,#F4F2EE)]">SporDate</span>
           </div>
 
           <nav className="flex flex-wrap items-center justify-center gap-6 text-xs text-gray-500 font-light">

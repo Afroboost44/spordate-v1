@@ -15,7 +15,7 @@ const EMOJI = /\p{Extended_Pictographic}/u;
 
 // A — la barre du bas commune (décision du coach 21/12 10:01)
 const integre = ongletsBarre({ integre: true, connecte: true });
-v('A1 257 : quatre onglets, dans l’ordre des maquettes', integre.map((o) => o.label).join(',') === 'Accueil,Chat,Live,Rencontre', integre.map((o) => o.label));
+v('A1 257 : quatre onglets, dans l’ordre des maquettes', integre.map((o) => o.label).join(',') === 'Accueil,Chat,Live,SporDate', integre.map((o) => o.label));
 v('A2 jamais « BoostTribe » ni « Spordateur » dans la barre', !integre.some((o) => /boosttribe|spordateur/i.test(o.label)));
 const integreHors = ongletsBarre({ integre: true, connecte: false });
 v('A3 mode intégré : pages d’afroboost.com en chemins relatifs (252 : Chat connecté = /chat de Rencontre)', integre[0].href === '/' && integre[1].href === '/chat' && integreHors[1].href === '/?chat=1' && integre[2].href === '/live');
@@ -52,7 +52,7 @@ v('D7 les pages d’afroboost.com s’ouvrent par un lien ordinaire, pas le rout
 
 // E — l'en-tête : « Rencontre », chat, emplacement « ⋯ », menu ; rien de retiré
 const entete = src('components/layout/header.tsx');
-v('E1 libellé visible « Rencontre » (jamais « Spordateur » ni « Rencontres » en titre)', /'Rencontre'/.test(entete) && !/\? 'Rencontres' : 'Spordateur'/.test(entete));
+v('E1 libellé visible « SporDate » (273 ; jamais « Spordateur » ni « Rencontre(s) » en titre)', /const NOM_VISIBLE = 'SporDate';/.test(entete) && !/\? 'Rencontres' : 'Spordateur'/.test(entete));
 v('E2 252 : plus d’icône de chat dans l’en-tête (une seule : l’onglet Chat)', !/LienMessages/.test(entete) && !/Icone218 nom="chat"/.test(entete));
 v('E3 emplacement des « ⋯ » dans les deux variantes de l’en-tête', (entete.match(/data-entete-points="(mobile|ordi)"/g) || []).length === 2);
 v('E4 sur téléphone le menu existe aussi en mode autonome (la barre ne porte plus Activités/Profil)', /\{!avecPlus && <MenuIntegre \/>\}/.test(entete));
