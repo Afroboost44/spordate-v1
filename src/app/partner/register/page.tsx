@@ -71,10 +71,24 @@ export default function PartnerRegisterPage() {
       // SÉCURITÉ (041) : l'identifiant de la fiche est IMPOSÉ par les règles — `partner-<son identifiant>`.
       const pid = `partner-${cred.user.uid}`;
       if (!db) throw new Error(t('partner_register_err_firebase_not_configured'));
+      // 276 — téléphone PRIVÉ : partners/{id}/prive/coordonnees (partenaire, admin, serveur), écrit
+      // AVANT la fiche publique. Si les règles 276 ne sont pas encore publiées (refus), il reste dans
+      // la fiche comme avant, pour ne pas le perdre.
+      const telephone = (formData.phone || '').trim();
+      let telephonePrive = !telephone;
+      if (telephone) {
+        try {
+          await setDoc(doc(db, 'partners', pid, 'prive', 'coordonnees'), { phone: telephone });
+          telephonePrive = true;
+        } catch (err) {
+          console.warn('[register] coordonnées privées refusées — téléphone gardé dans la fiche', err);
+        }
+      }
       await setDoc(doc(db, 'partners', pid), {
+        ...(telephonePrive ? {} : { phone: telephone }),
         partnerId: pid, totalBookings: 0, totalRevenue: 0, rating: 0, reviewCount: 0,
         createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
-        name: formData.name, email: formData.email, phone: formData.phone,
+        name: formData.name, email: formData.email,
         address: formData.address, city: formData.city || 'Genève', canton: formData.canton || 'GE',
         geoPoint: new GeoPoint(46.2044, 6.1432), type: formData.type, description: formData.description,
         logo: '', images: [],

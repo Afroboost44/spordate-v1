@@ -15,9 +15,10 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { db, auth, isFirebaseConfigured } from "@/lib/firebase";
 import {
-  collection, query, getDocs, doc, updateDoc, deleteDoc, setDoc, addDoc,
+  collection, query, getDocs, getDoc, doc, updateDoc, deleteDoc, setDoc, addDoc,
   serverTimestamp, orderBy, limit, where, increment
 } from 'firebase/firestore';
+import { lireAvecRepli } from '@/lib/prive/chemins';
 import { useToast } from "@/hooks/use-toast";
 import { AdminPricingSection } from "@/components/admin/AdminPricingSection";
 import { AdminSelfieReviewSection } from "@/components/admin/AdminSelfieReviewSection";
@@ -231,7 +232,22 @@ export default function AdminManagePage() {
       ]);
       if (uRes.status === 'fulfilled') setUsers(uRes.value.docs.map(d => ({ ...d.data(), uid: d.id } as UserItem)));
       else console.warn('[Admin] users query failed:', uRes.reason);
-      if (pRes.status === 'fulfilled') setPartners(pRes.value.docs.map(d => d.data() as PartnerItem));
+      if (pRes.status === 'fulfilled') {
+        // 276 — le téléphone vit dans partners/{id}/prive/coordonnees (lisible par l'admin) ;
+        // repli sur l'ancien champ public tant que la migration n'a pas tourné.
+        const fbDb = db;
+        const liste = await Promise.all(pRes.value.docs.map(async (d) => {
+          const data = d.data() as PartnerItem;
+          try {
+            const ps = await getDoc(doc(fbDb, 'partners', d.id, 'prive', 'coordonnees'));
+            const prive = ps.exists() ? (ps.data() as Record<string, unknown>) : null;
+            return { ...data, phone: lireAvecRepli<string>(prive, data as unknown as Record<string, unknown>, 'phone') || '' } as PartnerItem;
+          } catch {
+            return data;
+          }
+        }));
+        setPartners(liste);
+      }
       else console.warn('[Admin] partners query failed:', pRes.reason);
       if (tRes.status === 'fulfilled') setTransactions(tRes.value.docs.map(d => d.data() as TxItem));
       else console.warn('[Admin] transactions query failed:', tRes.reason);

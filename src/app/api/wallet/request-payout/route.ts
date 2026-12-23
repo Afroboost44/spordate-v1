@@ -77,8 +77,12 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const iban = partnerData?.iban as string | undefined;
-    const ibanHolder = partnerData?.ibanHolder as string | undefined;
+    // 276 — IBAN lu dans partners/{id}/prive/coordonnees (repli : ancien champ public).
+    const { lirePrivePartner } = await import('@/lib/prive/serveur');
+    const { lireAvecRepli } = await import('@/lib/prive/chemins');
+    const privePartner = await lirePrivePartner(db, partnerId);
+    const iban = lireAvecRepli<string>(privePartner, partnerData, 'iban');
+    const ibanHolder = lireAvecRepli<string>(privePartner, partnerData, 'ibanHolder');
     if (!iban || !ibanHolder) {
       return NextResponse.json(
         { error: 'iban-missing', detail: 'Enregistre ton IBAN avant de demander un virement' },

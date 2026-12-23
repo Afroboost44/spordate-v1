@@ -79,9 +79,13 @@ export async function POST(
     });
 
     // Persist bioModeration via Admin SDK (bypass rules — server-only post-Genkit)
-    const { Timestamp } = await import('firebase-admin/firestore');
+    // 276 — le score de modération est PRIVÉ : users/{uid}/prive/compte (admin et serveur) ;
+    // l'ancien champ public est effacé.
+    const { Timestamp, FieldValue } = await import('firebase-admin/firestore');
     const db = await getAdminDb();
-    await db.collection('users').doc(uid).update({
+    const { refPriveUser } = await import('@/lib/prive/serveur');
+    await db.collection('users').doc(uid).update({ bioModeration: FieldValue.delete() });
+    await refPriveUser(db, uid).set({
       bioModeration: {
         toxicity: aiResult.toxicity,
         profanity: aiResult.profanity,
@@ -91,7 +95,7 @@ export async function POST(
         modelVersion: aiResult.modelVersion,
         scoredAt: Timestamp.now(),
       },
-    });
+    }, { merge: true });
 
     // Si flag → log adminAction silent (Q7=A admin queue admin tab investigue manuellement)
     if (aiResult.recommendation === 'flag') {

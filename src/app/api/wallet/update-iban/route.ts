@@ -77,10 +77,18 @@ export async function POST(request: NextRequest) {
     }
 
     const { FieldValue } = await import('firebase-admin/firestore');
-    await db.collection('partners').doc(partnerId).update({
+    // 276 — l'IBAN est PRIVÉ : partners/{id}/prive/coordonnees (partenaire, admin, serveur).
+    // Le document public partners/{id} est lisible par TOUT LE MONDE : on y efface l'ancien champ.
+    const { refPrivePartner } = await import('@/lib/prive/serveur');
+    await refPrivePartner(db, partnerId).set({
       iban,
       ibanHolder,
       ibanUpdatedAt: FieldValue.serverTimestamp(),
+    }, { merge: true });
+    await db.collection('partners').doc(partnerId).update({
+      iban: FieldValue.delete(),
+      ibanHolder: FieldValue.delete(),
+      ibanUpdatedAt: FieldValue.delete(),
     });
 
     return NextResponse.json({ ok: true });

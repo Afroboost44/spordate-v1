@@ -136,7 +136,6 @@ export default function SetupPartnerPage() {
           partnerId,
           name: formData.displayName.trim(),
           email: formData.email.trim(),
-          phone: '',
           address: '',
           city: formData.city,
           canton: formData.canton,
@@ -156,13 +155,23 @@ export default function SetupPartnerPage() {
           totalRevenue: 0,
           rating: 0,
           reviewCount: 0,
-          iban: formData.iban.trim(),
-          ibanHolder: formData.ibanHolder.trim(),
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         },
         { merge: true },
       );
+      // 276 — IBAN et titulaire sont PRIVÉS : partners/{id}/prive/coordonnees (partenaire, admin,
+      // serveur). Le document partners/{id} est lisible par tout le monde.
+      try {
+        await setDoc(
+          doc(db, 'partners', partnerId, 'prive', 'coordonnees'),
+          { iban: formData.iban.trim(), ibanHolder: formData.ibanHolder.trim(), ibanUpdatedAt: serverTimestamp() },
+          { merge: true },
+        );
+      } catch (err) {
+        // Non bloquant : l'IBAN se ressaisit dans Portefeuille (route serveur /api/wallet/update-iban).
+        console.warn('[setup-partner] IBAN privé non enregistré', err);
+      }
 
       setStatus(t('setup_partner_status_creating_user'));
       await setDoc(

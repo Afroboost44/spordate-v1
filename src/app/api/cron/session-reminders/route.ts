@@ -31,6 +31,7 @@ import { sendEmail } from '@/lib/email/sendEmail';
 import { sendPushNotification } from '@/lib/notifications/sendPushNotification';
 import { isActivityUnavailable } from '@/lib/activities/lifecycle';
 import { getAdminDb } from '@/lib/firebase/admin';
+import { lireFcmToken } from '@/lib/prive/serveur';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -170,7 +171,8 @@ async function processBatch(opts: ProcessBatchOptions): Promise<BatchResult> {
         if (!opts.dryRun) {
           // Phase 9 SC3 c2/5 — push-first, email-fallback (Q3=B)
           const userData = userSnap.data();
-          const fcmToken = userData?.fcmToken as string | undefined;
+          // 276 — jeton lu dans users/{uid}/prive/compte (repli : ancien champ).
+            const fcmToken = await lireFcmToken(opts.db, userSnap.id, userData);
           const pushOptIn = (userData?.pushNotificationsEnabled as boolean | undefined) !== false;
           let pushDelivered = false;
           if (fcmToken && pushOptIn) {

@@ -104,7 +104,8 @@ export default function PartnerLoginPage() {
       partnerId,
       name: nom || userEmail.split('@')[0],
       email: userEmail,
-      phone: '', address: '', city: '', canton: '',
+      // 276 — plus de `phone` dans le document public (partners/{id}/prive/coordonnees).
+      address: '', city: '', canton: '',
       geoPoint: new GeoPoint(0, 0),
       type: 'studio', description: '', logo: '', images: [],
       status: 'pending_payment',

@@ -104,7 +104,9 @@ export async function notifyUser(opts: NotifyUserOptions): Promise<NotifyUserRes
     const snap = await userRef.get();
     if (!snap.exists) return { ok: false, reason: 'no-token', detail: 'user doc absent' };
     const data_ = snap.data() || {};
-    const token = data_.fcmToken as string | undefined;
+    // 276 — le jeton vit dans users/{uid}/prive/compte (repli : ancien champ users.fcmToken).
+    const { lireFcmToken, refPriveUser } = await import('@/lib/prive/serveur');
+    const token = await lireFcmToken(db, uid, data_);
     const enabled = data_.pushNotificationsEnabled !== false; // default true
     if (!token) return { ok: false, reason: 'no-token' };
     if (!enabled) return { ok: false, reason: 'opt-out' };
@@ -146,6 +148,8 @@ export async function notifyUser(opts: NotifyUserOptions): Promise<NotifyUserRes
           fcmToken: FieldValue.delete(),
           pushNotificationsEnabled: false,
         });
+        // 276 — effacer aussi au nouvel endroit, sinon le jeton mort serait relu.
+        await refPriveUser(db, uid).set({ fcmToken: FieldValue.delete() }, { merge: true });
       } catch (err) {
         console.warn('[notifyUser] cleanup failed', err);
       }

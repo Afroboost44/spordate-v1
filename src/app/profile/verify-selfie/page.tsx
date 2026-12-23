@@ -29,7 +29,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useToast } from '@/hooks/use-toast';
 import { db, isFirebaseConfigured } from '@/lib/firebase';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc, serverTimestamp, deleteField } from 'firebase/firestore';
 import BackButton from '@/components/BackButton';
 
 type State = 'idle' | 'streaming' | 'preview' | 'analyzing' | 'uploading';
@@ -234,12 +234,28 @@ export default function VerifySelfiePage() {
       await uploadBytes(fileRef, previewBlob, { contentType: 'image/jpeg' });
       const url = await getDownloadURL(fileRef);
 
+      // 276 — l'URL signée du selfie et sa date sont PRIVÉES : users/{uid}/prive/compte
+      // (propriétaire, admin, serveur). Le document public ne garde que le statut, et l'ancien
+      // champ est effacé : quiconque lisait le profil pouvait télécharger le selfie par cette URL.
+      // Transition : si les règles 276 ne sont pas encore publiées, l'écriture privée est refusée ;
+      // on garde alors l'ancien emplacement (sinon l'envoi échouerait pour le membre).
+      let priveOk = true;
+      try {
+        await setDoc(
+          doc(db, 'users', user.uid, 'prive', 'compte'),
+          { selfieVerificationUrl: url, selfieVerificationSubmittedAt: serverTimestamp() },
+          { merge: true },
+        );
+      } catch (errPrive) {
+        priveOk = false;
+        console.warn('[verify-selfie] prive/compte refusé — repli sur l\'ancien champ', errPrive);
+      }
       await setDoc(
         doc(db, 'users', user.uid),
         {
           selfieVerificationStatus: 'pending',
-          selfieVerificationUrl: url,
-          selfieVerificationSubmittedAt: serverTimestamp(),
+          selfieVerificationUrl: priveOk ? deleteField() : url,
+          selfieVerificationSubmittedAt: priveOk ? deleteField() : serverTimestamp(),
           updatedAt: serverTimestamp(),
         },
         { merge: true },

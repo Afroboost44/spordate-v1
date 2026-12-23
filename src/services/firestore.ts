@@ -3,6 +3,7 @@
  * Remplace l'ancien db.ts avec support complet de toutes les collections
  */
 
+import { lireAvecRepli } from '@/lib/prive/chemins';
 import { db, auth, isFirebaseConfigured } from '@/lib/firebase';
 import {
   doc, setDoc, getDoc, getDocs, addDoc, updateDoc, deleteDoc,
@@ -89,7 +90,7 @@ export async function createUser(data: Partial<UserProfile> & { uid: string; ema
     isCreator: false,
     role: 'user',
     isPremium: false,
-    fcmToken: '',
+    // 276 — fcmToken n'est plus créé dans le document public (il vit dans users/{uid}/prive/compte).
     language: 'fr',
     onboardingComplete: false,
     lastActive: serverTimestamp() as unknown as Timestamp,
@@ -125,8 +126,17 @@ export async function getUser(uid: string): Promise<UserProfile | null> {
     console.warn('[getUser] called with invalid uid:', uid);
     return null;
   }
-  const snap = await getDoc(getDocRef('users', uid));
-  return snap.exists() ? ({ ...snap.data(), uid: snap.id } as UserProfile) : null;
+  // 276 — la lecture d'un profil NON FINI ou supprimé est désormais refusée par les règles
+  // (sauf propriétaire et admin). Un refus vaut « profil indisponible » : null, comme un
+  // document absent. Sans cela, un seul interlocuteur non fini viderait toute la liste du chat
+  // (même cascade que Fix #199 ci-dessus). Toute autre erreur remonte comme avant.
+  try {
+    const snap = await getDoc(getDocRef('users', uid));
+    return snap.exists() ? ({ ...snap.data(), uid: snap.id } as UserProfile) : null;
+  } catch (err) {
+    if ((err as { code?: string })?.code === 'permission-denied') return null;
+    throw err;
+  }
 }
 
 export async function updateUser(uid: string, data: Partial<UserProfile>): Promise<void> {
@@ -200,7 +210,9 @@ export async function updateUserCredits(uid: string, amount: number, type: Credi
 }
 
 export async function getUsersByReferralCode(code: string): Promise<UserProfile | null> {
-  const q = query(getCollection('users'), where('referralCode', '==', code), limit(1));
+  // 276 — les règles n'autorisent la liste de `users` qu'aux requêtes filtrées sur
+  // onboardingComplete == true (profils finis). Sans ce filtre, la requête entière est refusée.
+  const q = query(getCollection('users'), where('referralCode', '==', code), where('onboardingComplete', '==', true), limit(1));
   const snap = await getDocs(q);
   if (snap.empty) return null;
   return { ...snap.docs[0].data(), uid: snap.docs[0].id } as UserProfile;
@@ -890,7 +902,15 @@ export async function sendMessage(
   const senderData = senderSnap.data();
   const senderCredits = (senderData.credits as number | undefined) ?? 0;
   // Phase 8 SC2 commit 5/6 — leakFlagged pour idempotency L4 escalation (anti re-trigger)
-  const senderLeakFlagged = (senderData.leakFlagged as boolean | undefined) ?? false;
+  // 276 — leakFlagged vit dans users/{uid}/prive/compte (repli : ancien champ public).
+  let senderPrive: Record<string, unknown> | null = null;
+  try {
+    const ps = await getDoc(doc(fbDb, 'users', senderId, 'prive', 'compte'));
+    senderPrive = ps.exists() ? (ps.data() as Record<string, unknown>) : null;
+  } catch (err) {
+    console.warn('[sendMessage] prive illisible, repli sur l\'ancien champ', err);
+  }
+  const senderLeakFlagged = lireAvecRepli<boolean>(senderPrive, senderData, 'leakFlagged') ?? false;
   if (senderCredits < 1) throw new Error('insufficient-credits');
 
   // Phase 8 SC1 — scan L1 anti-leak (silent log only, doctrine §B)
@@ -1063,7 +1083,8 @@ export async function sendMessage(
   if (escalationLevel === 'L4' && !senderLeakFlagged) {
     // 1. Update sender.leakFlagged=true (rule allows owner self-update)
     try {
-      await updateDoc(doc(fbDb, 'users', senderId), { leakFlagged: true });
+      // 276 — au nouvel endroit privé (le propriétaire peut le poser, jamais le retirer : règles).
+      await setDoc(doc(fbDb, 'users', senderId, 'prive', 'compte'), { leakFlagged: true }, { merge: true });
     } catch (err) {
       console.warn('[sendMessage L4] update leakFlagged failed (non-bloquant)', err);
     }

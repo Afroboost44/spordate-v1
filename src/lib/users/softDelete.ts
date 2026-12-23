@@ -145,6 +145,11 @@ export async function softDeleteUser(input: SoftDeleteUserInput): Promise<SoftDe
   const update: Record<string, any> = {
     softDeletedAt: serverTimestamp(),
     softDeleteScheduledPurgeAt: Timestamp.fromMillis(scheduledPurgeAtMs),
+    // 276 — un profil supprimé sort de la Découverte et n'est plus lisible par les autres :
+    // la requête de liste ne peut filtrer que sur onboardingComplete (les règles le vérifient).
+    // On garde la valeur d'avant pour la remettre à l'annulation.
+    onboardingComplete: false,
+    onboardingAvantSuppression: user.onboardingComplete === true,
   };
   if (reason.length > 0) {
     update.softDeleteReason = reason;
@@ -199,10 +204,14 @@ export async function restoreSoftDeletedUser(
   }
 
   // Clear soft delete fields — explicitly null pour Firestore (UI peut filter softDeletedAt == null)
+  // 276 — rendre la visibilité d'avant la suppression (absente = comptes supprimés avant 276 :
+  // on ne touche pas à onboardingComplete).
+  const avant = (user as unknown as { onboardingAvantSuppression?: boolean }).onboardingAvantSuppression;
   await updateDoc(ref, {
     softDeletedAt: null,
     softDeleteScheduledPurgeAt: null,
     softDeleteReason: null,
+    ...(typeof avant === 'boolean' ? { onboardingComplete: avant, onboardingAvantSuppression: null } : {}),
   });
 }
 

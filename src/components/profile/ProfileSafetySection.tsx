@@ -16,6 +16,10 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { lireAvecRepli } from '@/lib/prive/chemins';
 import {
   ShieldCheck, Contact, MessageSquareWarning, HelpCircle, BookOpen, ChevronRight, CheckCircle2, BadgeCheck,
 } from 'lucide-react';
@@ -28,7 +32,19 @@ export interface ProfileSafetySectionProps {
 
 export function ProfileSafetySection({ profile }: ProfileSafetySectionProps) {
   const selfieStatus = profile?.selfieVerificationStatus ?? 'not_started';
-  const contactsCount = profile?.hiddenFromUids?.length ?? 0;
+  // 276 — la liste des personnes cachées est PRIVÉE : users/{uid}/prive/compte (repli : ancien champ).
+  const uid = profile?.uid;
+  const [prive, setPrive] = useState<Record<string, unknown> | null>(null);
+  useEffect(() => {
+    if (!uid || !db) return;
+    let annule = false;
+    getDoc(doc(db, 'users', uid, 'prive', 'compte'))
+      .then((s) => { if (!annule) setPrive(s.exists() ? (s.data() as Record<string, unknown>) : null); })
+      .catch((err) => console.warn('[ProfileSafety] prive illisible, repli', err));
+    return () => { annule = true; };
+  }, [uid]);
+  const cachees = lireAvecRepli<string[]>(prive, profile as Record<string, unknown> | null, 'hiddenFromUids');
+  const contactsCount = Array.isArray(cachees) ? cachees.length : 0;
 
   return (
     <Card className="bg-[#1A1A1A] border-white/5">

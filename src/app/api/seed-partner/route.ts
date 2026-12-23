@@ -76,11 +76,15 @@ export async function POST(req: NextRequest) {
     const partnerId = `partner-${userRecord.uid}`;
     const now = new Date();
 
+    // 276 — téléphone PRIVÉ : partners/{id}/prive/coordonnees.
+    if (phone) {
+      const { refPrivePartner } = await import('@/lib/prive/serveur');
+      await refPrivePartner(db as unknown as import('firebase-admin/firestore').Firestore, partnerId).set({ phone }, { merge: true });
+    }
     await db.collection('partners').doc(partnerId).set({
       partnerId,
       name,
       email,
-      phone: phone || '',
       address: city || '',
       city: city || 'Genève',
       canton: '',

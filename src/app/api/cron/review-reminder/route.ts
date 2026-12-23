@@ -34,6 +34,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { sendEmail } from '@/lib/email/sendEmail';
 import { sendPushNotification } from '@/lib/notifications/sendPushNotification';
 import { getAdminDb } from '@/lib/firebase/admin';
+import { lireFcmToken } from '@/lib/prive/serveur';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -177,7 +178,8 @@ export async function POST(req: NextRequest) {
             // Phase 9 SC3 c2/5 — push-first, email-fallback (Q3=B)
             // Si user.fcmToken set + opt-in (default-on) → push, sinon email fallback
             const userData = userSnap.data();
-            const fcmToken = userData?.fcmToken as string | undefined;
+            // 276 — jeton lu dans users/{uid}/prive/compte (repli : ancien champ).
+            const fcmToken = await lireFcmToken(db, userSnap.id, userData);
             const pushOptIn = (userData?.pushNotificationsEnabled as boolean | undefined) !== false; // default-on cohérent aiSuggestionsOptIn
             let pushDelivered = false;
             if (fcmToken && pushOptIn) {

@@ -15,6 +15,7 @@
  */
 "use client";
 
+import { lireAvecRepli } from '@/lib/prive/chemins';
 import { useState, useEffect, useMemo } from 'react';
 import { Button } from "@/components/ui/button";
 import {
@@ -127,9 +128,20 @@ export default function PartnerWalletPage() {
 
         if (partnerSnap.exists()) {
           const data = partnerSnap.data();
-          setPartnerData({ id: partnerId, ...data });
-          setIban((data?.iban as string) || '');
-          setIbanHolder((data?.ibanHolder as string) || '');
+          // 276 — IBAN et titulaire sont PRIVÉS : partners/{id}/prive/coordonnees (partenaire, admin,
+          // serveur). Repli sur l'ancien champ public tant que la migration n'a pas tourné.
+          let prive: Record<string, unknown> | null = null;
+          try {
+            const ps = await getDoc(doc(fbDb, 'partners', partnerId, 'prive', 'coordonnees'));
+            prive = ps.exists() ? (ps.data() as Record<string, unknown>) : null;
+          } catch (err) {
+            console.warn('[Wallet] coordonnées privées illisibles, repli', err);
+          }
+          const ibanLu = lireAvecRepli<string>(prive, data, 'iban') || '';
+          const titulaireLu = lireAvecRepli<string>(prive, data, 'ibanHolder') || '';
+          setPartnerData({ id: partnerId, ...data, iban: ibanLu, ibanHolder: titulaireLu });
+          setIban(ibanLu);
+          setIbanHolder(titulaireLu);
 
           // Load last 20 transactions
           try {

@@ -20,8 +20,9 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { db, isFirebaseConfigured } from '@/lib/firebase';
 import {
-  collection, query, where, getDocs, doc, updateDoc, serverTimestamp, limit,
+  collection, query, where, getDocs, getDoc, doc, updateDoc, serverTimestamp, limit,
 } from 'firebase/firestore';
+import { lireAvecRepli } from '@/lib/prive/chemins';
 
 interface PendingUser {
   uid: string;
@@ -51,17 +52,27 @@ export function AdminSelfieReviewSection() {
         limit(20),
       );
       const snap = await getDocs(q);
-      const list: PendingUser[] = snap.docs.map((d) => {
+      // 276 — l'URL du selfie vit dans users/{uid}/prive/compte (lisible par l'admin) ;
+      // repli sur l'ancien champ public tant que la migration n'a pas tourné.
+      const fbDb = db;
+      const list: PendingUser[] = await Promise.all(snap.docs.map(async (d) => {
         const data = d.data();
+        let prive: Record<string, unknown> | null = null;
+        try {
+          const ps = await getDoc(doc(fbDb, 'users', d.id, 'prive', 'compte'));
+          prive = ps.exists() ? (ps.data() as Record<string, unknown>) : null;
+        } catch (err) {
+          console.warn('[AdminSelfieReview] prive illisible, repli', err);
+        }
         return {
           uid: d.id,
           displayName: data.displayName || 'Utilisateur',
           email: data.email,
           photoURL: data.photoURL || data.photos?.[0],
-          selfieVerificationUrl: data.selfieVerificationUrl,
-          selfieVerificationSubmittedAt: data.selfieVerificationSubmittedAt,
+          selfieVerificationUrl: lireAvecRepli<string>(prive, data, 'selfieVerificationUrl'),
+          selfieVerificationSubmittedAt: lireAvecRepli(prive, data, 'selfieVerificationSubmittedAt') as PendingUser['selfieVerificationSubmittedAt'],
         };
-      });
+      }));
       setPending(list);
     } catch (err) {
       console.error('[AdminSelfieReview] load failed', err);

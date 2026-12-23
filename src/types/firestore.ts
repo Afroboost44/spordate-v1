@@ -46,7 +46,8 @@ export interface UserProfile {
   isCreator: boolean;
   role: 'user' | 'creator' | 'admin' | 'partner';
   isPremium: boolean;
-  fcmToken: string;
+  /** 276 — OBSOLÈTE ici : vit dans users/{uid}/prive/compte. Lu seulement en repli de transition. */
+  fcmToken?: string;
   language: 'fr' | 'en' | 'de';
   onboardingComplete: boolean;
   lastActive: Timestamp;
