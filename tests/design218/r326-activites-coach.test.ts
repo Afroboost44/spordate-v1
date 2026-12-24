@@ -5,8 +5,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { decisionEntree, modeActivites, VALEUR_ESPACE_326 } from '../../src/lib/duo259/entree326';
-import { urlEspaceMembre } from '../../src/components/duo259/ActivitesCoach326';
+import { decisionEntree, modeActivites, urlEspaceMembre, VALEUR_ESPACE_326 } from '../../src/lib/duo259/entree326';
 import { defaultTranslations } from '../../src/context/LanguageContext';
 let ok = 0, ko = 0;
 const v = (l: string, c: boolean, d?: unknown) => { if (c) { ok++; console.log(`PASS  ${l}`); } else { ko++; console.log(`FAIL  ${l}`, d ?? ''); } };

@@ -15,6 +15,7 @@
  */
 import { EN_MODE_INTEGRE } from '@/lib/bridge/destination';
 import { lireSessionEspace } from '@/lib/duo259/espace';
+import { origineAfroboost } from '@/lib/design218/navigation';
 
 export const CLE_ENTREE_326 = 'sd326-entree';
 export const VALEUR_ESPACE_326 = 'espace';
@@ -68,4 +69,12 @@ export function entreeParEspace(): boolean {
   let repere: string | null = null;
   try { repere = window.sessionStorage.getItem(CLE_ENTREE_326); } catch { repere = null; }
   return modeActivites({ integre: EN_MODE_INTEGRE, repere, sessionEspace: lireSessionEspace() !== null }) === 'coach';
+}
+
+/** PURE — l'adresse de l'espace du membre (code de SA session ; l'accès reste contrôlé par le site). */
+export function urlEspaceMembre(code: string | null | undefined, integre: boolean = EN_MODE_INTEGRE,
+  origine: string | null | undefined = process.env.NEXT_PUBLIC_AFROBOOST_ORIGIN): string {
+  const o = origineAfroboost(integre, origine);
+  const c = String(code || '').trim();
+  return /^[A-Za-z0-9-]{3,40}$/.test(c) ? `${o}/espace/${encodeURIComponent(c)}` : `${o}/`;
 }

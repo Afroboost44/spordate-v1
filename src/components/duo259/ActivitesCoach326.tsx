@@ -14,19 +14,11 @@ import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { Catalogue259, Erreur259, chargerCatalogue, lireSessionEspace } from '@/lib/duo259/espace';
 import { CarteLieu259 } from '@/components/duo259/ReserverDuo';
-import { ACTIONS_POINTS, origineAfroboost } from '@/lib/design218/navigation';
-import { EN_MODE_INTEGRE } from '@/lib/bridge/destination';
+import { ACTIONS_POINTS } from '@/lib/design218/navigation';
+import { urlEspaceMembre } from '@/lib/duo259/entree326';
 import { MenuPoints } from '@/components/design218/MenuPoints';
 
 type Etat = 'chargement' | 'liste' | 'vide' | 'session' | 'ferme' | 'erreur';
-
-/** PURE — l'adresse de l'espace du membre (code de SA session ; l'accès reste contrôlé par le site). */
-export function urlEspaceMembre(code: string | null | undefined, integre: boolean = EN_MODE_INTEGRE,
-  origine: string | null | undefined = process.env.NEXT_PUBLIC_AFROBOOST_ORIGIN): string {
-  const o = origineAfroboost(integre, origine);
-  const c = String(code || '').trim();
-  return /^[A-Za-z0-9-]{3,40}$/.test(c) ? `${o}/espace/${encodeURIComponent(c)}` : `${o}/`;
-}
 
 function IconeFleche() {
   return (
