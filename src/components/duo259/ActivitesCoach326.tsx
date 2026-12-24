@@ -14,8 +14,9 @@ import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { Catalogue259, Erreur259, chargerCatalogue, lireSessionEspace } from '@/lib/duo259/espace';
 import { CarteLieu259 } from '@/components/duo259/ReserverDuo';
-import { origineAfroboost } from '@/lib/design218/navigation';
+import { ACTIONS_POINTS, origineAfroboost } from '@/lib/design218/navigation';
 import { EN_MODE_INTEGRE } from '@/lib/bridge/destination';
+import { MenuPoints } from '@/components/design218/MenuPoints';
 
 type Etat = 'chargement' | 'liste' | 'vide' | 'session' | 'ferme' | 'erreur';
 
@@ -75,7 +76,10 @@ export default function ActivitesCoach326() {
   const reessayer = useCallback(() => setEssai((n) => n + 1), []);
 
   return (
-    <div className="d218 d218-r259 d326 mx-auto w-full max-w-[760px] px-5 pt-7 pb-8" data-testid="r326-activites-coach">
+    <div className="d218 d218-r259 d326 mx-auto w-full max-w-[760px] px-5 pt-7 pb-8 min-h-[calc(100dvh-var(--d218-entete-h)-var(--d218-barre-h))]"
+      data-testid="r326-activites-coach">
+      {/* Les mêmes « ⋯ » que la page Activités (préférences, inviter, aide) : rien n'est retiré. */}
+      <MenuPoints actions={ACTIONS_POINTS.activites} />
       <div className="mb-6">
         <h1 className="d218-titre">Activités</h1>
         <p className="d218-sous mt-2">{t('r326_sous_titre')}</p>
