@@ -131,19 +131,31 @@ export function garderOngletApresPrerendu(doc: Document = document, stockage: St
 }
 
 /**
- * 327 — Le jeton du passage ne sert qu'une fois. Si la page préparée l'a déjà utilisé (session déjà ouverte), un second
- * passage par la même adresse ne doit pas finir sur l'accueil de Rencontre : on va à la destination comme prévu.
+ * 327 — Le jeton du passage ne sert qu'une fois. Si une page préparée par le navigateur l'a déjà servi, le serveur répond
+ * 409 « already_used » avec l'empreinte de l'adresse du TITULAIRE du jeton. On ne continue vers la destination que si la
+ * session déjà ouverte est EXACTEMENT celle de ce titulaire. Session d'un autre compte : déconnexion, login habituel.
+ * Toute autre erreur, ou aucune empreinte : comportement d'avant (voile levé, aucune redirection).
  */
-async function dejaConnecte(delaiMs = 3000): Promise<boolean> {
-  try {
-    const [{ onAuthStateChanged }, { auth }] = await Promise.all([import('firebase/auth'), import('@/lib/firebase')]);
-    if (!auth) return false;
-    if (auth.currentUser) return true;
-    return await new Promise<boolean>((ok) => {
-      const t = setTimeout(() => { arret(); ok(false); }, delaiMs);
-      const arret = onAuthStateChanged(auth, (u) => { clearTimeout(t); arret(); ok(!!u); });
-    });
-  } catch { return false; }
+export async function empreinteAdresse(email: string): Promise<string> {
+  const octets = new TextEncoder().encode(String(email || '').trim().toLowerCase());
+  const h = await crypto.subtle.digest('SHA-256', octets);
+  return Array.from(new Uint8Array(h)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+type Session327 = { email?: string | null } | null;
+/** 'meme' = session du titulaire ; 'autre' = session d'un autre compte ; 'aucune'. PURE (hors empreinte). */
+export async function sessionDuTitulaire(utilisateur: Session327, sujet: string): Promise<'meme' | 'autre' | 'aucune'> {
+  if (!utilisateur) return 'aucune';
+  if (!sujet || !/^[0-9a-f]{64}$/.test(sujet) || !utilisateur.email) return 'autre';
+  return (await empreinteAdresse(utilisateur.email)) === sujet ? 'meme' : 'autre';
+}
+async function sessionCourante(delaiMs = 3000) {
+  const [{ onAuthStateChanged, signOut }, { auth }] = await Promise.all([import('firebase/auth'), import('@/lib/firebase')]);
+  if (!auth) return { utilisateur: null as Session327, deconnecter: async () => {} };
+  const utilisateur: Session327 = auth.currentUser || await new Promise<Session327>((ok) => {
+    const t = setTimeout(() => { arret(); ok(null); }, delaiMs);
+    const arret = onAuthStateChanged(auth, (u) => { clearTimeout(t); arret(); ok(u); });
+  });
+  return { utilisateur, deconnecter: async () => { try { await signOut(auth); } catch { /* rien */ } } };
 }
 
 export default function BridgeAutoLogin() {
@@ -184,9 +196,21 @@ export default function BridgeAutoLogin() {
         });
         if (annule) { leverLeVoile(); return; }
         if (!r.ok) {
-          // 327 : jeton déjà servi (page préparée) mais session ouverte -> destination prévue, comme un passage réussi.
-          const cibleDeja = cheminNextSur(params.get('next'), process.env.NEXT_PUBLIC_BASE_PATH) || DESTINATION;
-          if (cibleDeja && !annule && await dejaConnecte()) { poserSuiteDuVoile(); window.location.replace(cibleDeja); return; }
+          // 327 : REJEU seulement (409 already_used + empreinte du titulaire) : on continue si la session ouverte est la sienne.
+          if (r.status === 409) {
+            let corps: { error?: unknown; sujet?: unknown } | null = null;
+            try { corps = await r.json(); } catch { corps = null; }
+            const sujet = corps && corps.error === 'already_used' && typeof corps.sujet === 'string' ? corps.sujet : '';
+            const cibleDeja = cheminNextSur(params.get('next'), process.env.NEXT_PUBLIC_BASE_PATH) || DESTINATION;
+            if (sujet && cibleDeja && !annule) {
+              try {
+                const { utilisateur, deconnecter } = await sessionCourante();
+                const verdict = await sessionDuTitulaire(utilisateur, sujet);
+                if (verdict === 'meme' && !annule) { poserSuiteDuVoile(); window.location.replace(cibleDeja); return; }
+                if (verdict === 'autre') await deconnecter();   // jamais le compte d'un autre : login habituel
+              } catch { /* comportement d'avant */ }
+            }
+          }
           leverLeVoile(); return;
         }
 

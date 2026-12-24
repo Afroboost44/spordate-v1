@@ -11,9 +11,15 @@ const pont = readFileSync(join(__dirname, '..', '..', 'src', 'components', 'Brid
 
 v('1 le rangement de l\'onglet est gardé pour une page préparée (appelé au montage du pont)', /garderOngletApresPrerendu\(\); \/\/ 327/.test(pont));
 v('2 seules l\'adresse de retour (252) et la pile sont concernées', /CLES_ONGLET_327 = \['rencontre-retour-origine', 'rencontre-pile'\]/.test(pont));
-v('3 jeton déjà servi + session ouverte -> destination prévue (voile gardé)',
-  /if \(!r\.ok\) \{[\s\S]{0,400}await dejaConnecte\(\)\) \{ poserSuiteDuVoile\(\); window\.location\.replace\(cibleDeja\); return; \}/.test(pont));
-v('4 sinon, comme avant : le voile se lève (login habituel)', /await dejaConnecte\(\)\)[^\n]*\n\s*leverLeVoile\(\); return;/.test(pont));
+const route = readFileSync(join(__dirname, '..', '..', 'src', 'app', 'api', 'bridge', 'verify', 'route.ts'), 'utf8');
+v('3 la suite sans échange n\'a lieu QUE pour un rejeu (409 already_used + empreinte du titulaire)',
+  /if \(r\.status === 409\) \{/.test(pont) && /corps\.error === 'already_used' && typeof corps\.sujet === 'string'/.test(pont)
+  && /if \(verdict === 'meme' && !annule\) \{ poserSuiteDuVoile\(\); window\.location\.replace\(cibleDeja\); return; \}/.test(pont));
+v('4 session d\'un autre compte : déconnexion ; toute autre erreur : voile levé, aucune redirection',
+  /if \(verdict === 'autre'\) await deconnecter\(\);/.test(pont) && /\n\s*leverLeVoile\(\); return;\n\s*\}/.test(pont) && !/dejaConnecte/.test(pont));
+v('4b serveur : empreinte du titulaire seulement pour un vrai rejeu (document déjà là), jamais de session',
+  /const dejaLa = code === 6 \|\| code === 'already-exists' \|\| code === 'ALREADY_EXISTS';/.test(route)
+  && /dejaLa \? \{ error: 'already_used', sujet: cleIndexEmail\(email\) \} : \{ error: 'already_used' \}/.test(route));
 v('5 la destination reste validée par cheminNextSur (jamais une adresse externe)', /const cibleDeja = cheminNextSur\(params\.get\('next'\), process\.env\.NEXT_PUBLIC_BASE_PATH\) \|\| DESTINATION;/.test(pont));
 
 // Comportement : document préparé puis affiché, stockage d'onglet oublié par le navigateur -> remis.
@@ -34,5 +40,16 @@ v('5 la destination reste validée par cheminNextSur (jamais une adresse externe
   const ec3: Record<string, () => void> = {}; const doc3 = { prerendering: true, addEventListener: (n: string, f: () => void) => { ec3[n] = f; } } as unknown as Document;
   mod.garderOngletApresPrerendu(doc3, st); donnees.set('rencontre-retour-origine', '/espace/ONGLET'); ec3.prerenderingchange();
   v('8 une valeur déjà présente dans l\'onglet n\'est jamais écrasée', donnees.get('rencontre-retour-origine') === '/espace/ONGLET');
+  // Confusion d'identité : la session déjà ouverte doit être celle du TITULAIRE du jeton.
+  const { createHash } = await import('node:crypto');
+  const emp = (e: string) => createHash('sha256').update(e.trim().toLowerCase(), 'utf8').digest('hex');
+  const dom = '@' + 'exemple.invalid';
+  v('9 même compte (casse et espaces ignorés) -> « meme »', (await mod.sessionDuTitulaire({ email: ' Paula' + dom.toUpperCase() }, emp('paula' + dom))) === 'meme');
+  v('10 session d\'un AUTRE compte -> « autre » (déconnexion, jamais la destination)', (await mod.sessionDuTitulaire({ email: 'awa' + dom }, emp('paula' + dom))) === 'autre');
+  v('11 aucune session -> « aucune » (login habituel)', (await mod.sessionDuTitulaire(null, emp('paula' + dom))) === 'aucune');
+  v('12 empreinte absente ou mal formée -> « autre »', (await mod.sessionDuTitulaire({ email: 'paula' + dom }, 'pas-une-empreinte')) === 'autre'
+    && (await mod.sessionDuTitulaire({ email: 'paula' + dom }, '')) === 'autre');
+  v('13 session sans adresse -> « autre »', (await mod.sessionDuTitulaire({ email: null }, emp('paula' + dom))) === 'autre');
+  v('14 l\'empreinte du navigateur = celle du serveur (cleIndexEmail)', (await mod.empreinteAdresse('Paula' + dom)) === emp('paula' + dom));
   console.log(`\n${ok} PASS · ${ko} FAIL`); process.exit(ko ? 1 : 0);
 })();

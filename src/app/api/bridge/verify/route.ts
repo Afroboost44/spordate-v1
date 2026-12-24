@@ -139,8 +139,14 @@ export async function POST(req: NextRequest) {
       usedAt: new Date(),
       expiresAt: new Date(charge.exp * 1000),
     });
-  } catch {
-    return NextResponse.json({ error: 'already_used' }, { status: 409 });
+  } catch (e) {
+    // 327 — REJEU d'un jeton signé et valide (déjà servi, p. ex. par une page préparée par le navigateur) : on renvoie
+    // l'empreinte (sha256) de l'adresse du TITULAIRE du jeton, et rien d'autre. Le navigateur ne s'en sert que pour
+    // vérifier que la session déjà ouverte est bien la sienne. Aucune session n'est émise ici. L'empreinte ne révèle rien
+    // de plus que le jeton lui-même (l'adresse y est lisible). Toute autre panne : réponse d'avant, sans empreinte.
+    const code = (e as { code?: unknown } | null)?.code;
+    const dejaLa = code === 6 || code === 'already-exists' || code === 'ALREADY_EXISTS';
+    return NextResponse.json(dejaLa ? { error: 'already_used', sujet: cleIndexEmail(email) } : { error: 'already_used' }, { status: 409 });
   }
 
   // Compte Firebase de cet e-mail : retrouvé, ou créé silencieusement.
