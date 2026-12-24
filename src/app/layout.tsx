@@ -271,12 +271,13 @@ html[data-pont-afroboost] .pont-voile, html[data-pont-afroboost] .pont-voile * {
         <BridgeAutoLogin />
         {/* Pilote Afroboost : n'agit que sur `?pt=` (jeton du pilote) ; le pont historique n'est pas touché. */}
         <PiloteAutoLogin />
+        {/* 318 — le voile du pont : l'écran SporDate, HORS des fournisseurs (qui ne rendent rien côté serveur) pour
+            être dans le HTML dès la première image ; caché tant que le script inline ne l'allume pas. */}
+        <EcranSporDate className="pont-voile" testid="pont-voile" />
         <AuthProvider>
           <LanguageProvider>
             <ThemeProvider>
               <BrandProvider initialBrand={brand}>
-                {/* 318 — le voile du pont : l'écran SporDate, caché tant que le script inline ne l'allume pas. */}
-                <EcranSporDate className="pont-voile" testid="pont-voile" />
                 <SanctionBanner />
                 {children}
                 <Toaster />
