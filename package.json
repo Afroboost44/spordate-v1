@@ -117,6 +117,7 @@
     "test:design218:re5": "npx tsx tests/design218/re5-connexion.test.ts",
     "test:design218:non-lues": "npx tsx tests/design218/non-lues.test.ts",
     "test:design218:re6": "npx tsx tests/design218/re6-decouverte.test.ts",
+    "test:design218:r318": "npx tsx tests/design218/r318-pont-spordate.test.ts",
     "test:design218:traductions": "npx tsx --tsconfig tsconfig.test.json tests/design218/traductions.test.ts",
     "test:bridge:profil-social": "npx tsx tests/bridge/profil-social.test.ts",
     "test:auth:service-account": "npx tsx tests/auth/service-account-parse.test.ts",

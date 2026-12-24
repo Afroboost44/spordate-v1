@@ -9,6 +9,7 @@ import ApiBasePathPatch from "@/components/ApiBasePathPatch";
 import BridgeAutoLogin from "@/components/BridgeAutoLogin"; // V387
 import PiloteAutoLogin from '@/components/PiloteAutoLogin';
 import PWARegister from "@/components/PWARegister";
+import { EcranSporDate } from "@/components/EcranSporDate"; // 318
 import { SanctionBanner } from "@/components/SanctionBanner";
 import AdminBroadcastModal from "@/components/AdminBroadcastModal";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -244,26 +245,20 @@ export default async function RootLayout({
             client ne s'exécutait jamais — un écran noir mort serait pire que le
             flash qu'on corrige. */}
         <style dangerouslySetInnerHTML={{ __html: `
-html[data-pont-afroboost] body > * { visibility: hidden !important; }
-html[data-pont-afroboost]::before {
-  /* 252 — plus d'écran noir avec un rond qui tourne : le squelette de Rencontre (en-tête, carte,
-     boutons) au nouveau design, dès la première image, pendant que le pont ouvre la session. */
-  content: ''; position: fixed; inset: 0; z-index: 2147483646;
-  background:
-    radial-gradient(circle 22px at 34px 28px, #1D1D20 97%, transparent 100%),
-    radial-gradient(circle 22px at calc(100% - 34px) 28px, #1D1D20 97%, transparent 100%),
-    linear-gradient(#1D1D20, #1D1D20) 66px 20px / 96px 16px no-repeat,
-    linear-gradient(rgba(244,242,238,0.10), rgba(244,242,238,0.10)) 0 56px / 100% 1px no-repeat,
-    linear-gradient(#121214, #121214) center 72px / min(calc(100% - 32px), 416px) min(calc((100vw - 32px) * 1.333), 555px) no-repeat,
-    #0A0A0B;
-  animation: pont-abandon 0s linear 8s forwards;
-}
-@keyframes pont-abandon { to { opacity: 0; visibility: hidden; } }
+html[data-pont-afroboost] body * { visibility: hidden !important; }
+/* 318 — plus de squelette gris : l'écran SporDate (EcranSporDate, le même que l'application installée) dès la
+   première image, pendant que le pont ouvre la session ET jusqu'à ce que la page d'arrivée soit prête. */
+.pont-voile { display: none !important; }
+html[data-pont-afroboost] .pont-voile { display: flex !important; z-index: 2147483646 !important; animation: pont-abandon 0s linear 8s forwards; }
+html[data-pont-afroboost] .pont-voile, html[data-pont-afroboost] .pont-voile * { visibility: visible !important; }
+@keyframes pont-abandon { to { opacity: 0; visibility: hidden; pointer-events: none; } }
         `.trim() }} />
         <script dangerouslySetInnerHTML={{ __html: `
 (function(){try{
-  if(!/[?&]t=/.test(window.location.search)) return;
-  document.documentElement.setAttribute('data-pont-afroboost','1');
+  var suite=false;
+  try{ suite=sessionStorage.getItem('sd318-pont-suite')==='1'; if(suite) sessionStorage.removeItem('sd318-pont-suite'); }catch(e){}
+  if(!suite && !/[?&]t=/.test(window.location.search)) return;
+  document.documentElement.setAttribute('data-pont-afroboost', suite ? 'suite' : '1');
 }catch(e){}})();
         `.trim() }} />
       </head>
@@ -280,6 +275,8 @@ html[data-pont-afroboost]::before {
           <LanguageProvider>
             <ThemeProvider>
               <BrandProvider initialBrand={brand}>
+                {/* 318 — le voile du pont : l'écran SporDate, caché tant que le script inline ne l'allume pas. */}
+                <EcranSporDate className="pont-voile" testid="pont-voile" />
                 <SanctionBanner />
                 {children}
                 <Toaster />

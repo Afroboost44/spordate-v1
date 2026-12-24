@@ -21,7 +21,8 @@ const i = decouverte.indexOf('data-testid="discovery-chargement"');
 v('A4 /discovery : squelette de carte au lieu du rond', i > 0 && /<SqueletteCarte218 \/>/.test(decouverte.slice(i, i + 200)));
 const racine = src('app/layout.tsx');
 v('A5 page du pont : plus de rond qui tourne', !/pont-tourne/.test(racine) && !/html\[data-pont-afroboost\]::after/.test(racine));
-v('A6 page du pont : fond au nouveau design (encre) et voile qui se lève toujours à 8 s', /#0A0A0B;\s*animation: pont-abandon 0s linear 8s forwards;/.test(racine));
+// 318 : le voile du pont n'est plus un squelette mais l'écran SporDate (r318-pont-spordate.test.ts) ; il se lève toujours à 8 s.
+v('A6 page du pont : voile qui se lève toujours à 8 s', /\.pont-voile \{[^}]*animation: pont-abandon 0s linear 8s forwards;/.test(racine));
 const sq = src('components/design218/Squelette218.tsx');
 v('A7 le squelette n\'appelle rien (aucun fetch, aucun Firebase)', !/fetch\(|firebase|useEffect/.test(sq));
 v('A8 le squelette respecte « réduire les animations »', /prefers-reduced-motion: reduce\) \{ \.d218-squelette \{ animation: none/.test(src('app/globals.css')));

@@ -76,6 +76,31 @@ function leverLeVoile() {
   }
 }
 
+/**
+ * 318 — le voile continue sur la page d'arrivée (marque posée juste avant le `replace`, lue par le script inline du
+ * layout). Il ne se lève que lorsque la page n'a plus aucun squelette (session ouverte, profils lus) : le membre passe
+ * de l'écran SporDate à la vraie page, sans squelette gris entre les deux. Jamais plus de 8 s (garde-fou).
+ */
+const MARQUE_SUITE = 'sd318-pont-suite';
+const SELECTEUR_SQUELETTE = '.d218-squelette, .d218-squelette-page';
+export function poserSuiteDuVoile() {
+  try { sessionStorage.setItem(MARQUE_SUITE, '1'); } catch { /* stockage indisponible : la page d'arrivée s'affiche normalement */ }
+}
+export function leverQuandPret(doc: Document = document, delaiMaxMs = 8000): () => void {
+  let calmes = 0;
+  const debut = Date.now();
+  const minuteur = setInterval(() => {
+    let squelette = true;
+    try { squelette = !!doc.querySelector(SELECTEUR_SQUELETTE); } catch { squelette = false; }
+    calmes = squelette ? 0 : calmes + 1;
+    if (calmes >= 2 || Date.now() - debut >= delaiMaxMs) {
+      clearInterval(minuteur);
+      try { doc.documentElement.removeAttribute('data-pont-afroboost'); } catch { /* rien à lever */ }
+    }
+  }, 100);
+  return () => clearInterval(minuteur);
+}
+
 export default function BridgeAutoLogin() {
   useEffect(() => {
     let annule = false;
@@ -87,7 +112,12 @@ export default function BridgeAutoLogin() {
     const jeton = params.get('t');
     // Le script inline masque dès qu'il voit un `t=` dans l'URL. Si ce `t`
     // n'est pas le nôtre, personne ne lèverait le voile : on le fait ici.
-    if (!jeton) { leverLeVoile(); return; }
+    if (!jeton) {
+      // 318 : page d'arrivée du pont -> l'écran SporDate reste jusqu'à ce que la page soit prête.
+      if (document.documentElement.getAttribute('data-pont-afroboost') === 'suite') return leverQuandPret();
+      leverLeVoile();
+      return;
+    }
 
     // Nettoyage de l'URL AVANT tout appel réseau.
     try {
@@ -116,6 +146,7 @@ export default function BridgeAutoLogin() {
         if (data && data.needs_activation) {
           if (annule) { leverLeVoile(); return; }
           const base = (process.env.NEXT_PUBLIC_BASE_PATH || '').replace(/\/+$/, '');
+          poserSuiteDuVoile(); // 318
           window.location.replace(`${base}/activer`);
           return;
         }
@@ -147,6 +178,7 @@ export default function BridgeAutoLogin() {
         // ferait apparaître la landing pendant la fraction de seconde qui
         // sépare l'ordre de redirection du chargement de la page suivante —
         // c'est-à-dire exactement le flash qu'on corrige.
+        poserSuiteDuVoile(); // 318 : l'écran SporDate continue sur la page d'arrivée
         window.location.replace(cible);
       } catch {
         /* silencieux : le login normal de Spordate prend le relais */

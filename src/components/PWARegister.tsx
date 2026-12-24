@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { SpordateurLogo } from '@/components/SpordateurLogo';
+import { EcranSporDate } from '@/components/EcranSporDate';
 import { EN_MODE_INTEGRE } from '@/lib/bridge/destination';
 
 /** 241 — UNE SEULE fenêtre d'installation : celle d'Afroboost. Sous afroboost.com/rencontre
@@ -574,45 +575,11 @@ export default function PWARegister() {
   }
 
   if (showSplash) {
+    // 318 : le même écran que le voile du pont (EcranSporDate), avec le fondu de sortie habituel.
     return (
       <>
       {updateToast}
-      <div
-        style={{
-          position: 'fixed',
-          inset: 0,
-          zIndex: 9999,
-          background: '#000000',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          animation: 'splashFade 0.3s ease 0.5s forwards',
-        }}
-      >
-        <div
-          style={{
-            width: 160,
-            height: 160,
-            marginBottom: 24,
-            borderRadius: '50%',
-            backgroundColor: 'rgb(var(--accent-color-rgb) / 0.10)',
-            boxShadow: '0 0 80px rgb(var(--accent-color-rgb) / 0.5)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <SpordateurLogo className="h-24 w-24 text-accent" />
-        </div>
-        <h1 style={{ color: 'var(--accent-color)', fontSize: 36, fontWeight: 700, margin: 0, letterSpacing: -0.5 }}>
-          SporDate
-        </h1>
-        <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 15, marginTop: 8 }}>
-          Rencontres sportives en Suisse
-        </p>
-        <style>{`@keyframes splashFade { to { opacity: 0; pointer-events: none; } }`}</style>
-      </div>
+      <EcranSporDate fondu testid="pwa-splash" />
       </>
     );
   }
