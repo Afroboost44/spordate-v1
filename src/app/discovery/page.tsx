@@ -80,7 +80,7 @@ import { ORGANISATEUR_AFROBOOST, offresDeRencontre } from '@/lib/discovery/activ
 import { urlChatAvecOffre } from '@/lib/chat/urlParams';
 import { resolveDiscoveryCardImage, buildProfileHref } from '@/lib/discovery/cardImage';
 import { activitesDuProfil } from '@/lib/discovery/profileActivities';
-import { extractSwipedUids } from '@/lib/discovery/swipedUids';
+import { profilsVisibles327b } from '@/lib/discovery/lectures327b';
 // LOT R1 — décision unique « quel profil afficher / quelles actions bloquer »
 // quand la pile est épuisée. Partagée par le rendu ET par l'effet qui charge
 // les activités du partenaire affiché (sinon « Réserver » propose les
@@ -313,146 +313,36 @@ export default function DiscoveryPage() {
       if (flagsLoading) return;
 
       try {
-        const usersRef = collection(db, 'users');
-        // 273 lot 4 — pagination : avant, UNE page de 50 ; les filtres (déjà vus, préférences,
-        // pastille) vidaient la pile alors que d'autres profils existaient. Pages de 50, au plus 4.
-        const firestoreUsers: UserProfile[] = [];
-        let dernier: QueryDocumentSnapshot<DocumentData> | null = null;
-        for (let page = 1; ; page++) {
-          const q: Query<DocumentData> = dernier
-            ? query(usersRef, where('onboardingComplete', '==', true), startAfter(dernier), firestoreLimit(TAILLE_PAGE_273))
-            : query(usersRef, where('onboardingComplete', '==', true), firestoreLimit(TAILLE_PAGE_273));
-          const snapshot: QuerySnapshot<DocumentData> = await getDocs(q);
-          snapshot.forEach(doc => {
-            const data = doc.data() as UserProfile;
-            // Exclude self
-            if (data.uid !== user.uid && doc.id !== user.uid) {
-              firestoreUsers.push({ ...data, uid: doc.id });
-            }
-          });
-          if (!continuerPagination273(snapshot.docs.length, page)) break;
-          dernier = snapshot.docs[snapshot.docs.length - 1];
-        }
-
-        // Phase 7 sub-chantier 2 commit 4/4 : filter mutual blocks (doctrine §9.sexies E)
-        const blockSet = await getMutualBlockSet(user.uid).catch((err) => {
-          console.warn('[Discovery] getMutualBlockSet failed (non-blocking, defaulting empty)', err);
-          return new Set<string>();
-        });
-        let visibleUsers = firestoreUsers.filter((u) => !blockSet.has(u.uid));
-
-        // BUG #25 — Exclure les profils déjà likés OU passés (Tinder-like
-        // dismiss permanent). Avant : les profils ré-apparaissaient en boucle
-        // car aucune persistance des passes (handleNextProfile = state local
-        // pur) ni filter sur les likes existants.
-        //
-        // Fix #179 — Si bypassSwipeFilter=true (déclenché par Recommencer),
-        // on SKIP le filter des passes pour ramener TOUT le monde dans le deck.
-        // Les likes restent filtrés (les profils matchés sont déjà en chat,
-        // pas besoin de les re-swiper). Le flag est reset à false après le load
-        // pour que les swipes normaux suivants filtrent à nouveau.
-        // 273 lot 2 — « Revoir les profils passés » est de nouveau atteignable (écran R8). Il ne
-        // ramène QUE les profils PASSÉS : les profils déjà likés restent filtrés (un second like
-        // relancerait create-mutual et sa notification), et le filtre participants-only plus bas
-        // n'est plus sauté (sinon « Revoir » ouvrait des profils hors du cercle autorisé).
-        try {
-          const [likesSnap, passesSnap] = await Promise.all([
-            getDocs(query(collection(db, 'likes'), where('fromUid', '==', user.uid))),
-            bypassSwipeFilter
-              ? Promise.resolve(null)
-              : getDocs(query(collection(db, 'passes'), where('fromUid', '==', user.uid))),
-          ]);
-          const swipedUids = extractSwipedUids(
-            likesSnap.docs.map((d) => d.data() as { toUid?: string }),
-            passesSnap ? passesSnap.docs.map((d) => d.data() as { toUid?: string }) : [],
-          );
-          if (swipedUids.size > 0) {
-            visibleUsers = visibleUsers.filter((u) => !swipedUids.has(u.uid));
-            console.log(`[Discovery] Excluded ${swipedUids.size} already-swiped profiles`);
-          }
-        } catch (err) {
-          console.warn('[Discovery] swiped filter failed (non-blocking, all profiles shown):', err);
-        }
-
-        // Phase 9.5 c21 — filter par opt-in partners si discoveryMode='participants-only'.
-        // Query batch bookings confirmés → activities → partners.includeInDiscovery → set userIds
-        // éligibles. Pas appliqué si mode='open-to-all' (legacy comportement préservé).
-        // Fix #184 — Bypass total quand Recommencer cliqué : on skip aussi ce filtre
-        // pour ramener absolument tous les profils du système (sauf self + blocked).
-        // Fix #185 — Admin voit TOUJOURS tout le monde (mode QA / modération).
-        // Le filter participants-only ne s'applique qu'aux users normaux et partenaires.
+        // 327b — les lectures indépendantes partent ENSEMBLE (blocages, likes/passes, réservations) ; filtres de
+        // sécurité, ordre et règles d'échec IDENTIQUES à avant (src/lib/discovery/lectures327b.ts, test r327b).
+        // Fix #179 / 273 lot 2 : « Revoir » ne relit pas les passes (les likes restent filtrés).
+        // Fix #185 — l'admin voit toujours tout le monde (le cercle « participants » ne s'applique pas à lui).
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const isAdminUser = (userProfile as any)?.role === 'admin';
-        if (discoveryMode === 'participants-only' && !isAdminUser) {
-          try {
-            const fbDb = db;
-            const bookingsSnap = await getDocs(
-              query(
-                collection(fbDb, 'bookings'),
-                where('status', '==', 'confirmed'),
-                firestoreLimit(500),
-              ),
-            );
-            // userId → set of activityIds (pour grouper par user)
-            const userBookings = new Map<string, Set<string>>();
-            const activityIds = new Set<string>();
-            bookingsSnap.forEach((d) => {
-              const data = d.data() as { userId?: string; activityId?: string };
-              if (data.userId && data.activityId) {
-                const set = userBookings.get(data.userId) ?? new Set<string>();
-                set.add(data.activityId);
-                userBookings.set(data.userId, set);
-                activityIds.add(data.activityId);
-              }
-            });
-            // Activity → partnerId
-            const activityToPartner = new Map<string, string>();
-            await Promise.all(
-              [...activityIds].map(async (aid) => {
-                const aq = await getDocs(
-                  query(collection(fbDb, 'activities'), where('activityId', '==', aid), firestoreLimit(1)),
-                );
-                aq.forEach((d) => {
-                  const data = d.data() as { partnerId?: string };
-                  if (data.partnerId) activityToPartner.set(aid, data.partnerId);
-                });
-              }),
-            );
-            const partnerIds = new Set(activityToPartner.values());
-            // partnerId → includeInDiscovery
-            const partnerOptIn = new Map<string, boolean>();
-            await Promise.all(
-              [...partnerIds].map(async (pid) => {
-                const pq = await getDocs(
-                  query(collection(fbDb, 'partners'), where('partnerId', '==', pid), firestoreLimit(1)),
-                );
-                pq.forEach((d) => {
-                  const data = d.data() as { includeInDiscovery?: boolean };
-                  // Default true (opt-in par défaut quand champ absent)
-                  partnerOptIn.set(pid, data.includeInDiscovery !== false);
-                });
-              }),
-            );
-            // Compute eligible userIds : has ≥ 1 booking on activity from opt-in partner
-            const eligibleUserIds = new Set<string>();
-            userBookings.forEach((acts, uid) => {
-              for (const aid of acts) {
-                const pid = activityToPartner.get(aid);
-                if (pid && partnerOptIn.get(pid) === true) {
-                  eligibleUserIds.add(uid);
-                  break;
-                }
-              }
-            });
-            visibleUsers = visibleUsers.filter((u) => eligibleUserIds.has(u.uid));
-            console.log(`[Discovery] participants-only filter : ${visibleUsers.length} eligible users`);
-          } catch (err) {
-            // 273 lot 3 (D1) — échec du filtre = AUCUN profil (avant : tout le monde visible).
-            // Mieux vaut l'écran de fin que des profils hors du cercle autorisé.
-            console.warn('[Discovery] participants-only filter failed (fermé, aucun profil):', err);
-            visibleUsers = [];
-          }
-        }
+        const fbDb = db;
+        const uidMembre = user.uid;
+        const versDocs = (snap: QuerySnapshot<DocumentData>) => snap.docs.map((d) => d.data());
+        let visibleUsers = (await profilsVisibles327b({
+          pageProfils: async (curseur) => {
+            const usersRef = collection(fbDb, 'users');
+            const q: Query<DocumentData> = curseur
+              ? query(usersRef, where('onboardingComplete', '==', true), startAfter(curseur as QueryDocumentSnapshot<DocumentData>), firestoreLimit(TAILLE_PAGE_273))
+              : query(usersRef, where('onboardingComplete', '==', true), firestoreLimit(TAILLE_PAGE_273));
+            const snapshot = await getDocs(q);
+            return { docs: snapshot.docs.map((d) => ({ id: d.id, data: d.data() })), curseur: snapshot.docs[snapshot.docs.length - 1] };
+          },
+          blocagesMutuels: (uid) => getMutualBlockSet(uid),
+          likes: async (uid) => versDocs(await getDocs(query(collection(fbDb, 'likes'), where('fromUid', '==', uid)))),
+          passes: async (uid) => versDocs(await getDocs(query(collection(fbDb, 'passes'), where('fromUid', '==', uid)))),
+          reservationsConfirmees: async () => versDocs(await getDocs(query(collection(fbDb, 'bookings'), where('status', '==', 'confirmed'), firestoreLimit(500)))),
+          activite: async (aid) => versDocs(await getDocs(query(collection(fbDb, 'activities'), where('activityId', '==', aid), firestoreLimit(1)))),
+          partenaire: async (pid) => versDocs(await getDocs(query(collection(fbDb, 'partners'), where('partnerId', '==', pid), firestoreLimit(1)))),
+          avertir: (m, e) => console.warn(m, e),
+        }, {
+          uid: uidMembre,
+          revoirPasses: bypassSwipeFilter,
+          participantsSeulement: discoveryMode === 'participants-only' && !isAdminUser,
+        })) as unknown as UserProfile[];
 
         // 273 lot 4 — préférences réellement appliquées (pastille, genre, âge), APRÈS les filtres
         // de sécurité (blocages, participants-only) : elles ne peuvent que retirer, jamais rouvrir.

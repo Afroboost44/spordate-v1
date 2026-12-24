@@ -56,9 +56,9 @@ v('C3 au plus 4 pages (200 lectures)', PAGES_MAX_273 === 4 && !continuerPaginati
 // D — branchement Découverte
 const PAGE = sansComm(lire('src/app/discovery/page.tsx'));
 const effet = PAGE.slice(PAGE.indexOf('const loadFirestoreProfiles = async'), PAGE.indexOf('}, [user, userProfile, refreshTick'));
-v('D1 lecture paginée (startAfter + continuerPagination273), plus de limite fixe à 50', /startAfter\(dernier\)/.test(effet) && /continuerPagination273\(/.test(effet) && !/firestoreLimit\(50\)/.test(effet));
+v('D1 lecture paginée (startAfter + continuerPagination273), plus de limite fixe à 50', /startAfter\(curseur/.test(effet) && /continuerPagination273\(/.test(lire('src/lib/discovery/lectures327b.ts')) && !/firestoreLimit\(50\)/.test(effet));  // 327b : pagination dans lectures327b.ts
 v('D2 préférences appliquées APRÈS blocages et participants-only', effet.indexOf('filtrerPreferences273(') > effet.indexOf("discoveryMode === 'participants-only'")
-  && effet.indexOf('filtrerPreferences273(') > effet.indexOf('blockSet.has'));
+  && effet.indexOf('profilsVisibles327b(') > 0 && effet.indexOf('filtrerPreferences273(') > effet.indexOf('profilsVisibles327b('));  // 327b : blocages + cercle dans lectures327b.ts
 v('D3 lit matchingPreferences et la pastille', /filtrerPreferences273\(\s*visibleUsers,\s*userProfile\?\.matchingPreferences,\s*pastille273/.test(effet));
 v('D4 compteur des exclus comparé avant setState (pas de boucle)', /setExclus273\(\(prev\) =>[\s\S]{0,200}\? prev/.test(effet));
 v('D5 la pastille relance le chargement (dépendance primitive)', /\}, \[user, userProfile, refreshTick, flagsLoading, discoveryMode, pastille273\]\);/.test(PAGE));

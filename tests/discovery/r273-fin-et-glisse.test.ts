@@ -78,9 +78,11 @@ v('C8 icônes en SVG en ligne, aucun emoji', /<svg/.test(FIN_CODE) && !/[\u{1F30
 v('C9 animations R8 définies et coupées par « réduire les animations »',
   /@keyframes d273-arrivee/.test(CSS) && /@keyframes d273-battement/.test(CSS) && /@keyframes d273-halo/.test(CSS)
   && /prefers-reduced-motion: reduce\)\s*\{[^}]*\.d273-arrivee/.test(CSS));
-v('C11 « Revoir » ne saute plus le filtre participants-only', /discoveryMode === 'participants-only' && !isAdminUser\)/.test(PAGE) && !/participants-only' && !bypassSwipeFilter/.test(PAGE));
+v('C11 « Revoir » ne saute plus le filtre participants-only', /participantsSeulement: discoveryMode === 'participants-only' && !isAdminUser,/.test(PAGE) && !/participants-only' && !bypassSwipeFilter/.test(PAGE));
 v('C12 « Revoir » ne ramène que les PASSÉS : les likes restent filtrés (pas de second create-mutual)',
-  /getDocs\(query\(collection\(db, 'likes'\), where\('fromUid', '==', user\.uid\)\)\),\s*\n\s*bypassSwipeFilter\s*\n?\s*\? Promise\.resolve\(null\)/.test(PAGE));
+  // 327b : lectures dans src/lib/discovery/lectures327b.ts — likes TOUJOURS lus, passes sautées seulement pour « Revoir ».
+  /const likesP = sansRejetNonTraite\(l\.likes\(o\.uid\)\);/.test(lire('src/lib/discovery/lectures327b.ts'))
+  && /const passesP = o\.revoirPasses \? null :/.test(lire('src/lib/discovery/lectures327b.ts')) && /revoirPasses: bypassSwipeFilter/.test(PAGE));
 v('C10 la ligne principale est « Inviter des membres Afroboost » (en tête)', FIN.indexOf("'membres'") < FIN.indexOf("'ami'"));
 
 // ---------------------------------------------------------------- D
