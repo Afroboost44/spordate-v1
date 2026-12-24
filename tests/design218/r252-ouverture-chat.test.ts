@@ -15,7 +15,9 @@ const src = (f: string) => readFileSync(join(__dirname, '..', '..', 'src', f), '
 const garde = src('components/auth/AuthGuard.tsx');
 v('A1 la garde n\'affiche plus « Chargement... » ni de rond qui tourne', !/Chargement/.test(garde) && !/Loader2/.test(garde));
 v('A2 la garde affiche le squelette de page pendant le chargement', /if \(loading \|\| !isLoggedIn\) \{\s*return <SquelettePage218 \/>;/.test(garde));
-v('A3 la redirection vers /login est inchangée', /if \(!loading && !isLoggedIn\) \{\s*router\.replace\('\/login'\);/.test(garde));
+// 327 (P2) : sans voile du pont, la décision est la même (pas connecté -> /login) ; prouvé aussi par r327-p1-p2 P2-1.
+v('A3 la redirection vers /login est inchangée', /if \(decisionGarde\(\{ loading, isLoggedIn, attentePont \}\) === 'login'\) \{\s*router\.replace\('\/login'\);/.test(garde)
+  && /if \(etat\.loading \|\| etat\.attentePont\) return 'attendre';\n\s*return 'login';/.test(garde));
 const decouverte = src('app/discovery/page.tsx');
 const i = decouverte.indexOf('data-testid="discovery-chargement"');
 v('A4 /discovery : squelette de carte au lieu du rond', i > 0 && /<SqueletteCarte218 \/>/.test(decouverte.slice(i, i + 200)));

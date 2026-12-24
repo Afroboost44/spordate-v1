@@ -273,6 +273,9 @@ export default function BridgeAutoLogin() {
         if (actuel && titulaire && actuel !== titulaire) { if (arreterLevee) arreterLevee(); await signOut(auth); }
         await signInWithCustomToken(auth, token);
         if (annule || !cible) { leverLeVoile(); return; }
+        // 327 (P2) : déjà sur la page d'arrivée (la garde d'accès a attendu sous le voile) -> pas de 2e chargement ;
+        // la session ouverte fait apparaître la page, le voile se lève quand elle est prête.
+        if (ici()) { if (!arreterLevee) leverQuandPret(); return; }
         poserSuiteDuVoile(); // 318 : l'écran SporDate continue sur la page d'arrivée
         window.location.replace(cible);
       } catch {

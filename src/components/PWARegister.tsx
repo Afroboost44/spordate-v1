@@ -6,6 +6,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { SpordateurLogo } from '@/components/SpordateurLogo';
 import { EcranSporDate } from '@/components/EcranSporDate';
 import { EN_MODE_INTEGRE } from '@/lib/bridge/destination';
+import { adresseSw, swDuSite, rechargerApresChangement } from '@/lib/pwa/controleurDuSite';
 
 /** 241 — UNE SEULE fenêtre d'installation : celle d'Afroboost. Sous afroboost.com/rencontre
  *  (mode intégré), Rencontre ne propose plus sa propre installation (« Installer Spordateur »
@@ -101,10 +102,14 @@ export default function PWARegister() {
       // possible) peuvent rater l'update. NEXT_PUBLIC_BUILD_ID est injecté
       // par next.config.ts à chaque build.
       const buildId = process.env.NEXT_PUBLIC_BUILD_ID || '';
-      const swUrl = buildId ? `/sw.js?v=${buildId}` : '/sw.js';
+      // 327 (P1) : en mode intégré, la MÊME adresse qu'Afroboost (sinon chaque passage espace <-> Rencontre
+      // réinstallait un SW et rechargeait les deux pages tour à tour).
+      const swUrl = adresseSw(EN_MODE_INTEGRE, buildId);
+      // 327 (P1) : le contrôleur courant, pour savoir si un changement remplace NOTRE SW (vraie mise à jour).
+      let ancienControleur327 = navigator.serviceWorker.controller ? navigator.serviceWorker.controller.scriptURL : '';
 
       navigator.serviceWorker
-        .register(swUrl)
+        .register(swUrl, EN_MODE_INTEGRE ? { updateViaCache: 'none' } : undefined)
         .then((reg) => {
           console.log('[PWA] Service Worker registered:', reg.scope, 'buildId=', buildId);
 
@@ -206,11 +211,13 @@ export default function PWARegister() {
         // controllerchange fire aussi. On évite alors le reload — la page
         // tourne déjà avec le bundle JS qui matche le SW fresh. On se base sur
         // sessionStorage 'pwa-sw-seen' marqué au load si controller existait.
-        const isFirstInstall =
-          !window.sessionStorage.getItem('pwa-sw-seen');
+        // 327 (P1) : recharger SEULEMENT si l'ancien contrôleur était le SW du site (vraie mise à jour). Aucun
+        // contrôleur (1re installation) ou SW d'Afroboost (mode intégré) : pas de rechargement.
+        const avant = ancienControleur327;
+        ancienControleur327 = navigator.serviceWorker.controller ? navigator.serviceWorker.controller.scriptURL : '';
         window.sessionStorage.setItem('pwa-sw-seen', '1');
-        if (isFirstInstall) {
-          console.log('[PWA] controllerchange = first install → no reload');
+        if (!rechargerApresChangement(avant, swDuSite(EN_MODE_INTEGRE))) {
+          console.log('[PWA] controllerchange sans mise à jour du SW du site → no reload');
           return;
         }
         scheduleReload();

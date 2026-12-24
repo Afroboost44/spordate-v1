@@ -62,7 +62,7 @@ v('5e session d\'un autre compte au moment de l\'échange : déconnexion avant d
   v('14 l\'empreinte du navigateur = celle du serveur (cleIndexEmail)', (await mod.empreinteAdresse('Paula' + dom)) === emp('paula' + dom));
   // Préparation : la promesse d'affichage ne se résout qu'à prerenderingchange ; le passage est lu une seule fois.
   const ec4: Record<string, () => void> = {}; const doc4 = { prerendering: true, addEventListener: (n: string, f: () => void) => { ec4[n] = f; } } as unknown as Document;
-  let affiche = false; const pr = mod.attendreAffichage(doc4).then(() => { affiche = true; });
+  let affiche = false as boolean; const pr = mod.attendreAffichage(doc4).then(() => { affiche = true; });
   await new Promise((r) => setTimeout(r, 20));
   const avantActivation = affiche; ec4.prerenderingchange(); await pr;
   v('15 page préparée : rien n\'avance avant l\'affichage (donc aucun échange de jeton)', avantActivation === false && affiche === true);
