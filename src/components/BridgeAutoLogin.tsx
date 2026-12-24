@@ -101,12 +101,58 @@ export function leverQuandPret(doc: Document = document, delaiMaxMs = 8000): () 
   return () => clearInterval(minuteur);
 }
 
+/**
+ * 327 — PAGE PRÉPARÉE PAR LE NAVIGATEUR (« prerender », demandé par l'espace Afroboost) : tout le passage (jeton, session,
+ * page des profils) se fait AVANT le toucher ; au toucher, la page prête s'affiche d'un coup, sans aucun écran d'attente.
+ * Le navigateur peut oublier, à l'affichage, ce que la page préparée a rangé pour l'onglet (sessionStorage) : on garde
+ * l'adresse de retour (252) et la pile, et on les remet à l'affichage. Rien d'autre ne change.
+ */
+const CLES_ONGLET_327 = ['rencontre-retour-origine', 'rencontre-pile'];
+export function garderOngletApresPrerendu(doc: Document = document, stockage: Storage | null = typeof sessionStorage === 'undefined' ? null : sessionStorage): void {
+  try {
+    if (!stockage || !(doc as Document & { prerendering?: boolean }).prerendering) return;
+    doc.addEventListener('prerenderingchange', () => {
+      try {
+        // relu au dernier moment (la page d'arrivée a pu les écrire après le montage)
+        const vus: Record<string, string> = (doc as unknown as { __onglet327?: Record<string, string> }).__onglet327 || {};
+        for (const k of CLES_ONGLET_327) { const v = vus[k]; if (v !== undefined && stockage.getItem(k) === null) stockage.setItem(k, v); }
+      } catch { /* stockage indisponible */ }
+    }, { once: true });
+    const noter = () => {
+      try {
+        const vus: Record<string, string> = {};
+        for (const k of CLES_ONGLET_327) { const v = stockage.getItem(k); if (v !== null) vus[k] = v; }
+        (doc as unknown as { __onglet327?: Record<string, string> }).__onglet327 = vus;
+      } catch { /* rien */ }
+    };
+    noter();
+    const t = setInterval(() => { if (!(doc as Document & { prerendering?: boolean }).prerendering) { clearInterval(t); return; } noter(); }, 250);
+  } catch { /* rien */ }
+}
+
+/**
+ * 327 — Le jeton du passage ne sert qu'une fois. Si la page préparée l'a déjà utilisé (session déjà ouverte), un second
+ * passage par la même adresse ne doit pas finir sur l'accueil de Rencontre : on va à la destination comme prévu.
+ */
+async function dejaConnecte(delaiMs = 3000): Promise<boolean> {
+  try {
+    const [{ onAuthStateChanged }, { auth }] = await Promise.all([import('firebase/auth'), import('@/lib/firebase')]);
+    if (!auth) return false;
+    if (auth.currentUser) return true;
+    return await new Promise<boolean>((ok) => {
+      const t = setTimeout(() => { arret(); ok(false); }, delaiMs);
+      const arret = onAuthStateChanged(auth, (u) => { clearTimeout(t); arret(); ok(!!u); });
+    });
+  } catch { return false; }
+}
+
 export default function BridgeAutoLogin() {
   useEffect(() => {
     let annule = false;
     // 241 — retenir la page d'Afroboost qui a ouvert Rencontre, DÈS la première page (la landing du
     // pont n'affiche pas l'en-tête) : le bouton retour y ramènera. Lecture du référent, rien d'autre.
     if (EN_MODE_INTEGRE) { memoriserOrigine(process.env.NEXT_PUBLIC_BASE_PATH || ''); viderPile(); } // 252 : nouvelle entrée
+    garderOngletApresPrerendu(); // 327
 
     const params = new URLSearchParams(window.location.search);
     const jeton = params.get('t');
@@ -136,7 +182,13 @@ export default function BridgeAutoLogin() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ t: jeton }),
         });
-        if (!r.ok || annule) { leverLeVoile(); return; }
+        if (annule) { leverLeVoile(); return; }
+        if (!r.ok) {
+          // 327 : jeton déjà servi (page préparée) mais session ouverte -> destination prévue, comme un passage réussi.
+          const cibleDeja = cheminNextSur(params.get('next'), process.env.NEXT_PUBLIC_BASE_PATH) || DESTINATION;
+          if (cibleDeja && !annule && await dejaConnecte()) { poserSuiteDuVoile(); window.location.replace(cibleDeja); return; }
+          leverLeVoile(); return;
+        }
 
         const data = await r.json();
         // F4 — le pont peut répondre « activation requise » (drapeau
