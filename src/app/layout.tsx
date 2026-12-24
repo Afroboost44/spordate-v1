@@ -257,7 +257,7 @@ html[data-pont-afroboost] .pont-voile, html[data-pont-afroboost] .pont-voile * {
 (function(){try{
   var suite=false;
   try{ suite=sessionStorage.getItem('sd318-pont-suite')==='1'; if(suite) sessionStorage.removeItem('sd318-pont-suite'); }catch(e){}
-  if(!suite && !/[?&]t=/.test(window.location.search)) return;
+  if(!suite && !/[?&](t|pont327)=/.test(window.location.search)) return;
   document.documentElement.setAttribute('data-pont-afroboost', suite ? 'suite' : '1');
 }catch(e){}})();
         `.trim() }} />

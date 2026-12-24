@@ -158,26 +158,46 @@ async function sessionCourante(delaiMs = 3000) {
   return { utilisateur, deconnecter: async () => { try { await signOut(auth); } catch { /* rien */ } } };
 }
 
+/**
+ * 327 (revue de sécurité) — PAGE PRÉPARÉE SANS JETON. L'espace Afroboost fait préparer `/rencontre/discovery?pont327=1`
+ * (aucun jeton dans l'adresse). Pendant la préparation, RIEN n'est échangé ni ouvert : on regarde seulement si la session
+ * Rencontre DÉJÀ ouverte sur l'appareil est celle du membre (empreinte de son adresse, rangée par l'espace pour l'onglet).
+ *   - même membre : la page se prépare normalement (zéro écran au toucher) ;
+ *   - sinon : l'écran SporDate reste posé (voile) ; rien n'est montré d'un autre compte.
+ * Le jeton n'est remis qu'au TOUCHER (vraie navigation), par le stockage de l'onglet ; il n'est échangé qu'APRÈS
+ * l'affichage de la page (prerenderingchange). Session d'un autre compte : déconnexion avant toute chose.
+ */
+export const MARQUE_PASSAGE_327 = 'sd327-passage';
+export const MARQUE_MEMBRE_327 = 'sd327-membre';
+export function lirePassage327(stockage: Storage | null = typeof sessionStorage === 'undefined' ? null : sessionStorage): { t: string; next: string | null } | null {
+  try {
+    if (!stockage) return null;
+    const brut = stockage.getItem(MARQUE_PASSAGE_327); stockage.removeItem(MARQUE_PASSAGE_327);
+    const j = JSON.parse(brut || 'null');
+    if (!j || typeof j.t !== 'string' || !j.t || j.t.length > 4096) return null;
+    return { t: j.t, next: typeof j.next === 'string' ? j.next : null };
+  } catch { return null; }
+}
+export function attendreAffichage(doc: Document = document): Promise<void> {
+  if (!(doc as Document & { prerendering?: boolean }).prerendering) return Promise.resolve();
+  return new Promise((ok) => doc.addEventListener('prerenderingchange', () => ok(), { once: true }));
+}
+
 export default function BridgeAutoLogin() {
   useEffect(() => {
     let annule = false;
-    // 241 — retenir la page d'Afroboost qui a ouvert Rencontre, DÈS la première page (la landing du
-    // pont n'affiche pas l'en-tête) : le bouton retour y ramènera. Lecture du référent, rien d'autre.
     if (EN_MODE_INTEGRE) { memoriserOrigine(process.env.NEXT_PUBLIC_BASE_PATH || ''); viderPile(); } // 252 : nouvelle entrée
     garderOngletApresPrerendu(); // 327
 
     const params = new URLSearchParams(window.location.search);
-    const jeton = params.get('t');
-    // Le script inline masque dès qu'il voit un `t=` dans l'URL. Si ce `t`
-    // n'est pas le nôtre, personne ne lèverait le voile : on le fait ici.
-    if (!jeton) {
-      // 318 : page d'arrivée du pont -> l'écran SporDate reste jusqu'à ce que la page soit prête.
+    const mode327 = params.get('pont327') === '1';
+    const jetonAdresse = params.get('t');
+    if (!jetonAdresse && !mode327) {
       if (document.documentElement.getAttribute('data-pont-afroboost') === 'suite') return leverQuandPret();
       leverLeVoile();
       return;
     }
 
-    // Nettoyage de l'URL AVANT tout appel réseau.
     try {
       const propre = new URL(window.location.href);
       propre.searchParams.delete('t');
@@ -187,27 +207,43 @@ export default function BridgeAutoLogin() {
     }
 
     (async () => {
+      // 327 : session déjà ouverte = celle du membre ? (lecture seule, aucun échange)
+      let dejaLeMembre = false;
+      let arreterLevee: (() => void) | null = null;
+      if (mode327) {
+        try {
+          const empreinte = sessionStorage.getItem(MARQUE_MEMBRE_327) || '';
+          const { utilisateur } = await sessionCourante();
+          dejaLeMembre = !!empreinte && (await sessionDuTitulaire(utilisateur, empreinte)) === 'meme';
+        } catch { dejaLeMembre = false; }
+        if (dejaLeMembre && !annule) arreterLevee = leverQuandPret();
+      }
+      // Le jeton n'est JAMAIS échangé pendant la préparation : on attend que la page soit réellement affichée.
+      await attendreAffichage();
+      if (annule) return;
+      const passage = jetonAdresse ? { t: jetonAdresse, next: params.get('next') } : lirePassage327();
+      if (!passage) { if (!dejaLeMembre) leverLeVoile(); return; }
+      const cible = cheminNextSur(passage.next, process.env.NEXT_PUBLIC_BASE_PATH) || DESTINATION;
+      const ici = () => { try { return cible === window.location.pathname; } catch { return false; } };
       try {
-        // `/api/...` est réécrit en `/rencontre/api/...` par ApiBasePathPatch.
         const r = await fetch('/api/bridge/verify', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ t: jeton }),
+          body: JSON.stringify({ t: passage.t }),
         });
         if (annule) { leverLeVoile(); return; }
         if (!r.ok) {
-          // 327 : REJEU seulement (409 already_used + empreinte du titulaire) : on continue si la session ouverte est la sienne.
+          // REJEU seulement (409 already_used + empreinte du titulaire) : on continue si la session ouverte est la sienne.
           if (r.status === 409) {
             let corps: { error?: unknown; sujet?: unknown } | null = null;
             try { corps = await r.json(); } catch { corps = null; }
             const sujet = corps && corps.error === 'already_used' && typeof corps.sujet === 'string' ? corps.sujet : '';
-            const cibleDeja = cheminNextSur(params.get('next'), process.env.NEXT_PUBLIC_BASE_PATH) || DESTINATION;
-            if (sujet && cibleDeja && !annule) {
+            if (sujet && cible && !annule) {
               try {
                 const { utilisateur, deconnecter } = await sessionCourante();
                 const verdict = await sessionDuTitulaire(utilisateur, sujet);
-                if (verdict === 'meme' && !annule) { poserSuiteDuVoile(); window.location.replace(cibleDeja); return; }
-                if (verdict === 'autre') await deconnecter();   // jamais le compte d'un autre : login habituel
+                if (verdict === 'meme' && !annule) { if (dejaLeMembre && ici()) return; poserSuiteDuVoile(); window.location.replace(cible); return; }
+                if (verdict === 'autre') { if (arreterLevee) arreterLevee(); await deconnecter(); }   // jamais le compte d'un autre
               } catch { /* comportement d'avant */ }
             }
           }
@@ -215,10 +251,6 @@ export default function BridgeAutoLogin() {
         }
 
         const data = await r.json();
-        // F4 — le pont peut répondre « activation requise » (drapeau
-        // SPORDATE_ACTIVATION_REQUIRED) : un membre non lié n'est PLUS créé ni
-        // lié silencieusement. On l'emmène vers le parcours d'activation, sans
-        // ouvrir de session.
         if (data && data.needs_activation) {
           if (annule) { leverLeVoile(); return; }
           const base = (process.env.NEXT_PUBLIC_BASE_PATH || '').replace(/\/+$/, '');
@@ -229,31 +261,18 @@ export default function BridgeAutoLogin() {
         const token = data && data.token;
         if (!token || annule) { leverLeVoile(); return; }
 
-        const [{ signInWithCustomToken }, { auth }] = await Promise.all([
+        const [{ signInWithCustomToken, signOut }, { auth }] = await Promise.all([
           import('firebase/auth'),
           import('@/lib/firebase'),
         ]);
         if (!auth || annule) { leverLeVoile(); return; }
+        // 327 : la page déjà prête est celle du membre (même adresse que le jeton vérifié) : rien à recharger.
+        const actuel = auth.currentUser && auth.currentUser.email ? auth.currentUser.email.trim().toLowerCase() : '';
+        const titulaire = data && typeof data.email === 'string' ? data.email.trim().toLowerCase() : '';
+        if (dejaLeMembre && actuel && titulaire && actuel === titulaire && ici()) return;
+        if (actuel && titulaire && actuel !== titulaire) { if (arreterLevee) arreterLevee(); await signOut(auth); }
         await signInWithCustomToken(auth, token);
-        // F3 — SI afroboost a demandé une page précise (`?next=/profile`), on y
-        // va (après validation stricte : jamais une URL externe). Sinon, la
-        // destination par défaut du pont.
-        const cible = cheminNextSur(params.get('next'), process.env.NEXT_PUBLIC_BASE_PATH) || DESTINATION;
-        // Session ouverte mais aucune cible : on reste ici, donc on montre.
         if (annule || !cible) { leverLeVoile(); return; }
-        // `replace` et non `push` : la landing ne doit pas rester dans
-        // l'historique, sinon le « retour » du navigateur y ramène le membre
-        // et lui redemande de « Rejoindre » alors qu'il est déjà connecté.
-        //
-        // `window.location` et non le routeur Next : la session vient d'être
-        // écrite par Firebase, et une navigation cliente ferait rendre
-        // `/discovery` avant que `onAuthStateChanged` n'ait propagé l'état —
-        // `AuthGuard` renverrait alors vers le login. Un vrai chargement de
-        // page repart d'un état propre.
-        // Le voile reste posé JUSQU'AU BOUT : le lever avant la navigation
-        // ferait apparaître la landing pendant la fraction de seconde qui
-        // sépare l'ordre de redirection du chargement de la page suivante —
-        // c'est-à-dire exactement le flash qu'on corrige.
         poserSuiteDuVoile(); // 318 : l'écran SporDate continue sur la page d'arrivée
         window.location.replace(cible);
       } catch {

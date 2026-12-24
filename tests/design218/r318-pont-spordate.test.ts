@@ -29,8 +29,8 @@ v('8 l\'écran du voile est caché hors pont', /\.pont-voile \{ display: none !i
 v('9 pendant le pont : tout est masqué sauf l\'écran SporDate', /html\[data-pont-afroboost\] body \* \{ visibility: hidden !important; \}/.test(racine)
   && /html\[data-pont-afroboost\] \.pont-voile, html\[data-pont-afroboost\] \.pont-voile \* \{ visibility: visible !important; \}/.test(racine));
 v('10 garde-fou : le voile disparaît et ne bloque plus les doigts au bout de 8 s', /pont-abandon \{ to \{ opacity: 0; visibility: hidden; pointer-events: none; \} \}/.test(racine));
-v('11 le script inline s\'allume avec t= OU la marque de suite, et efface la marque', /sd318-pont-suite/.test(racine) && /removeItem\('sd318-pont-suite'\)/.test(racine) && /\[\?&\]t=/.test(racine));
-v('12 visite normale (ni t= ni marque) : aucun voile', /if\(!suite && !\/\[\?&\]t=\/\.test\(window\.location\.search\)\) return;/.test(racine));
+v('11 le script inline s\'allume avec t= OU la marque de suite, et efface la marque', /sd318-pont-suite/.test(racine) && /removeItem\('sd318-pont-suite'\)/.test(racine) && /\[\?&\]\(t\|pont327\)=/.test(racine));   // 327 : aussi la page préparée sans jeton
+v('12 visite normale (ni t= ni marque) : aucun voile', /if\(!suite && !\/\[\?&\]\(t\|pont327\)=\/\.test\(window\.location\.search\)\) return;/.test(racine));
 
 // La suite sur la page d'arrivée
 v('13 la marque est posée juste avant chaque départ du pont', (pont.match(/poserSuiteDuVoile\(\);[^\n]*\n\s*window\.location\.replace/g) || []).length === 2);

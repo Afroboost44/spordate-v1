@@ -14,13 +14,22 @@ v('2 seules l\'adresse de retour (252) et la pile sont concernées', /CLES_ONGLE
 const route = readFileSync(join(__dirname, '..', '..', 'src', 'app', 'api', 'bridge', 'verify', 'route.ts'), 'utf8');
 v('3 la suite sans échange n\'a lieu QUE pour un rejeu (409 already_used + empreinte du titulaire)',
   /if \(r\.status === 409\) \{/.test(pont) && /corps\.error === 'already_used' && typeof corps\.sujet === 'string'/.test(pont)
-  && /if \(verdict === 'meme' && !annule\) \{ poserSuiteDuVoile\(\); window\.location\.replace\(cibleDeja\); return; \}/.test(pont));
+  && /if \(verdict === 'meme' && !annule\) \{ if \(dejaLeMembre && ici\(\)\) return; poserSuiteDuVoile\(\); window\.location\.replace\(cible\); return; \}/.test(pont));
 v('4 session d\'un autre compte : déconnexion ; toute autre erreur : voile levé, aucune redirection',
-  /if \(verdict === 'autre'\) await deconnecter\(\);/.test(pont) && /\n\s*leverLeVoile\(\); return;\n\s*\}/.test(pont) && !/dejaConnecte/.test(pont));
+  /if \(verdict === 'autre'\) \{ if \(arreterLevee\) arreterLevee\(\); await deconnecter\(\); \}/.test(pont) && /\n\s*leverLeVoile\(\); return;\n\s*\}/.test(pont) && !/dejaConnecte/.test(pont));
 v('4b serveur : empreinte du titulaire seulement pour un vrai rejeu (document déjà là), jamais de session',
   /const dejaLa = code === 6 \|\| code === 'already-exists' \|\| code === 'ALREADY_EXISTS';/.test(route)
   && /dejaLa \? \{ error: 'already_used', sujet: cleIndexEmail\(email\) \} : \{ error: 'already_used' \}/.test(route));
-v('5 la destination reste validée par cheminNextSur (jamais une adresse externe)', /const cibleDeja = cheminNextSur\(params\.get\('next'\), process\.env\.NEXT_PUBLIC_BASE_PATH\) \|\| DESTINATION;/.test(pont));
+v('5 la destination reste validée par cheminNextSur (jamais une adresse externe)', /const cible = cheminNextSur\(passage\.next, process\.env\.NEXT_PUBLIC_BASE_PATH\) \|\| DESTINATION;/.test(pont));
+// Revue de sécurité (2e défaut) : jamais d'échange de jeton pendant la préparation
+const iAttente = pont.indexOf('await attendreAffichage();'); const iVerif = pont.indexOf("fetch('/api/bridge/verify'"); const iSign = pont.indexOf('await signInWithCustomToken(auth, token);');
+v('5b la vérification du jeton et l\'ouverture de session viennent APRÈS l\'affichage de la page (prerenderingchange)', iAttente > 0 && iVerif > iAttente && iSign > iVerif);
+v('5c page préparée : le jeton ne vient QUE du stockage de l\'onglet au toucher (jamais de l\'adresse préparée)',
+  /const passage = jetonAdresse \? \{ t: jetonAdresse, next: params\.get\('next'\) \} : lirePassage327\(\);/.test(pont) && /stockage\.removeItem\(MARQUE_PASSAGE_327\)/.test(pont));
+v('5d pendant la préparation : lecture seule de la session déjà ouverte, comparée à l\'empreinte du membre',
+  /sessionStorage\.getItem\(MARQUE_MEMBRE_327\)/.test(pont) && /dejaLeMembre = !!empreinte && \(await sessionDuTitulaire\(utilisateur, empreinte\)\) === 'meme';/.test(pont));
+v('5e session d\'un autre compte au moment de l\'échange : déconnexion avant d\'ouvrir celle du membre',
+  /if \(actuel && titulaire && actuel !== titulaire\) \{ if \(arreterLevee\) arreterLevee\(\); await signOut\(auth\); \}/.test(pont));
 
 // Comportement : document préparé puis affiché, stockage d'onglet oublié par le navigateur -> remis.
 (async () => {
@@ -51,5 +60,17 @@ v('5 la destination reste validée par cheminNextSur (jamais une adresse externe
     && (await mod.sessionDuTitulaire({ email: 'paula' + dom }, '')) === 'autre');
   v('13 session sans adresse -> « autre »', (await mod.sessionDuTitulaire({ email: null }, emp('paula' + dom))) === 'autre');
   v('14 l\'empreinte du navigateur = celle du serveur (cleIndexEmail)', (await mod.empreinteAdresse('Paula' + dom)) === emp('paula' + dom));
+  // Préparation : la promesse d'affichage ne se résout qu'à prerenderingchange ; le passage est lu une seule fois.
+  const ec4: Record<string, () => void> = {}; const doc4 = { prerendering: true, addEventListener: (n: string, f: () => void) => { ec4[n] = f; } } as unknown as Document;
+  let affiche = false; const pr = mod.attendreAffichage(doc4).then(() => { affiche = true; });
+  await new Promise((r) => setTimeout(r, 20));
+  const avantActivation = affiche; ec4.prerenderingchange(); await pr;
+  v('15 page préparée : rien n\'avance avant l\'affichage (donc aucun échange de jeton)', avantActivation === false && affiche === true);
+  const st5 = new Map<string, string>([[mod.MARQUE_PASSAGE_327, JSON.stringify({ t: 'JETON', next: '/discovery' })]]);
+  const s5 = { getItem: (k: string) => (st5.has(k) ? st5.get(k)! : null), removeItem: (k: string) => { st5.delete(k); } } as unknown as Storage;
+  const p1 = mod.lirePassage327(s5); const p2 = mod.lirePassage327(s5);
+  v('16 le passage remis au toucher est lu UNE fois puis effacé', !!p1 && p1.t === 'JETON' && p1.next === '/discovery' && p2 === null);
+  st5.set(mod.MARQUE_PASSAGE_327, '{"t":""}');
+  v('17 passage vide ou mal formé : ignoré', mod.lirePassage327(s5) === null);
   console.log(`\n${ok} PASS · ${ko} FAIL`); process.exit(ko ? 1 : 0);
 })();
