@@ -50,6 +50,7 @@ v('D8 aucune couleur codée en dur (jetons var(--sv-*) seulement)', !/#[0-9a-fA-
 v('D9 icônes en SVG, aucun emoji', /<svg/.test(coach) && !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(coach));
 v('D10 aucun prix calculé, aucun paiement ouvert ici', !/ouvrirPaiement|prix_place|montant\(/.test(coach));
 v('D12 routes du site fermées (404) : l’espace, jamais les partenaires', /statut === 404 \? 'ferme'/.test(coach));
+v('D13 aucun squelette / rectangle gris pendant l’attente (décision 329)', !/squelette/.test(coach.replace(/\/\/.*$/gm, '')));
 v('D11 le pont note l’entrée (mode intégré)', pont.includes('if (EN_MODE_INTEGRE) noterEntree();'));
 
 // E — traductions

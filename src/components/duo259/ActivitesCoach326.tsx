@@ -78,9 +78,8 @@ export default function ActivitesCoach326() {
       </div>
 
       {etat === 'chargement' && (
-        <div className="flex flex-col gap-3" role="status" aria-label={t('r259_chargement')} data-testid="r326-chargement">
-          {[0, 1].map((i) => <div key={i} className="d218-squelette h-[188px]" />)}
-        </div>
+        // 329 (coach, 24/12) : JAMAIS de rectangle gris. Le texte d'attente existant de « Réserver » (r259), rien de nouveau.
+        <p className="text-sm text-[color:var(--sv-gris)]" role="status" data-testid="r326-chargement">{t('r259_chargement')}</p>
       )}
 
       {(etat === 'vide' || etat === 'session' || etat === 'ferme' || etat === 'erreur') && (
