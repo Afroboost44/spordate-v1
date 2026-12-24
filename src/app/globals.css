@@ -323,3 +323,14 @@ video[controlslist*="nofullscreen"]::-webkit-media-controls-overflow-menu-button
 .d273-pastille { transition: background-color .18s ease, color .18s ease, transform .18s cubic-bezier(.2,.8,.2,1); }
 .d273-pastille:active { transform: scale(.96); }
 @media (prefers-reduced-motion: reduce) { .d273-arrivee, .d273-halo, .d273-coeur { animation: none; } .d273-icone svg, .d273-pastille { transition: none; } .d273-pastille:active { transform: none; } }
+
+/* 326 — « Activités » depuis l'espace : icônes SVG qui s'animent au survol / toucher (flèche qui avance, le second
+   personnage qui rejoint le premier). Mêmes jetons que la planche 218, aucune nouvelle couleur ; coupé si le
+   téléphone demande de réduire les animations. */
+.d326-action { gap: 8px; }
+.d326-action .d326-fleche { transition: transform .2s cubic-bezier(.2,.8,.2,1); }
+.d326-action:hover .d326-fleche, .d326-action:focus-visible .d326-fleche, .d326-action:active .d326-fleche { transform: translateX(3px); }
+.d326-action .d326-deux-b { transition: transform .22s cubic-bezier(.2,.8,.2,1), opacity .22s ease; transform: translateX(2px); opacity: .7; }
+.d326-action:hover .d326-deux-b, .d326-action:focus-visible .d326-deux-b, .d326-action:active .d326-deux-b { transform: none; opacity: 1; }
+.d326 .d218-pilule, .d326 .d218-pilule-2 { width: 100%; }
+@media (prefers-reduced-motion: reduce) { .d326-action .d326-fleche, .d326-action .d326-deux-b { transition: none; } }

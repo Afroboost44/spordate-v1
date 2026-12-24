@@ -60,6 +60,7 @@ import { useEffect } from 'react';
 import { destinationApresPont, drapeauActif, EN_MODE_INTEGRE } from '@/lib/bridge/destination';
 import { cheminNextSur } from '@/lib/bridge/destinationNext';
 import { memoriserOrigine, viderPile } from '@/lib/bridge/retourOrigine';
+import { noterEntree } from '@/lib/duo259/entree326';
 
 /** La destination, décidée par une fonction PURE et éprouvée à part. */
 const DESTINATION = destinationApresPont({
@@ -189,6 +190,8 @@ export default function BridgeAutoLogin() {
     let annule = false;
     if (EN_MODE_INTEGRE) { memoriserOrigine(process.env.NEXT_PUBLIC_BASE_PATH || ''); viderPile(); } // 252 : nouvelle entrée
     garderOngletApresPrerendu(); // 327
+    // 326 — repère d'entrée « depuis l'espace » (aiguillage d'affichage seulement, voir lib/duo259/entree326).
+    if (EN_MODE_INTEGRE) noterEntree();
 
     const params = new URLSearchParams(window.location.search);
     const mode327 = params.get('pont327') === '1';

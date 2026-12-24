@@ -26,6 +26,8 @@ import { isStorageVideoUrl } from '@/lib/media/driveMigration';
 import { MenuPoints } from '@/components/design218/MenuPoints';
 import { Icone218 } from '@/components/design218/Icone218';
 import { ACTIONS_POINTS } from '@/lib/design218/navigation';
+import { entreeParEspace } from '@/lib/duo259/entree326';
+import ActivitesCoach326 from '@/components/duo259/ActivitesCoach326';
 
 interface ActivityCard {
   activityId: string;
@@ -817,6 +819,11 @@ export default function ActivitiesPage() {
   const { user } = useAuth();
   const { t } = useLanguage();
   const [activeBookings, setActiveBookings] = useState<Record<string, string>>({});
+  // 326 (GO du coach) — entrée par l'espace membre (repère + session d'espace vivante) : UNIQUEMENT les cours
+  // Afroboost du coach du membre (le serveur décide du coach). Entrée directe : les activités partenaires, comme avant.
+  // Lu APRÈS le montage (sessionStorage / localStorage), jamais pendant le rendu serveur.
+  const [mode326, setMode326] = useState<'attente' | 'coach' | 'partenaires'>('attente');
+  useEffect(() => { setMode326(entreeParEspace() ? 'coach' : 'partenaires'); }, []);
 
   useEffect(() => {
     if (!user || !db || !isFirebaseConfigured) {
@@ -852,6 +859,7 @@ export default function ActivitiesPage() {
   }, [user]);
 
   useEffect(() => {
+    if (mode326 !== 'partenaires') return; // 326 : depuis l'espace, aucune lecture des activités partenaires
     const load = async () => {
       if (!db || !isFirebaseConfigured) {
         setActivities(AFROBOOST_FALLBACK);
@@ -936,7 +944,7 @@ export default function ActivitiesPage() {
       setLoading(false);
     };
     load();
-  }, []);
+  }, [mode326]);
 
   // Group activities by partner
   // BUG #83 — Filtre par ville pour la barre de recherche en haut de page.
@@ -960,6 +968,9 @@ export default function ActivitiesPage() {
   }, {} as Record<string, ActivityCard[]>);
 
   const partnerNames = Object.keys(partnerGroups);
+
+  // 326 — depuis l'espace : la liste du coach, sans recherche ni lien partenaire (décision Q3).
+  if (mode326 === 'coach') return <ActivitesCoach326 />;
 
   return (
     <div className="d218 container mx-auto px-5 pt-7 pb-8 max-w-6xl">
@@ -1002,7 +1013,7 @@ export default function ActivitiesPage() {
         </div>
       </div>
 
-      {loading ? (
+      {loading || mode326 === 'attente' ? (
         <div className="flex items-center justify-center h-64">
           <Loader2 className="h-8 w-8 text-[color:var(--sv-gris)] animate-spin" />
         </div>
