@@ -17,7 +17,7 @@ import { CarteLieu259 } from '@/components/duo259/ReserverDuo';
 import { origineAfroboost } from '@/lib/design218/navigation';
 import { EN_MODE_INTEGRE } from '@/lib/bridge/destination';
 
-type Etat = 'chargement' | 'liste' | 'vide' | 'session' | 'erreur';
+type Etat = 'chargement' | 'liste' | 'vide' | 'session' | 'ferme' | 'erreur';
 
 /** PURE — l'adresse de l'espace du membre (code de SA session ; l'accès reste contrôlé par le site). */
 export function urlEspaceMembre(code: string | null | undefined, integre: boolean = EN_MODE_INTEGRE,
@@ -67,7 +67,8 @@ export default function ActivitesCoach326() {
       setEtat(c.cours.length ? 'liste' : 'vide');
     }).catch((e) => {
       if (!vivant) return;
-      setEtat(e instanceof Erreur259 && e.statut === 403 ? 'session' : 'erreur');
+      // 404 : les routes « Réserver pour deux » sont fermées sur le site (réglage DUO259_OUVERT) -> l'espace du membre, rien d'autre.
+      setEtat(e instanceof Erreur259 && e.statut === 403 ? 'session' : e instanceof Erreur259 && e.statut === 404 ? 'ferme' : 'erreur');
     });
     return () => { vivant = false; };
   }, [essai]);
@@ -86,19 +87,19 @@ export default function ActivitesCoach326() {
         </div>
       )}
 
-      {(etat === 'vide' || etat === 'session' || etat === 'erreur') && (
+      {(etat === 'vide' || etat === 'session' || etat === 'ferme' || etat === 'erreur') && (
         <div className="d218-carte d273-arrivee p-6 flex flex-col items-start gap-4" data-testid={`r326-${etat}`}>
           <span className="w-11 h-11 rounded-full border border-[color:var(--sv-filet-fort)] text-[color:var(--sv-violet)] flex items-center justify-center">
             <IconeCalendrier />
           </span>
           <p className="m-0 text-[15px] leading-relaxed text-[color:var(--sv-papier)]">
-            {etat === 'vide' ? t('r326_vide') : etat === 'session' ? t('r326_session') : t('r326_erreur')}
+            {etat === 'vide' ? t('r326_vide') : etat === 'session' ? t('r326_session') : etat === 'ferme' ? t('r326_ferme') : t('r326_erreur')}
           </p>
           {etat === 'erreur' ? (
             <button type="button" onClick={reessayer} className="d218-pilule-2" data-testid="r326-reessayer">{t('r326_reessayer')}</button>
           ) : (
             <a href={espace} className="d218-pilule d326-action no-underline" data-testid="r326-espace">
-              {etat === 'session' ? t('r326_rouvrir') : t('r326_retour_espace')}<IconeFleche />
+              {etat === 'session' ? t('r326_rouvrir') : etat === 'ferme' ? t('r326_reserver_espace') : t('r326_retour_espace')}<IconeFleche />
             </a>
           )}
         </div>
