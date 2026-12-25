@@ -127,6 +127,7 @@
     "test:design218:r339": "npx tsx tests/design218/r339-pied-photos.test.ts",
     "test:design218:r339b": "npx tsx tests/design218/r339b-retours-cowork.test.ts",
     "test:design218:r331": "npx tsx tests/design218/r331-affiches.test.ts",
+    "test:design218:r338": "npx tsx tests/design218/r338-logo-l1.test.ts",
     "test:design218:traductions": "npx tsx --tsconfig tsconfig.test.json tests/design218/traductions.test.ts",
     "test:bridge:profil-social": "npx tsx tests/bridge/profil-social.test.ts",
     "test:auth:service-account": "npx tsx tests/auth/service-account-parse.test.ts",

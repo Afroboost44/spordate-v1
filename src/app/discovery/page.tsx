@@ -4,8 +4,9 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { SqueletteCarte218 } from '@/components/design218/Squelette218';
-import { X, Heart, MapPin, Undo2, Zap, Lock, CheckCircle, RefreshCcw, Handshake, Share2, CreditCard, Check, Ticket, Loader2, Building2, Navigation, Clock, Users, Calendar, MessageCircle, Send, ChevronRight, Download, Gift, BadgeCheck, Info } from 'lucide-react';
+import { X, MapPin, Undo2, Zap, Lock, CheckCircle, RefreshCcw, Handshake, Share2, CreditCard, Check, Ticket, Loader2, Building2, Navigation, Clock, Users, Calendar, MessageCircle, Send, ChevronRight, Download, Gift, BadgeCheck, Info } from 'lucide-react';
 import { SpordateurLogo } from '@/components/SpordateurLogo';
+import { LogoL1 } from '@/components/LogoL1';
 import { Icone218 } from '@/components/design218/Icone218';
 import { DropdownMenu as Menu257, DropdownMenuContent as MenuContenu257, DropdownMenuItem as MenuLigne257, DropdownMenuTrigger as MenuBouton257 } from '@/components/ui/dropdown-menu';
 // Using regular img tags instead of next/image for external URLs reliability
@@ -2096,7 +2097,7 @@ END:VCALENDAR`;
           data-testid="discovery-aucun-profil"
         >
           <div className="w-14 h-14 rounded-full border border-[color:var(--sv-filet-fort)] flex items-center justify-center mb-4">
-            <Heart className="h-6 w-6 text-[color:var(--sv-gris)]" aria-hidden="true" />
+            <LogoL1 className="h-6 w-6 text-[color:var(--sv-gris)]" />{/* 338 : le logo L1 (Cowork le montre au coach) */}
           </div>
           <h2 className="d218-titre-2 break-words">
             {t('discovery_empty_title')}

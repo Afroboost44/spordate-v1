@@ -29,7 +29,7 @@ if (existsSync(SITE)) {
   const svg = execSync('git -C ' + SITE + ' show 2b2ecc38:frontend/src/components/SvgIcon.js', { encoding: 'utf8' });
   const trace = (n: string) => { const i = svg.indexOf(`  ${n}: (`); return svg.slice(i, svg.indexOf('),', i)).match(/d="[^"]+"|points="[^"]+"/g) || []; };
   const ici = (id: string) => { const i = barre.indexOf(`  ${id}: `); return barre.slice(i, barre.indexOf('\n', i)).match(/d="[^"]+"|points="[^"]+"/g) || []; };
-  const paires: [string, string][] = [['accueil', 'home'], ['chat', 'messageCircle'], ['live', 'headphones'], ['rencontre', 'heart']];
+  const paires: [string, string][] = [['accueil', 'home'], ['chat', 'messageCircle'], ['live', 'headphones']];   // 338 : SporDate = logo L1 (r338-logo-l1)
   const ecarts = paires.filter(([a, b]) => JSON.stringify(ici(a)) !== JSON.stringify(trace(b)));
   v('8c tracés IDENTIQUES à ceux de la barre du site (tête 2b2ecc38)', ecarts.length === 0, ecarts);
 }

@@ -24,14 +24,14 @@ import { EN_MODE_INTEGRE } from '@/lib/bridge/destination';
 import { useAuth } from '@/context/AuthContext';
 import { ongletsBarre, codeEspaceDepuis, CLE_ESPACE_SITE } from '@/lib/design218/navigation';
 import type { ReactElement } from 'react';
+import { LogoL1 } from '@/components/LogoL1';
 
 // 260 — les MÊMES icônes que la barre de l'espace du site (SvgIcon d'Afroboost : home, messageCircle,
-// headphones, heart ; trait 2, 22 px), pour qu'on ne voie aucune différence en passant de l'un à l'autre.
+// headphones ; trait 2, 22 px) ; SporDate = le logo L1 (338), pour qu'on ne voie aucune différence en passant de l'un à l'autre.
 const ICONES_SITE: Record<string, ReactElement> = {
   accueil: <><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><polyline points="9 22 9 12 15 12 15 22" /></>,
   chat: <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />,
   live: <><path d="M3 18v-6a9 9 0 0 1 18 0v6" /><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z" /><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" /></>,
-  rencontre: <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />,
 };
 import { useLanguage } from '@/context/LanguageContext';
 
@@ -62,8 +62,11 @@ export default function BottomNav() {
           const courant = o.id === (surChat ? 'chat' : 'rencontre');
           const contenu = (
             <>
-              <svg viewBox="0 0 24 24" width={22} height={22} aria-hidden="true" focusable="false" fill="none"
-                stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">{ICONES_SITE[o.id]}</svg>
+              {o.id === 'rencontre'
+                // 338 — SporDate = le logo L1 (vide au repos, plein quand on est dans SporDate), comme dans l'espace.
+                ? <LogoL1 taille={22} contour={!courant} />
+                : <svg viewBox="0 0 24 24" width={22} height={22} aria-hidden="true" focusable="false" fill="none"
+                    stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">{ICONES_SITE[o.id]}</svg>}
               <span className="d218-barre-libelle">{t(o.cle)}</span>
             </>
           );
