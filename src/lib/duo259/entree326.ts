@@ -34,7 +34,7 @@ export function decisionEntree(search: string, chemin: string, basePath = ''): D
   const q = next.indexOf('?');
   if (q >= 0 && repereDans(next.slice(q + 1).split('#')[0])) return 'espace';
   // 327 — page préparée par l'espace membre (`/discovery?pont327=1`, voir BridgeAutoLogin) : seule l'espace la demande.
-  if (p.get('pont327') === '1') return 'espace';
+  if (p.has('pont327')) return 'espace'; // toute valeur (1, ou 2 pour le passage du 330)
   // Arrivée par le pont (jeton `t`) SANS repère : une entrée qui ne vient pas de l'espace.
   if (p.get('t')) return 'effacer';
   // Accueil de SporDate chargé sans repère (adresse tapée) : entrée directe.
