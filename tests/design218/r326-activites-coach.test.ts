@@ -47,7 +47,7 @@ v('D3 aucune lecture Firestore des partenaires en mode coach', /if \(mode326 !==
 v('D4 la liste vient de chargerCatalogue (/api/duo259/cours, coach décidé par le serveur)', coach.includes('chargerCatalogue()') && espace.includes("appeler<Catalogue259>('/cours', {})"));
 v('D5 le navigateur n’envoie AUCUN coach (corps : code + slug de la session seulement)', !/coach/i.test(espace.slice(espace.indexOf('async function appeler'), espace.indexOf('export async function chargerCatalogue'))));
 v('D6 aucun lien partenaire depuis l’espace (Q3)', !/\/activities|partner|partenaire/i.test(coach.replace(/\/\*[\s\S]*?\*\//g, '')));
-v('D7 « Réserver pour deux » -> /reserver?cours=', coach.includes('href={`/reserver?cours=${encodeURIComponent(c.course_id)}`}'));
+v('D7 « Réserver pour deux » -> /reserver?cours=… (339 : &pour=deux)', coach.includes('href={`/reserver?cours=${encodeURIComponent(c.course_id)}&pour=deux`}'));
 v('D8 aucune couleur codée en dur (jetons var(--sv-*) seulement)', !/#[0-9a-fA-F]{3,8}\b/.test(coach));
 v('D9 icônes en SVG, aucun emoji', /<svg/.test(coach) && !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(coach));
 v('D10 aucun prix calculé, aucun paiement ouvert ici', !/ouvrirPaiement|prix_place|montant\(/.test(coach));

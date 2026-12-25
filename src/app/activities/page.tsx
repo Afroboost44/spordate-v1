@@ -14,6 +14,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import BackButton from '@/components/BackButton';
 import { CheckCircle } from 'lucide-react';
 import { getMediaItems } from '@/lib/activities/media';
+import { PHOTOS_DEFAUT_335, CREDIT_DEFAUT_335 } from '@/lib/duo259/media335';
 import { getVideoThumbnailChain, getVideoEmbedUrl } from '@/lib/activities/mediaParser';
 import type { MediaItem, Session } from '@/types/firestore';
 import { getBookingPriceCHF } from '@/lib/booking/price';
@@ -50,22 +51,17 @@ interface ActivityCard {
   scheduledAt?: any;
 }
 
-// Données Afroboost en dur (fallback si Firestore pas configuré ou vide)
-const AFROBOOST_FALLBACK: ActivityCard[] = [
-  {
-    activityId: 'afroboost-1',
-    title: 'Afroboost — Cours collectif',
-    description: 'Danse afro & cardio intense. Énergie pure, bonne humeur garantie.',
-    sport: 'Afroboost',
-    price: 25,
-    duration: 60,
-    schedule: 'Mar 19h · Jeu 19h · Sam 10h',
-    imageUrl: 'https://picsum.photos/seed/afroboost-class/800/600',
-    city: 'Genève',
-    partnerName: 'Afroboost Genève',
-    partnerId: 'afroboost',
-  },
-];
+// 339 — plus AUCUNE activité inventée (l'ancien « Afroboost — Cours collectif », 25 CHF, Genève, image picsum) :
+// sans Firestore, vide ou en erreur, la liste est VIDE et un message court le dit. Jamais une donnée fictive à un membre.
+const AUCUNE_ACTIVITE: ActivityCard[] = [];
+
+/** 339 — photo locale (Lucas Vuitel, servie par SporDate) d'une activité sans média, stable pour une activité donnée.
+ *  Remplace les images aléatoires d'Internet (picsum). */
+function photoLocale339(cle: string): string {
+  let h = 0;
+  for (const ch of String(cle || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return `${process.env.NEXT_PUBLIC_BASE_PATH || ''}${PHOTOS_DEFAUT_335[h % PHOTOS_DEFAUT_335.length]}`;
+}
 
 /**
  * Phase 9.5 c6 — Video iframe autoplay+loop+mute toggle + IntersectionObserver perf.
@@ -436,7 +432,7 @@ function CardMediaSlide({ item, fallbackSeed }: { item: MediaItem; fallbackSeed:
   // la détection swipe embla. Cohérent avec <video pointer-events-none>.
   return (
     <img
-      src={item.url || `https://picsum.photos/seed/${fallbackSeed}/800/600`}
+      src={item.url || photoLocale339(fallbackSeed)}
       alt=""
       draggable={false}
       className="absolute inset-0 w-full h-full object-cover transition-opacity duration-300 pointer-events-none select-none"
@@ -496,7 +492,7 @@ function ActivityCardComponent({
     el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' });
   };
   // Phase 9.5 c5 — unified media items via getMediaItems (rich type — image+video).
-  // Fallback : seed picsum si zéro media.
+  // 339 — zéro média : photo locale Lucas Vuitel (avec son crédit), jamais une image d'Internet.
   const mediaItems = getMediaItems({
     mediaUrls: activity.mediaUrls,
     images: activity.images,
@@ -504,11 +500,12 @@ function ActivityCardComponent({
   const items: MediaItem[] = mediaItems.length > 0
     ? mediaItems
     : [{
-        url: activity.imageUrl || `https://picsum.photos/seed/${activity.sport}/800/600`,
+        url: activity.imageUrl || photoLocale339(activity.activityId),
         type: 'image',
         source: 'url',
       }];
   const hasMultiple = items.length > 1;
+  const photoDefaut339 = mediaItems.length === 0 && !activity.imageUrl;
 
   // CSS scroll-snap : currentSlide synchronisé via onScroll (cf. handleCarouselScroll).
 
@@ -531,7 +528,7 @@ function ActivityCardComponent({
       <div className="block">
         <div
           className="relative h-56 w-full group"
-          style={{ touchAction: 'pan-y pinch-zoom' }}
+          style={{ touchAction: 'pan-y pinch-zoom', background: 'var(--sv-encre)' }}
         >
           <BackButton fallbackUrl="/" />
           {/* BUG #23 — shadcn Carousel (embla) : swipe touch natif mobile + drag
@@ -569,6 +566,7 @@ function ActivityCardComponent({
             ))}
           </div>
           <div className="absolute inset-0 bg-black/40 pointer-events-none" />
+          {photoDefaut339 && <span className="d335-credit pointer-events-none" data-testid="r339-credit">{CREDIT_DEFAUT_335}</span>}
           <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-sm text-white text-xs px-3 py-1 rounded-full">
             {activity.duration || 60} min
           </div>
@@ -862,7 +860,7 @@ export default function ActivitiesPage() {
     if (mode326 !== 'partenaires') return; // 326 : depuis l'espace, aucune lecture des activités partenaires
     const load = async () => {
       if (!db || !isFirebaseConfigured) {
-        setActivities(AFROBOOST_FALLBACK);
+        setActivities(AUCUNE_ACTIVITE);
         setLoading(false);
         return;
       }
@@ -910,7 +908,7 @@ export default function ActivitiesPage() {
             scheduledAt: raw.scheduledAt ?? null,
           } as ActivityCard;
         });
-        setActivities(data.length > 0 ? data : AFROBOOST_FALLBACK);
+        setActivities(data.length > 0 ? data : AUCUNE_ACTIVITE);
 
         // Phase 9.5 c30 BUG GG — charge les sessions futures pour mapper
         // activityId → nextSessionId. Une seule query ordonnée par startAt asc :
@@ -939,7 +937,7 @@ export default function ActivitiesPage() {
         }
       } catch (err) {
         console.error('[Activities] Error loading:', err);
-        setActivities(AFROBOOST_FALLBACK);
+        setActivities(AUCUNE_ACTIVITE);
       }
       setLoading(false);
     };
@@ -1019,6 +1017,10 @@ export default function ActivitiesPage() {
         </div>
       ) : (
         <div className="space-y-12">
+          {/* 339 — aucune activité : un message court, jamais une activité inventée. */}
+          {partnerNames.length === 0 && (
+            <p className="d218-petit text-center py-10" data-testid="r339-aucune-activite">{t('r339_aucune_activite')}</p>
+          )}
           {partnerNames.map((partnerName) => {
             const partnerActivities = partnerGroups[partnerName];
             const city = partnerActivities[0]?.city;

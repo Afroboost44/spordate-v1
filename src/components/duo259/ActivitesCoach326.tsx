@@ -20,6 +20,7 @@ import { ACTIONS_POINTS } from '@/lib/design218/navigation';
 import { urlEspaceMembre } from '@/lib/duo259/entree326';
 import { MenuPoints } from '@/components/design218/MenuPoints';
 import { adresseSure, mediaCours335, type Media335 } from '@/lib/duo259/media335';
+import { rythme339 } from '@/lib/duo259/horaire339';
 
 type Etat = 'chargement' | 'liste' | 'vide' | 'session' | 'ferme' | 'erreur';
 
@@ -160,6 +161,7 @@ export default function ActivitesCoach326() {
           <ul className="d335-grille m-0 p-0 list-none" data-testid="r326-liste">
             {catalogue.cours.map((c, i) => {
               const premiere = c.dates[0];
+              const rythme = rythme339(c.dates);
               const autres = Math.max(0, c.dates.length - 1);
               const lieu = [c.lieu.nom, c.lieu.ville].filter(Boolean).join(' · ') || c.lieu.adresse;
               const carte = adresseSure(lienGps(c.lieu.gps));   // https seulement (Google ou Apple Plans selon l'appareil)
@@ -169,7 +171,12 @@ export default function ActivitesCoach326() {
                   <MediaOffre335 m={mediaCours335(c, base, i)} reduit={reduit} />
                   <div className="d335-corps">
                     <h2 className="d335-nom">{c.nom}</h2>
-                    {c.duree ? <div className="d218-petit">{c.duree}</div> : null}
+                    {/* 339 — deux cours du même nom se distinguent d'un coup d'œil : leur rythme (vraies dates) sous le titre. */}
+                    {(rythme || c.duree) ? (
+                      <div className="d218-petit" data-testid="r339-rythme">
+                        {[rythme ? (rythme.type === 'hebdo' ? `${t(`r339_chaque_${rythme.jour}`)} · ${rythme.heure}` : rythme.libelle) : '', c.duree].filter(Boolean).join(' · ')}
+                      </div>
+                    ) : null}
                     {lieu && (carte ? (
                       <a href={carte} target="_blank" rel="noopener noreferrer" className="d335-lieu no-underline" data-testid="r335-lieu">
                         <IconeLieu /><span>{lieu}</span>
@@ -189,7 +196,7 @@ export default function ActivitesCoach326() {
                       <a href={espace} className="d335-reserver d326-action no-underline" data-testid="r326-reserver">
                         {t('r326_reserver')}
                       </a>
-                      <Link href={`/reserver?cours=${encodeURIComponent(c.course_id)}`} className="d335-deux d326-action no-underline"
+                      <Link href={`/reserver?cours=${encodeURIComponent(c.course_id)}&pour=deux`} className="d335-deux d326-action no-underline"
                         data-testid="r326-pour-deux">
                         {t('r326_pour_deux')}
                       </Link>

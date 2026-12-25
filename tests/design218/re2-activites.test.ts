@@ -22,7 +22,7 @@ v('A8 « Voir ma réservation » en pilule papier', /className="d218-pilule w-fu
 v('A9 le bouton Réserver accepte le style du nouveau design sans rose au survol', /className=\{`font-semibold text-sm px-4 \$\{/.test(RB) && /\$\{className \?\? ''\}/.test(RB));
 v('A10 aucun émoji', !/\p{Extended_Pictographic}/u.test(S));
 
-v('B1 chargement des activités + repli', /AFROBOOST_FALLBACK/.test(PAGE) && /setActivities\(data\.length > 0 \? data : AFROBOOST_FALLBACK\)/.test(PAGE));
+v('B1 chargement des activités ; 339 : repli VIDE (jamais d\'activité inventée)', /AUCUNE_ACTIVITE: ActivityCard\[\] = \[\]/.test(S) && /setActivities\(data\.length > 0 \? data : AUCUNE_ACTIVITE\)/.test(PAGE));
 v('B2 prochaine séance par activité', /setNextSessionByActivity\(map\)/.test(PAGE));
 v('B3 recherche par ville + effacer', /setCitySearch\(e\.target\.value\)/.test(PAGE) && /onClick=\{\(\) => setCitySearch\(''\)\}/.test(PAGE));
 v('B4 groupement par partenaire (nom, ville, nombre)', /partnerGroups/.test(PAGE) && /activité\{partnerActivities\.length > 1 \? 's' : ''\}/.test(PAGE));

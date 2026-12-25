@@ -126,6 +126,9 @@ export default function ReserverDuo() {
   const annule = params.get('annule') === '1';
   const prenomMatch = (params.get('avec') || '').slice(0, 40);
   const coursParam = params.get('cours') || '';
+  // 339 — « Réserver pour deux » d'une carte d'Activités : le cours et sa 1re date sont déjà choisis -> étape 2,
+  // « Avec quelqu'un » déjà coché (jamais « Seul(e) ») ; « Retour » ramène au choix de la date.
+  const pourDeux = params.get('pour') === 'deux';
   const filtreCours = useMemo(() => coursParam.split(',').filter(Boolean), [coursParam]);
 
   const [etat, setEtat] = useState<'chargement' | 'hors_espace' | 'vide' | 'erreur' | 'assistant' | 'attente' | 'reserve'>('chargement');
@@ -133,7 +136,7 @@ export default function ReserverDuo() {
   const [etape, setEtape] = useState<1 | 2 | 3>(1);
   const [coursId, setCoursId] = useState('');
   const [occ, setOcc] = useState('');
-  const [avec, setAvec] = useState<Avec>(prenomMatch ? 'match' : 'seul');
+  const [avec, setAvec] = useState<Avec>(prenomMatch ? 'match' : pourDeux ? 'invite' : 'seul');
   const [prenom, setPrenom] = useState('');
   const [methode, setMethode] = useState<Methode259>('carte');
   const [envoi, setEnvoi] = useState(false);
@@ -170,6 +173,7 @@ export default function ReserverDuo() {
       if (!cours.length) { setEtat('vide'); return; }
       setCoursId(cours[0].course_id);
       setOcc(cours[0].dates[0]?.occ || '');
+      if (pourDeux && filtreCours.length === 1 && cours[0].dates[0]) setEtape(2);
       setEtat('assistant');
     }).catch((e) => {
       if (!vivant) return;
@@ -177,7 +181,7 @@ export default function ReserverDuo() {
       setMessage(tRef.current('r259_erreur'));
     });
     return () => { vivant = false; };
-  }, [achatRetour, annule, attendreConfirmation, filtreCours]);
+  }, [achatRetour, annule, attendreConfirmation, filtreCours, pourDeux]);
 
   const cours = catalogue?.cours.find((c) => c.course_id === coursId) || null;
   const places = avec === 'seul' ? 1 : 2;
