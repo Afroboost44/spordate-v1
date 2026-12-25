@@ -15,8 +15,11 @@ function adresseSure(u: unknown): string | null {
   } catch { return null; }
 }
 
-/** Le logo source importé (PNG/SVG transparent), sinon le 512 généré. null si rien d'importé. */
+/**
+ * La silhouette monochrome générée (blanche, fond TRANSPARENT : sert de masque), sinon le logo source importé.
+ * Jamais les variantes à fond noir incrusté (icon512…) : elles donneraient un carré plein. null si rien d'importé.
+ */
 export function adresseLogoPublique(brand: BrandLogos | null | undefined): string | null {
   if (!brand || typeof brand !== 'object') return null;
-  return adresseSure(brand.sourceUrl) || adresseSure(brand.icon512Url);
+  return adresseSure(brand.monochrome512Url) || adresseSure(brand.sourceUrl);
 }

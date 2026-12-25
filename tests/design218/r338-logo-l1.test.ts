@@ -21,23 +21,26 @@ v('LogoL1 : deux lames, la seconde tournée d\'un demi-tour, currentColor', /DEM
 
 const nav = src('src/components/layout/bottom-nav.tsx');
 v('barre : plus de cœur pour SporDate', !nav.includes(COEUR));
-v('barre : L1 vide au repos, plein quand on est dans SporDate', /<LogoL1 taille=\{22\} contour=\{!courant\} \/>/.test(nav));
+v('barre : logo du réglage sinon L1, vide au repos, plein quand on est dans SporDate', /<LogoSporDate taille=\{22\} contour=\{!courant\} \/>/.test(nav));
 const sec = src('src/components/SpordateurLogo.tsx');
 v('logo de secours : L1 (rien d\'importé)', /return <LogoL1 className=\{className\} ariaLabel=\{ariaLabel\} \/>/.test(sec) && !/strokeWidth="3"/.test(sec));
 v('logo importé : toujours prioritaire (useBrandLogos)', /getBestLogoUrl\(brand\)/.test(sec) && /if \(imageUrl\)/.test(sec));
 const dec = src('src/app/discovery/page.tsx');
-v('Découverte vide : L1', /data-testid="discovery-aucun-profil"[\s\S]{0,400}<LogoL1 className="h-6 w-6/.test(dec) && !/<Heart\b/.test(dec));
+v('Découverte vide : L1', /data-testid="discovery-aucun-profil"[\s\S]{0,400}<LogoSporDate className="h-6 w-6/.test(dec) && !/<Heart\b/.test(dec));
 v('« j\'aime » inchangés : bouton Like et notification match', /<Heart className="h-7 w-7 text-white fill-white" \/>/.test(src('src/components/ProfileActions.tsx'))
   && /case 'match':\s*\n\s*return <Heart/.test(src('src/components/notifications/NotificationsList.tsx')));
 
 // GET /api/marque : seule l'adresse sort.
 v('marque : rien d\'importé -> null', adresseLogoPublique(null) === null && adresseLogoPublique({}) === null);
-v('marque : source importée -> son adresse', adresseLogoPublique({ sourceUrl: FB, icon512Url: FB + 'x' }) === FB);
-v('marque : sans source -> le 512', adresseLogoPublique({ icon512Url: FB }) === FB);
+v('marque : silhouette monochrome (fond transparent) d\'abord', adresseLogoPublique({ sourceUrl: FB + 's', monochrome512Url: FB }) === FB);
+v('marque : sinon la source importée', adresseLogoPublique({ sourceUrl: FB, icon512Url: FB + 'x' }) === FB);
+v('marque : jamais les variantes à fond noir (icon512 seul -> null)', adresseLogoPublique({ icon512Url: FB, icon192Url: FB }) === null);
 v('marque : autre hôte refusé', adresseLogoPublique({ sourceUrl: 'https://evil.example/x.png' }) === null);
 v('marque : http refusé', adresseLogoPublique({ sourceUrl: FB.replace('https', 'http') }) === null);
 v('marque : javascript: et texte libre refusés', adresseLogoPublique({ sourceUrl: 'javascript:alert(1)' }) === null && adresseLogoPublique({ sourceUrl: 'pas une adresse' }) === null);
 v('marque : type inattendu refusé', adresseLogoPublique({ sourceUrl: 42 as unknown as string }) === null);
+v('LogoSporDate : suit useBrandLogos + même règle d\'adresse ; sinon L1 ; contour par érosion du masque',
+  /useBrandLogos\(\)/.test(logo) && /adresseLogoPublique\(brand\)/.test(logo) && /if \(!adresse\) return <LogoL1/.test(logo) && /feMorphology[^>]*erode/.test(logo) && /maskType: 'alpha'/.test(logo));
 const route = src('src/app/api/marque/route.ts');
 v('route : GET seul, réponse { logo } uniquement, jamais de 500', /export async function GET\(\)/.test(route) && !/export async function (POST|PUT|PATCH|DELETE)/.test(route)
   && /NextResponse\.json\(\{ logo \}/.test(route) && /catch \{ logo = null; \}/.test(route));

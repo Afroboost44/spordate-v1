@@ -24,7 +24,7 @@ import { EN_MODE_INTEGRE } from '@/lib/bridge/destination';
 import { useAuth } from '@/context/AuthContext';
 import { ongletsBarre, codeEspaceDepuis, CLE_ESPACE_SITE } from '@/lib/design218/navigation';
 import type { ReactElement } from 'react';
-import { LogoL1 } from '@/components/LogoL1';
+import { LogoSporDate } from '@/components/LogoL1';
 
 // 260 — les MÊMES icônes que la barre de l'espace du site (SvgIcon d'Afroboost : home, messageCircle,
 // headphones ; trait 2, 22 px) ; SporDate = le logo L1 (338), pour qu'on ne voie aucune différence en passant de l'un à l'autre.
@@ -63,8 +63,8 @@ export default function BottomNav() {
           const contenu = (
             <>
               {o.id === 'rencontre'
-                // 338 — SporDate = le logo L1 (vide au repos, plein quand on est dans SporDate), comme dans l'espace.
-                ? <LogoL1 taille={22} contour={!courant} />
+                // 338 — SporDate = le logo du réglage « Logos du site », sinon L1 (vide au repos, plein dans SporDate), comme dans l'espace.
+                ? <LogoSporDate taille={22} contour={!courant} />
                 : <svg viewBox="0 0 24 24" width={22} height={22} aria-hidden="true" focusable="false" fill="none"
                     stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">{ICONES_SITE[o.id]}</svg>}
               <span className="d218-barre-libelle">{t(o.cle)}</span>
