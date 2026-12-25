@@ -334,3 +334,33 @@ video[controlslist*="nofullscreen"]::-webkit-media-controls-overflow-menu-button
 .d326-action:hover .d326-deux-b, .d326-action:focus-visible .d326-deux-b, .d326-action:active .d326-deux-b { transform: none; opacity: 1; }
 .d326 .d218-pilule, .d326 .d218-pilule-2 { width: 100%; }
 @media (prefers-reduced-motion: reduce) { .d326-action .d326-fleche, .d326-action .d326-deux-b { transition: none; } }
+
+/* 331 — affiches SporDate dans Découverte (maquette validée le 25/12). AUCUNE nouvelle couleur : jetons d218 seulement.
+   La photo passe en noir et blanc, teintée du violet de la charte (multiply), sous un voile d'encre pour lire le texte. */
+.d331-photo { filter: grayscale(1) contrast(1.08) brightness(.82); }
+.d331-teinte { background: var(--sv-violet); mix-blend-mode: multiply; opacity: .55; }
+.d331-voile { background: linear-gradient(to top, var(--sv-encre) 8%, color-mix(in srgb, var(--sv-encre) 78%, transparent) 38%, color-mix(in srgb, var(--sv-encre) 5%, transparent) 70%, color-mix(in srgb, var(--sv-encre) 35%, transparent) 100%); }
+.d331-carte:focus-visible, .d331-action:focus-visible { outline: 2px solid var(--sv-violet); outline-offset: 2px; }
+.d331-action { transition: transform .15s cubic-bezier(.16, 1, .3, 1), opacity .15s; }
+.d331-action:hover { opacity: .92; } .d331-action:active { transform: scale(.98); }
+.d331-fleche { display: inline-flex; transition: transform .25s cubic-bezier(.16, 1, .3, 1); }
+.d331-action:hover .d331-fleche, .d331-action:focus-visible .d331-fleche { transform: translateX(3px); }
+.d331-point { width: 6px; height: 6px; border-radius: 3px; background: var(--sv-trait); transition: width .35s cubic-bezier(.16, 1, .3, 1), background-color .35s; }
+.d331-point-on { width: 18px; background: var(--sv-violet); }
+.d331-invite { display: inline-flex; animation: d331-invite 1.8s cubic-bezier(.16, 1, .3, 1) infinite; }
+@keyframes d331-invite { 0%, 55%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } }
+/* Le moment unique : à l'arrivée de l'affiche du dessus. */
+.d331-arrivee > * { animation: d331-monte .6s cubic-bezier(.16, 1, .3, 1) both; }
+.d331-arrivee > :nth-child(2) { animation-delay: .05s; } .d331-arrivee > :nth-child(3) { animation-delay: .1s; } .d331-arrivee > :nth-child(4) { animation-delay: .15s; }
+@keyframes d331-monte { from { opacity: .001; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.d331-arrivee .d331-coeur { transform-origin: center; transform-box: fill-box; animation: d331-bat 2.4s ease-in-out .35s 2; }
+@keyframes d331-bat { 0%, 100% { transform: scale(1); } 14% { transform: scale(1.18); } 28% { transform: scale(1); } 42% { transform: scale(1.1); } 70% { transform: scale(1); } }
+.d331-arrivee .d331-deux-b { animation: d331-rejoint .9s cubic-bezier(.16, 1, .3, 1) .35s both; }
+@keyframes d331-rejoint { from { transform: translateX(5px); opacity: 0; } to { transform: none; opacity: 1; } }
+.d331-coche { stroke-dasharray: 14; stroke-dashoffset: 0; }
+.d331-arrivee .d331-coche { animation: d331-trace .7s cubic-bezier(.16, 1, .3, 1) .45s both; }
+@keyframes d331-trace { from { stroke-dashoffset: 14; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .d331-arrivee > *, .d331-arrivee .d331-coeur, .d331-arrivee .d331-deux-b, .d331-arrivee .d331-coche, .d331-invite { animation: none !important; }
+  .d331-action, .d331-fleche, .d331-point { transition: none !important; }
+}

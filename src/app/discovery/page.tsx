@@ -115,6 +115,7 @@ import { enEspaceMembre, duoDisponible } from '@/lib/duo259/espace';
 // de la carte : gauche = Je passe, droite = J'aime, mêmes fonctions que les boutons ✕ / ♥.
 import Pastilles273 from '@/components/discovery/Pastilles273';
 import FinDesProfils273 from '@/components/discovery/FinDesProfils273';
+import Affiches331, { useAffiches331 } from '@/components/discovery/Affiches331';
 import { useGlisserCarte273 } from '@/lib/discovery/useGlisserCarte273';
 import { styleCarte, intensiteBouton } from '@/lib/discovery/glisser273';
 import { performShare } from '@/lib/share/shareHelper';
@@ -1729,6 +1730,9 @@ END:VCALENDAR`;
       : undefined;
   /** Fin de pile : la carte reste, le bandeau s'affiche, les actions se ferment. */
   const finDePile = vueDiscovery.showEndBanner;
+  // 331 — affiches SporDate : après les vrais profils (fin de pile), ou seules quand il n'y a personne.
+  const affiches331 = useAffiches331();
+  const affiches331Visibles = !affiches331.finies && (finDePile || (!currentProfile && !loadingProfiles && !repliEnCours));
   // 273 lot 4 — « Élargir ma recherche » : seulement si un filtre a réellement retiré des profils.
   const actionElargir = actionElargir273(exclus273, pastille273);
   const elargir273 = actionElargir === 'tout'
@@ -1861,12 +1865,12 @@ END:VCALENDAR`;
   }, [realActivities, elementsAfroboost, boostedPartnerIds, boostedActivityIds]);
 
   return (
-    <div className={`d218 ${currentProfile && !finDePile ? '' : 'min-h-[calc(100vh-4rem)]'}`} data-testid="discovery-d218">
+    <div className={`d218 ${(currentProfile && !finDePile) || affiches331Visibles ? '' : 'min-h-[calc(100vh-4rem)]'}`} data-testid="discovery-d218">
       {/* 241 — nouveau design 218 : titre de page (Newsreader) + « Où pratiquer ? » en pilule
           secondaire. BUG #10 — le bouton ouvre toujours le modal des activités boostées par ville.
           257 — avec une carte à l'écran, la maquette n'a pas cette ligne : le titre est dans
           l'en-tête (« Rencontre ») et « Où pratiquer ? » passe dans le « ⋯ » de la carte. */}
-      {!currentProfile && <div className="max-w-6xl mx-auto px-4 md:px-6 pt-4 pb-2 flex items-center justify-between gap-3">
+      {!currentProfile && !affiches331Visibles && <div className="max-w-6xl mx-auto px-4 md:px-6 pt-4 pb-2 flex items-center justify-between gap-3">
         <h1 className="d218-titre-2 truncate">{t('d218_decouverte_titre')}</h1>
         <button
           onClick={() => setShowWherePracticeModal(true)}
@@ -2054,6 +2058,8 @@ END:VCALENDAR`;
             </button>
           </div>
         </div>
+      ) : affiches331Visibles ? (
+        <Affiches331 t={t} seules={!finDePile} espaceMembre={espaceMembre259} onFini={affiches331.finir} />
       ) : finDePile ? (
         /* 273 lot 2 — MAQUETTE R8 « Fin des profils » (validée par le coach le 23/12). Elle remplace
            la dernière carte grisée : aucun ✕ / ♥ rouvert sur un profil déjà consommé, seulement
