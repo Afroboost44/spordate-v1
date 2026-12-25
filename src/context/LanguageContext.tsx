@@ -456,7 +456,7 @@ const defaultTranslations: any = {
     footer_studios: "Studios partenaires",
     footer_terms: "Conditions",
     footer_cookies: "Cookies",
-    footer_copyright: "© 2026 Spordateur. Tous droits réservés.",
+    footer_copyright: "© 2026 SporDate. Tous droits réservés.",
     // Fix #159 — i18n sprint 8 écrans user-facing
     // Preferences
     preferences_title: "Préférences",
@@ -2475,7 +2475,7 @@ invited_banner_title: "Invitation acceptée 🎉",
     footer_studios: "Partner studios",
     footer_terms: "Terms",
     footer_cookies: "Cookies",
-    footer_copyright: "© 2026 Spordateur. All rights reserved.",
+    footer_copyright: "© 2026 SporDate. All rights reserved.",
     // Fix #159
     preferences_title: "Preferences",
     preferences_age_range: "Age range",
@@ -4479,7 +4479,7 @@ invited_banner_title: "Invitation accepted 🎉",
     footer_studios: "Partner-Studios",
     footer_terms: "Bedingungen",
     footer_cookies: "Cookies",
-    footer_copyright: "© 2026 Spordateur. Alle Rechte vorbehalten.",
+    footer_copyright: "© 2026 SporDate. Alle Rechte vorbehalten.",
     // Fix #159
     preferences_title: "Einstellungen",
     preferences_age_range: "Altersgruppe",

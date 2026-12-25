@@ -38,7 +38,9 @@ export function photoAffiche331(id: Affiche331['id'], base = '', source?: Source
 export function cheminAffiche331(cible: Cible, espaceMembre: boolean): string {
   if (cible === 'profil') return '/profile';
   if (cible === 'partage') return '/share';
-  // 336 — « Réserver pour deux » : la page existante du lot 259 dans l'espace ; hors espace, les activités (comme « Réserver un cours »).
+  // 339 — « Réserver un cours » (affiche 3) : TOUJOURS les activités (/rencontre/activities, basePath ajouté par Next).
+  if (cible === 'reserver') return '/activities';
+  // 336 — « Réserver pour deux » : la page existante du lot 259 dans l'espace ; hors espace, les activités.
   return espaceMembre ? '/reserver' : '/activities';
 }
 

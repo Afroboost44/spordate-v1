@@ -150,7 +150,7 @@ export default function ActivitesCoach326() {
               return (
                 <li key={c.course_id} className="d335-offre d273-arrivee"
                   style={{ animationDelay: `${Math.min(i, 6) * 60}ms` }} data-testid="r326-cours">
-                  <MediaOffre335 m={mediaCours335(c, base)} reduit={reduit} />
+                  <MediaOffre335 m={mediaCours335(c, base, i)} reduit={reduit} />
                   <div className="d335-corps">
                     <h2 className="d335-nom">{c.nom}</h2>
                     {c.duree ? <div className="d218-petit">{c.duree}</div> : null}

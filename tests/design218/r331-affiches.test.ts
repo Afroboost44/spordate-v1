@@ -19,7 +19,7 @@ const bloc331 = css.slice(css.indexOf('/* 331 —'));
 v('A1 trois affiches ; 336 : « Viens à deux » EN PREMIER', AFFICHES_331.map((a) => a.id).join(',') === 'deux,danse,cours');
 v('A2 « Compléter mon profil » -> page profil existante', cheminAffiche331('profil', false) === '/profile' && cheminAffiche331('profil', true) === '/profile');
 v('A3 336 « Réserver pour deux » -> /reserver dans l\'espace, /activities sinon', AFFICHES_331[0].cible === 'reserverDeux' && cheminAffiche331('reserverDeux', true) === '/reserver' && cheminAffiche331('reserverDeux', false) === '/activities');
-v('A4 « Réserver un cours » -> /reserver dans l\'espace, /activities sinon (comme Fin des profils)', cheminAffiche331('reserver', true) === '/reserver' && cheminAffiche331('reserver', false) === '/activities');
+v('A4 339 « Réserver un cours » -> /activities partout (= /rencontre/activities)', cheminAffiche331('reserver', true) === '/activities' && cheminAffiche331('reserver', false) === '/activities');
 v('A5 repère « n / 3 » affiché', /\{rang \+ 1\} \/ \{AFFICHES_331\.length\}/.test(comp));
 const fr = defaultTranslations.fr as Record<string, string>;
 v('A6 textes français de la maquette', fr.r331_a1_titre === 'Rencontre quelqu’un' && fr.r331_a1_em === 'en dansant.' && fr.r331_a2_titre === 'Viens à deux,'

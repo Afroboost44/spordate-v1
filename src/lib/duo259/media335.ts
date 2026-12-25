@@ -12,6 +12,8 @@
  */
 export const CREDIT_DEFAUT_335 = 'Photo : Lucas Vuitel - MaVu';
 export const PHOTO_DEFAUT_335 = '/activites335/defaut-offre.jpg';
+/** 339 — tant que le coach n'a pas mis ses médias : les 3 photos Lucas Vuitel ALTERNENT d'une carte à l'autre (rang 0, 1, 2, 0…). */
+export const PHOTOS_DEFAUT_335: readonly string[] = [PHOTO_DEFAUT_335, '/activites335/offre-deux.jpg', '/activites335/offre-cours.jpg'];
 export const IMAGES_MAX_335 = 5;
 
 export interface ChampsMedia335 { thumbnail?: unknown; images?: unknown; videoUrl?: unknown }
@@ -51,7 +53,7 @@ export function estImage(u: string): boolean {
 }
 
 /** PURE — le média de la carte, préfixé par le basePath pour les chemins locaux. */
-export function mediaCours335(c: ChampsMedia335 | null | undefined, base = ''): Media335 {
+export function mediaCours335(c: ChampsMedia335 | null | undefined, base = '', rang = 0): Media335 {
   const b = (base || '').replace(/\/+$/, '');
   const local = (s: string) => (s.startsWith('/') ? `${b}${s}` : s);
   const images = (Array.isArray(c?.images) ? c!.images : []).slice(0, IMAGES_MAX_335)
@@ -61,5 +63,7 @@ export function mediaCours335(c: ChampsMedia335 | null | undefined, base = ''): 
   const image = vignette || images[0] || (video && estImage(video) ? video : null);
   if (video && estFichierVideo(video)) return { type: 'video', src: local(video), poster: image ? local(image) : null };
   if (image) return { type: 'image', src: local(image) };
-  return { type: 'defaut', src: `${b}${PHOTO_DEFAUT_335}`, credit: CREDIT_DEFAUT_335 };
+  const n = PHOTOS_DEFAUT_335.length;
+  const r = Number.isInteger(rang) && rang > 0 ? rang % n : 0;
+  return { type: 'defaut', src: `${b}${PHOTOS_DEFAUT_335[r]}`, credit: CREDIT_DEFAUT_335 };
 }
