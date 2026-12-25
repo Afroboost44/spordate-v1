@@ -19,6 +19,8 @@ v('A2 repère dans next (pont, jeton t) -> espace', decisionEntree(`?t=abc&next=
 v('A3 repère dans next non encodé (repli serveur) -> espace', decisionEntree('?t=abc&next=/discovery?depuis=espace', B, B) === 'espace');
 v('A4 pont SANS repère (vitrine, chat) -> effacer', decisionEntree(`?t=abc&next=${encodeURIComponent('/profile')}`, B, B) === 'effacer');
 v('A5 accueil de SporDate tapé, sans repère -> effacer', decisionEntree('', B, B) === 'effacer' && decisionEntree('', `${B}/`, B) === 'effacer');
+v('A8 page préparée par l\'espace (327, pont327=1) -> espace', decisionEntree('?pont327=1', `${B}/discovery`, B) === 'espace');
+v('A9 le repère est re-noté à l\'affichage de la page préparée (327)', /prerenderingchange', \(\) => noterEntree\(\)/.test(require('fs').readFileSync('src/lib/duo259/entree326.ts', 'utf8')));
 v('A6 page interne rechargée sans repère -> garder', decisionEntree('', `${B}/activities`, B) === 'garder');
 v('A7 autre valeur (depuis=x) -> pas espace', decisionEntree('?depuis=x', `${B}/activities`, B) === 'garder');
 

@@ -33,6 +33,8 @@ export function decisionEntree(search: string, chemin: string, basePath = ''): D
   const next = p.get('next') || '';
   const q = next.indexOf('?');
   if (q >= 0 && repereDans(next.slice(q + 1).split('#')[0])) return 'espace';
+  // 327 — page préparée par l'espace membre (`/discovery?pont327=1`, voir BridgeAutoLogin) : seule l'espace la demande.
+  if (p.get('pont327') === '1') return 'espace';
   // Arrivée par le pont (jeton `t`) SANS repère : une entrée qui ne vient pas de l'espace.
   if (p.get('t')) return 'effacer';
   // Accueil de SporDate chargé sans repère (adresse tapée) : entrée directe.
@@ -50,6 +52,12 @@ export function modeActivites(ctx: { integre: boolean; repere: string | null; se
 /** Note l'entrée de cette page (idempotent) et retire « depuis » de la barre d'adresse. */
 export function noterEntree(): void {
   if (typeof window === 'undefined') return;
+  try {
+    // 327 — page préparée par le navigateur : ce qu'elle range pour l'onglet peut être oublié à l'affichage.
+    // On note donc l'entrée une seconde fois, au moment où la page préparée s'affiche.
+    const doc = document as Document & { prerendering?: boolean };
+    if (doc.prerendering) doc.addEventListener('prerenderingchange', () => noterEntree(), { once: true });
+  } catch { /* rien */ }
   try {
     const d = decisionEntree(window.location.search, window.location.pathname, process.env.NEXT_PUBLIC_BASE_PATH || '');
     if (d === 'espace') window.sessionStorage.setItem(CLE_ENTREE_326, VALEUR_ESPACE_326);
