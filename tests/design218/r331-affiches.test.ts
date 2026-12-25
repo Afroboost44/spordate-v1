@@ -2,9 +2,9 @@
  * 331 (GO du coach, 25/12) — affiches SporDate dans Découverte, codées à l'identique de la maquette validée
  * (~/afroboost-qa/331/maquette.html). Exécution : npx tsx tests/design218/r331-affiches.test.ts
  */
-import { readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { AFFICHES_331, cheminAffiche331 } from '../../src/lib/discovery/affiches331';
+import { AFFICHES_331, cheminAffiche331, photoAffiche331, cheminLocalSur, CREDIT_AFFICHES_331, PHOTOS_DEFAUT_331 } from '../../src/lib/discovery/affiches331';
 import { defaultTranslations } from '../../src/context/LanguageContext';
 let ok = 0, ko = 0;
 const v = (l: string, c: boolean, d?: unknown) => { if (c) { ok++; console.log(`PASS  ${l}`); } else { ko++; console.log(`FAIL  ${l}`, d ?? ''); } };
@@ -49,8 +49,19 @@ v('C6 affiches vues retenues pour l\'onglet (sessionStorage)', comp.includes('se
 // D — charte
 v('D1 aucune nouvelle couleur (hex) dans le CSS 331', !/#[0-9a-fA-F]{3,8}\b/.test(bloc331) && !/#[0-9a-fA-F]{3,8}\b/.test(comp));
 v('D2 animations coupées si « réduire les animations »', /prefers-reduced-motion: reduce[\s\S]*d331-arrivee/.test(bloc331));
-v('D3 photo de l\'accueil d\'afroboost.com, copiée telle quelle', statSync(join(RACINE, 'public/affiches331/salle.jpg')).size === 103390);
-v('D4 chemin de la photo préfixé par le basePath', comp.includes('`${base}/affiches331/salle.jpg`'));
+// 336 — photos de Lucas Vuitel (une par affiche), servies par SporDate, crédit affiché, violet « Léger 1 »
+v('D3 336 une photo locale par affiche (public/affiches331), aucune adresse externe',
+  (['deux', 'danse', 'cours'] as const).every((id) => PHOTOS_DEFAUT_331[id] === `/affiches331/${id}.jpg` && statSync(join(RACINE, 'public', PHOTOS_DEFAUT_331[id])).size > 10000)
+  && !/https?:\/\//.test(comp));
+v('D4 chemin de la photo préfixé par le basePath', photoAffiche331('deux', '/rencontre/').src === '/rencontre/affiches331/deux.jpg' && comp.includes("photoAffiche331(a.id, process.env.NEXT_PUBLIC_BASE_PATH || '')"));
+v('D4b 336 crédit « Photo : Lucas Vuitel - MaVu » affiché avec la photo par défaut', CREDIT_AFFICHES_331 === 'Photo : Lucas Vuitel - MaVu' && photoAffiche331('cours').credit && comp.includes('{CREDIT_AFFICHES_331}'));
+v('D4c 336 source future (A/B) : seul un chemin local sûr remplace la photo, sinon la photo par défaut',
+  photoAffiche331('danse', '', { danse: '/medias/x.jpg' }).src === '/medias/x.jpg' && !photoAffiche331('danse', '', { danse: '/medias/x.jpg' }).credit
+  && ['https://evil.example/x.jpg', '//evil.example/x.jpg', '/a/../b.jpg', 'javascript:alert(1)', '/x.jpg" onerror="', 42, null].every((c) => !cheminLocalSur(c))
+  && photoAffiche331('danse', '', { danse: 'https://evil.example/x.jpg' }).src === '/affiches331/danse.jpg');
+v('D4d 336 violet « Léger 1 » : grayscale(.6) contrast(1.05) brightness(.95), teinte .30',
+  bloc331.includes('.d331-photo { filter: grayscale(.6) contrast(1.05) brightness(.95); }') && /\.d331-teinte \{[^}]*opacity: \.30;/.test(bloc331));
+v('D4e 336 l\'ancienne photo d\'accueil n\'est plus servie', !existsSync(join(RACINE, 'public/affiches331/salle.jpg')));
 
 // E — traductions
 for (const l of ['fr', 'en', 'de'] as const) {

@@ -337,8 +337,9 @@ video[controlslist*="nofullscreen"]::-webkit-media-controls-overflow-menu-button
 
 /* 331 — affiches SporDate dans Découverte (maquette validée le 25/12). AUCUNE nouvelle couleur : jetons d218 seulement.
    La photo passe en noir et blanc, teintée du violet de la charte (multiply), sous un voile d'encre pour lire le texte. */
-.d331-photo { filter: grayscale(1) contrast(1.08) brightness(.82); }
-.d331-teinte { background: var(--sv-violet); mix-blend-mode: multiply; opacity: .55; }
+/* 336 — violet « Léger 1 » (choix du coach, 25/12) : avant grayscale(1) contrast(1.08) brightness(.82) et teinte .55. */
+.d331-photo { filter: grayscale(.6) contrast(1.05) brightness(.95); }
+.d331-teinte { background: var(--sv-violet); mix-blend-mode: multiply; opacity: .30; }
 .d331-voile { background: linear-gradient(to top, var(--sv-encre) 8%, color-mix(in srgb, var(--sv-encre) 78%, transparent) 38%, color-mix(in srgb, var(--sv-encre) 5%, transparent) 70%, color-mix(in srgb, var(--sv-encre) 35%, transparent) 100%); }
 .d331-carte:focus-visible, .d331-action:focus-visible { outline: 2px solid var(--sv-violet); outline-offset: 2px; }
 .d331-action { transition: transform .15s cubic-bezier(.16, 1, .3, 1), opacity .15s; }

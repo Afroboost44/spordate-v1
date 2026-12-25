@@ -8,7 +8,7 @@
  *  - Jamais l'air d'un profil : marque SporDate et « n / 3 », aucun prénom, âge, ville ni % ; pas de boutons Passer / J’aime.
  *  - Un seul bouton par affiche. Sous l'affiche, l'aide du geste remplace « Réserver un cours / Où pratiquer ? ».
  *  - Aucune promesse : « Ton premier cours est offert » n'est PAS écrit (l'essai n'est pas offert à tout visiteur).
- *  - Photo : celle de l'accueil d'afroboost.com (/accueil-v2/hero-attente.jpg), copiée dans public/affiches331.
+ *  - 336 : une photo par affiche, de Lucas Vuitel (crédit affiché), recadrée sans enfant, violet « Léger 1 » (choix du coach).
  *  - Charte d218 seulement (jetons --sv-*), icônes SVG, animation unique à l'arrivée (coupée si « réduire les animations »).
  * Les affiches vues sont retenues pour l'onglet (sessionStorage) : elles ne reviennent pas à chaque fin de pile.
  */
@@ -17,7 +17,7 @@ import { useRouter } from 'next/navigation';
 import { Icone218 } from '@/components/design218/Icone218';
 import { useGlisserCarte273 } from '@/lib/discovery/useGlisserCarte273';
 import { styleCarte } from '@/lib/discovery/glisser273';
-import { AFFICHES_331, CLE_AFFICHES_331, cheminAffiche331, type Affiche331 } from '@/lib/discovery/affiches331';
+import { AFFICHES_331, CLE_AFFICHES_331, CREDIT_AFFICHES_331, cheminAffiche331, photoAffiche331, type Affiche331 } from '@/lib/discovery/affiches331';
 
 /** Les affiches ont-elles déjà été vues dans cet onglet ? (lu après le montage, jamais au rendu serveur) */
 export function useAffiches331() {
@@ -41,11 +41,11 @@ const ICONE_MESSAGE: Record<Affiche331['id'], ReactNode> = {
 type T = (k: string) => string;
 
 function Affiche({ a, t, rang, dessus, onAction }: { a: Affiche331; t: T; rang: number; dessus: boolean; onAction?: () => void }) {
-  const base = (process.env.NEXT_PUBLIC_BASE_PATH || '').replace(/\/+$/, '');
+  const photo = photoAffiche331(a.id, process.env.NEXT_PUBLIC_BASE_PATH || '');
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`${base}/affiches331/salle.jpg`} alt="" draggable={false} decoding="async"
+      <img src={photo.src} alt="" draggable={false} decoding="async"
         className="d331-photo absolute inset-0 w-full h-full object-cover" style={{ objectPosition: a.cadrage }} />
       <div className="d331-teinte absolute inset-0" aria-hidden="true" />
       <div className="d331-voile absolute inset-0" aria-hidden="true" />
@@ -56,6 +56,11 @@ function Affiche({ a, t, rang, dessus, onAction }: { a: Affiche331; t: T; rang: 
         </span>
         <span className="text-xs tabular-nums text-[color:var(--sv-papier)] opacity-80" data-testid="r331-rang">{rang + 1} / {AFFICHES_331.length}</span>
       </div>
+      {photo.credit && (
+        <span className="absolute top-[52px] right-[22px] text-[10px] tracking-[0.02em] text-[color:var(--sv-papier)] opacity-60" data-testid="r331-credit">
+          {CREDIT_AFFICHES_331}
+        </span>
+      )}
       <div className={`d331-texte absolute left-[26px] right-[26px] bottom-[26px] ${dessus ? 'd331-arrivee' : ''}`}>
         <span className="w-[52px] h-[52px] rounded-full border border-[color:var(--sv-filet-fort)] bg-[rgb(10_10_11/0.35)] flex items-center justify-center text-[color:var(--sv-papier)] mb-[18px]">
           <svg viewBox="0 0 24 24" width={a.id === 'deux' ? 26 : 24} height={a.id === 'deux' ? 26 : 24} aria-hidden="true" focusable="false"
