@@ -32,6 +32,10 @@ export interface Cours259 {
   prix_place: number;
   devise: string;
   moyens: { carte: boolean; twint: boolean; mobile_money: boolean };
+  /** 335 — médias de l'offre liée, s'ils sont renvoyés (pas encore : partie serveur en pause). Lus par media335. */
+  thumbnail?: unknown;
+  images?: unknown;
+  videoUrl?: unknown;
 }
 export interface Catalogue259 {
   membre: { prenom: string };

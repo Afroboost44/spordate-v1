@@ -8,15 +8,18 @@
  * d'espace signée ; le navigateur n'envoie aucun coach. Aucun prix n'est calculé ici, aucun paiement n'est ouvert.
  *   - « Réserver »           -> l'espace du membre (/espace/<code>) : il réserve avec son abonnement ou ses séances.
  *   - « Réserver pour deux » -> /reserver?cours=<id> (lot 259, son paiement existant).
+ * 335 (maquette 336 validée par le coach, 25/12) — chaque cours prend la CARTE D'OFFRE d'afroboost.com : zone média
+ * de 220 px (photo, ou vidéo muette en boucle, de l'offre liée ; sans média : la photo par défaut de Lucas Vuitel),
+ * nom, lieu, prochaine séance, « Réserver » + « Réserver pour deux ». Toujours aucun prix affiché ni calculé ici.
  */
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { Catalogue259, Erreur259, chargerCatalogue, lireSessionEspace } from '@/lib/duo259/espace';
-import { CarteLieu259 } from '@/components/duo259/ReserverDuo';
 import { ACTIONS_POINTS } from '@/lib/design218/navigation';
 import { urlEspaceMembre } from '@/lib/duo259/entree326';
 import { MenuPoints } from '@/components/design218/MenuPoints';
+import { mediaCours335, type Media335 } from '@/lib/duo259/media335';
 
 type Etat = 'chargement' | 'liste' | 'vide' | 'session' | 'ferme' | 'erreur';
 
@@ -24,15 +27,6 @@ function IconeFleche() {
   return (
     <svg className="d326-fleche" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-  );
-}
-function IconeDeux() {
-  return (
-    <svg className="d326-deux" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="9" cy="8" r="3" /><path d="M3.5 19a5.5 5.5 0 0 1 11 0" />
-      <circle className="d326-deux-b" cx="16.5" cy="9" r="2.5" /><path className="d326-deux-b" d="M15.5 14.2A4.6 4.6 0 0 1 21 19" />
-    </svg>
   );
 }
 function IconeCalendrier() {
@@ -44,12 +38,57 @@ function IconeCalendrier() {
   );
 }
 
+function IconeLieu() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" />
+    </svg>
+  );
+}
+function IconePhoto() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" />
+    </svg>
+  );
+}
+
+/** 335 — « réduire les animations » : la vidéo ne démarre pas toute seule (l'image d'aperçu reste). */
+function useAnimationsReduites() {
+  const [r, setR] = useState(false);
+  useEffect(() => {
+    try { setR(window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch { /* ancien navigateur */ }
+  }, []);
+  return r;
+}
+
+/** 335 — la zone média de 220 px de la carte d'offre du site. */
+function MediaOffre335({ m, reduit }: { m: Media335; reduit: boolean }) {
+  return (
+    <div className="d335-media" data-testid="r335-media" data-media={m.type}>
+      {m.type === 'video' ? (
+        <video src={m.src} poster={m.poster || undefined} autoPlay={!reduit} muted loop playsInline preload="metadata"
+          aria-hidden="true" tabIndex={-1} />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={m.src} alt="" loading="lazy" decoding="async" draggable={false} />
+      )}
+      {m.type === 'image' && <span className="d335-ico-photo" aria-hidden="true"><IconePhoto /></span>}
+      {m.type === 'defaut' && <span className="d335-credit" data-testid="r335-credit">{m.credit}</span>}
+    </div>
+  );
+}
+
 export default function ActivitesCoach326() {
   const { t } = useLanguage();
   const [etat, setEtat] = useState<Etat>('chargement');
   const [catalogue, setCatalogue] = useState<Catalogue259 | null>(null);
   const [essai, setEssai] = useState(0);
   const espace = urlEspaceMembre(lireSessionEspace()?.code);
+  const reduit = useAnimationsReduites();
+  const base = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
   useEffect(() => {
     let vivant = true;
@@ -102,40 +141,42 @@ export default function ActivitesCoach326() {
 
       {etat === 'liste' && catalogue && (
         <>
-          <ul className="m-0 p-0 list-none flex flex-col gap-3" data-testid="r326-liste">
+          <ul className="d335-grille m-0 p-0 list-none" data-testid="r326-liste">
             {catalogue.cours.map((c, i) => {
               const premiere = c.dates[0];
               const autres = Math.max(0, c.dates.length - 1);
+              const lieu = [c.lieu.nom, c.lieu.ville].filter(Boolean).join(' · ') || c.lieu.adresse;
               return (
-                <li key={c.course_id} className="d218-carte d273-arrivee p-4 flex flex-col gap-3.5"
+                <li key={c.course_id} className="d335-offre d273-arrivee"
                   style={{ animationDelay: `${Math.min(i, 6) * 60}ms` }} data-testid="r326-cours">
-                  <div>
-                    <h2 className="d218-titre-2 !text-[22px] m-0">{c.nom}</h2>
-                    {c.duree ? <div className="d218-petit mt-0.5">{c.duree}</div> : null}
-                  </div>
-                  {premiere && (
-                    <div className="flex items-start gap-2.5">
-                      <span className="mt-0.5 text-[color:var(--sv-violet)]"><IconeCalendrier /></span>
-                      <div className="flex-1 min-w-0">
-                        <div className="text-xs text-[color:var(--sv-gris)]">{t('r326_prochaine')}</div>
-                        <div className="text-sm font-semibold">{premiere.libelle}</div>
-                        {autres > 0 && (
-                          <div className="text-xs text-[color:var(--sv-gris)]">
-                            {autres === 1 ? t('r326_une_autre_date') : t('r326_autres_dates', { n: autres })}
-                          </div>
-                        )}
-                      </div>
+                  <MediaOffre335 m={mediaCours335(c, base)} reduit={reduit} />
+                  <div className="d335-corps">
+                    <h2 className="d335-nom">{c.nom}</h2>
+                    {c.duree ? <div className="d218-petit">{c.duree}</div> : null}
+                    {lieu && (c.lieu.gps?.google ? (
+                      <a href={c.lieu.gps.google} target="_blank" rel="noopener noreferrer" className="d335-lieu no-underline" data-testid="r335-lieu">
+                        <IconeLieu /><span>{lieu}</span>
+                      </a>
+                    ) : (
+                      <p className="d335-lieu" data-testid="r335-lieu"><IconeLieu /><span>{lieu}</span></p>
+                    ))}
+                    {premiere && (
+                      <p className="d335-seance">
+                        <IconeCalendrier />
+                        <span>{t('r326_prochaine')} : {premiere.libelle}
+                          {autres > 0 && <span className="text-[color:var(--sv-gris)]"> ({autres === 1 ? t('r326_une_autre_date') : t('r326_autres_dates', { n: autres })})</span>}
+                        </span>
+                      </p>
+                    )}
+                    <div className="d335-btns">
+                      <a href={espace} className="d335-reserver d326-action no-underline" data-testid="r326-reserver">
+                        {t('r326_reserver')}
+                      </a>
+                      <Link href={`/reserver?cours=${encodeURIComponent(c.course_id)}`} className="d335-deux d326-action no-underline"
+                        data-testid="r326-pour-deux">
+                        {t('r326_pour_deux')}
+                      </Link>
                     </div>
-                  )}
-                  {(c.lieu.nom || c.lieu.adresse) && <CarteLieu259 lieu={c.lieu} />}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                    <a href={espace} className="d218-pilule d326-action no-underline" data-testid="r326-reserver">
-                      {t('r326_reserver')}<IconeFleche />
-                    </a>
-                    <Link href={`/reserver?cours=${encodeURIComponent(c.course_id)}`} className="d218-pilule-2 d326-action no-underline"
-                      data-testid="r326-pour-deux">
-                      <IconeDeux />{t('r326_pour_deux')}
-                    </Link>
                   </div>
                 </li>
               );
