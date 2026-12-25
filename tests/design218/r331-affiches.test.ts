@@ -16,15 +16,15 @@ const css = lire('src/app/globals.css');
 const bloc331 = css.slice(css.indexOf('/* 331 —'));
 
 // A — contenu de la maquette validée
-v('A1 trois affiches, dans l\'ordre de la maquette', AFFICHES_331.map((a) => a.id).join(',') === 'danse,deux,cours');
+v('A1 trois affiches ; 336 : « Viens à deux » EN PREMIER', AFFICHES_331.map((a) => a.id).join(',') === 'deux,danse,cours');
 v('A2 « Compléter mon profil » -> page profil existante', cheminAffiche331('profil', false) === '/profile' && cheminAffiche331('profil', true) === '/profile');
-v('A3 « Inviter un ami » -> page de partage existante (/share)', cheminAffiche331('partage', false) === '/share' && cheminAffiche331('partage', true) === '/share');
+v('A3 336 « Réserver pour deux » -> /reserver dans l\'espace, /activities sinon', AFFICHES_331[0].cible === 'reserverDeux' && cheminAffiche331('reserverDeux', true) === '/reserver' && cheminAffiche331('reserverDeux', false) === '/activities');
 v('A4 « Réserver un cours » -> /reserver dans l\'espace, /activities sinon (comme Fin des profils)', cheminAffiche331('reserver', true) === '/reserver' && cheminAffiche331('reserver', false) === '/activities');
 v('A5 repère « n / 3 » affiché', /\{rang \+ 1\} \/ \{AFFICHES_331\.length\}/.test(comp));
 const fr = defaultTranslations.fr as Record<string, string>;
 v('A6 textes français de la maquette', fr.r331_a1_titre === 'Rencontre quelqu’un' && fr.r331_a1_em === 'en dansant.' && fr.r331_a2_titre === 'Viens à deux,'
   && fr.r331_a2_em === 'c’est plus fun.' && fr.r331_a3_titre === 'Essaie un cours' && fr.r331_a3_em === 'près de chez toi.'
-  && fr.r331_a1_bouton === 'Compléter mon profil' && fr.r331_a2_bouton === 'Inviter un ami' && fr.r331_a3_bouton === 'Réserver un cours'
+  && fr.r331_a1_bouton === 'Compléter mon profil' && fr.r331_a2_bouton === 'Réserver pour deux' && /couple/.test(fr.r331_a2_texte) && fr.r331_a3_bouton === 'Réserver un cours'
   && fr.r331_glisse === 'Glisse pour la suite' && fr.r331_aucun === 'Aucun profil pour l’instant');
 
 // B — jamais l'air d'un faux profil, aucune promesse
