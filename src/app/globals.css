@@ -370,7 +370,7 @@ video[controlslist*="nofullscreen"]::-webkit-media-controls-overflow-menu-button
    max(280px, min(340px, 100%)), coins 16 px, zone média 220 px, nom 17 px, lieu et séance 12 px, « Réserver » 38 %.
    AUCUNE nouvelle couleur : l'accent du site est passé par les jetons d218 (--sv-violet, --sv-encre, --sv-papier). */
 .d335-grille { display: grid; grid-template-columns: 1fr; gap: 14px; justify-items: center; }
-@media (min-width: 1000px) { .d335-grille { grid-template-columns: repeat(3, 340px); justify-content: center; gap: 24px; align-items: start; } }
+@media (min-width: 1000px) { .d335-grille { grid-template-columns: repeat(auto-fit, 340px); justify-content: center; gap: 24px; align-items: start; } }
 .d326:has(.d335-grille) { max-width: 1120px; }
 .d335-offre { width: max(280px, min(340px, 100%)); border-radius: 16px; overflow: hidden;
   background: linear-gradient(180deg, color-mix(in srgb, var(--sv-violet) 9%, var(--sv-encre)) 0%, var(--sv-encre) 100%);

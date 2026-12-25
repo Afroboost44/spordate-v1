@@ -36,7 +36,7 @@ v('B1 zone média de 220 px, coins 16 px, largeur max(280px, min(340px, 100%))',
 v('B2 vidéo muette en boucle, en ligne', /<video[^>]*autoPlay=\{!reduit\}[^>]*muted[^>]*loop[^>]*playsInline/.test(comp));
 v('B3 « réduire les animations » : la vidéo ne démarre pas seule', comp.includes("matchMedia('(prefers-reduced-motion: reduce)')"));
 v('B4 « Réserver » 38 % + « Réserver pour deux »', bloc.includes('.d335-reserver { flex: 0 0 38%;') && comp.includes("t('r326_reserver')") && comp.includes("t('r326_pour_deux')"));
-v('B5 3 colonnes de 340 px sur ordinateur', bloc.includes('grid-template-columns: repeat(3, 340px)'));
+v('B5 jusqu\'à 3 colonnes de 340 px, centrées, sur ordinateur', bloc.includes('grid-template-columns: repeat(auto-fit, 340px)') && bloc.includes('.d326:has(.d335-grille) { max-width: 1120px; }'));
 v('B6 crédit affiché sur la photo par défaut', comp.includes('data-testid="r335-credit"'));
 v('B7 aucune nouvelle couleur (ni hex ni rgba) dans le CSS 335 ni le composant', !/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(bloc) && !/#[0-9a-fA-F]{3,8}\b/.test(comp));
 v('B8 aucun prix affiché ni calculé', !/prix_place|ouvrirPaiement|montant\(/.test(comp));
