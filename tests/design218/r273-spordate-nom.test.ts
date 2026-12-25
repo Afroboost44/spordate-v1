@@ -32,7 +32,7 @@ v('B10 le verbe « Rencontre quelqu’un » (accroche) reste un verbe', /site_ta
 // C — e-mails : la marque devient SporDate, la mention légale garde la raison sociale et l'IDE
 v('C1 objets des e-mails : « sur SporDate », plus « sur Spordateur »', /sur SporDate`/.test(mails) && !/sur Spordateur`/.test(mails));
 v('C2 salutation « membre SporDate »', /fr: 'membre SporDate'/.test(mails));
-v('C3 mention légale inchangée (raison sociale Spordateur + IDE)', /© 2026 Spordateur · Neuchâtel, Suisse · IDE : CHE-407\.097\.646/.test(mails));
+v('C3 339 mention des e-mails « © 2026 SporDate » + IDE (accord du coach 25/12), plus « Spordateur »', /© 2026 SporDate · Neuchâtel, Suisse · IDE : CHE-407\.097\.646/.test(mails) && !/© 2026 Spordateur/.test(mails));
 v('C4 adresses spordateur.com inchangées', /contact@spordateur\.com/.test(mails));
 // D — ce qui ne doit PAS bouger : l'adresse et les clés internes
 v('D1 basePath toujours lu dans NEXT_BASE_PATH (/rencontre en production)', /process\.env\.NEXT_BASE_PATH/.test(lire('next.config.ts')));

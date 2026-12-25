@@ -19,6 +19,8 @@ v('P1 plus de lien Twitter ni LinkedIn dans le pied', !/Twitter|Linkedin|LinkedI
 v('P2 plus de lien vide href="#" dans le pied', !pied.includes('href="#"'));
 v('P3 mention du bas « SporDate », plus « Spordateur »', /getFullYear\(\)\} SporDate — Neuchâtel/.test(pied) && !/\} Spordateur/.test(pied));
 v('P4 les liens CGU / confidentialité / mentions restent', ['/terms', '/privacy', '/legal'].every((h) => pied.includes(`href="${h}"`)));
+v('P6 339 page partenaires : « 2026 SporDate — Neuchâtel » (FR/EN/DE), plus Genève', ['2026 SporDate — Neuchâtel, Suisse', '2026 SporDate — Neuchâtel, Switzerland', '2026 SporDate — Neuenburg, Schweiz'].every((x) => lang.includes(`partners_footer_copyright: "${x}"`)) && !/partners_footer_copyright: "[^"]*(Genève|Geneva|Genf|Spordateur)/.test(lang));
+v('P7 339 pieds des e-mails FR/EN/DE : « © 2026 SporDate »', (lire('src/lib/email/templates.ts').match(/'© 2026 SporDate · /g) || []).length === 3 && !lire('src/lib/email/templates.ts').includes('© 2026 Spordateur'));
 v('P5 footer_copyright FR/EN/DE = « © 2026 SporDate »', (lang.match(/footer_copyright: "© 2026 SporDate\./g) || []).length === 3 && !/footer_copyright: "© 2026 Spordateur/.test(lang));
 
 const srcs = [0, 1, 2, 3].map((i) => mediaCours335({}, '', i).src);

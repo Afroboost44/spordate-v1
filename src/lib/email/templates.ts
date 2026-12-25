@@ -324,9 +324,9 @@ const SANCTION_REASON_LABELS: Record<EmailLang, Record<SanctionReasonEmail, stri
 };
 
 const FOOTER_BY_LANG: Record<EmailLang, string> = {
-  fr: '© 2026 Spordateur · Neuchâtel, Suisse · IDE : CHE-407.097.646 · spordateur.com',
-  en: '© 2026 Spordateur · Neuchâtel, Switzerland · UID: CHE-407.097.646 · spordateur.com',
-  de: '© 2026 Spordateur · Neuenburg, Schweiz · UID: CHE-407.097.646 · spordateur.com',
+  fr: '© 2026 SporDate · Neuchâtel, Suisse · IDE : CHE-407.097.646 · spordateur.com',
+  en: '© 2026 SporDate · Neuchâtel, Switzerland · UID: CHE-407.097.646 · spordateur.com',
+  de: '© 2026 SporDate · Neuenburg, Schweiz · UID: CHE-407.097.646 · spordateur.com',
 };
 
 // Fallback générique pour personnaliser le greeting quand userName/displayName est vide.
