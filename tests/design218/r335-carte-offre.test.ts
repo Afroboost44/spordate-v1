@@ -41,6 +41,7 @@ v('B6 crédit affiché sur la photo par défaut', comp.includes('data-testid="r3
 v('B7 aucune nouvelle couleur (ni hex ni rgba) dans le CSS 335 ni le composant', !/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(bloc) && !/#[0-9a-fA-F]{3,8}\b/.test(comp));
 v('B8 aucun prix affiché ni calculé', !/prix_place|ouvrirPaiement|montant\(/.test(comp));
 v('B9 aucun lien vers les activités partenaires', !/\/activities\b|partenaire/i.test(comp.replace(/\/\*[\s\S]*?\*\//g, '')));
+v('B11 le lien du lieu ne sort que vers une adresse https (adresseSure(lienGps(…)))', comp.includes('adresseSure(lienGps(c.lieu.gps))') && comp.includes('href={carte}') && comp.includes('rel="noopener noreferrer"'));
 v('B10 aucun emoji', !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(comp + bloc));
 
 console.log(`\n${ok} PASS · ${ko} FAIL`);

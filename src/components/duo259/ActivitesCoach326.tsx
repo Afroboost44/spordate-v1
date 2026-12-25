@@ -15,11 +15,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
-import { Catalogue259, Erreur259, chargerCatalogue, lireSessionEspace } from '@/lib/duo259/espace';
+import { Catalogue259, Erreur259, chargerCatalogue, lienGps, lireSessionEspace } from '@/lib/duo259/espace';
 import { ACTIONS_POINTS } from '@/lib/design218/navigation';
 import { urlEspaceMembre } from '@/lib/duo259/entree326';
 import { MenuPoints } from '@/components/design218/MenuPoints';
-import { mediaCours335, type Media335 } from '@/lib/duo259/media335';
+import { adresseSure, mediaCours335, type Media335 } from '@/lib/duo259/media335';
 
 type Etat = 'chargement' | 'liste' | 'vide' | 'session' | 'ferme' | 'erreur';
 
@@ -146,6 +146,7 @@ export default function ActivitesCoach326() {
               const premiere = c.dates[0];
               const autres = Math.max(0, c.dates.length - 1);
               const lieu = [c.lieu.nom, c.lieu.ville].filter(Boolean).join(' · ') || c.lieu.adresse;
+              const carte = adresseSure(lienGps(c.lieu.gps));   // https seulement (Google ou Apple Plans selon l'appareil)
               return (
                 <li key={c.course_id} className="d335-offre d273-arrivee"
                   style={{ animationDelay: `${Math.min(i, 6) * 60}ms` }} data-testid="r326-cours">
@@ -153,8 +154,8 @@ export default function ActivitesCoach326() {
                   <div className="d335-corps">
                     <h2 className="d335-nom">{c.nom}</h2>
                     {c.duree ? <div className="d218-petit">{c.duree}</div> : null}
-                    {lieu && (c.lieu.gps?.google ? (
-                      <a href={c.lieu.gps.google} target="_blank" rel="noopener noreferrer" className="d335-lieu no-underline" data-testid="r335-lieu">
+                    {lieu && (carte ? (
+                      <a href={carte} target="_blank" rel="noopener noreferrer" className="d335-lieu no-underline" data-testid="r335-lieu">
                         <IconeLieu /><span>{lieu}</span>
                       </a>
                     ) : (
