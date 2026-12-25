@@ -39,7 +39,11 @@ export function adresseRetourSure(valeur: string | null | undefined): string {
 /** À appeler une fois au montage, côté navigateur. */
 export function memoriserOrigine(basePath: string): void {
   try {
-    const trouve = origineDepuisReferent(document.referrer, window.location.origin, basePath);
+    // 330 : dans le cadre de l'espace (aucun Referer envoyé), la page d'origine est celle qui contient le cadre
+    // (lue dans le navigateur, rien ne part au serveur).
+    let referent = document.referrer;
+    try { if (window.self !== window.top && window.parent.location.origin === window.location.origin) referent = window.parent.location.href; } catch { /* autre site : référent normal */ }
+    const trouve = origineDepuisReferent(referent, window.location.origin, basePath);
     if (trouve) window.sessionStorage.setItem(CLE_RETOUR_ORIGINE, trouve);
   } catch { /* stockage indisponible : repli « / » */ }
 }

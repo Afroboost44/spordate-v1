@@ -16,15 +16,17 @@ function fauxDoc(etat: { voile: boolean; squelette: boolean }) {
 function fauxWin(opts: { cadre: boolean; memeOrigine?: boolean; nav?: boolean }) {
   const messages: Array<{ data: unknown; cible: string }> = []; const assigns: string[] = [];
   const minuteurs: Array<() => void> = []; const ecoutes: Record<string, (e: any) => void> = {};
-  const top: any = { location: { origin: opts.memeOrigine === false ? 'https://autre.example' : 'https://afroboost.com', assign: (u: string) => assigns.push(u) } };
+  const top: any = { location: { origin: opts.memeOrigine === false ? 'https://autre.example' : 'https://afroboost.com', pathname: '/espace/AFR-1', search: '',
+    assign: (u: string) => assigns.push(u), replace: (u: string) => assigns.push('REMPLACE ' + u) }, history: { back: () => assigns.push('RETOUR') } };
+  const cadre = { etat: 'preparation', getAttribute: () => cadre.etat };
   const win: any = {
     location: { origin: 'https://afroboost.com', href: 'https://afroboost.com/rencontre/discovery?pont327=1' },
     parent: { postMessage: (data: unknown, cible: string) => messages.push({ data, cible }) },
     setInterval: (f: () => void) => { minuteurs.push(f); return minuteurs.length; }, clearInterval: (i: number) => { minuteurs[i - 1] = () => {}; },
     navigation: opts.nav === false ? undefined : { addEventListener: (t: string, f: any) => { ecoutes[t] = f; }, removeEventListener: (t: string) => { delete ecoutes[t]; } },
   };
-  win.self = win; win.top = opts.cadre ? top : win;
-  return { win: win as Window, messages, assigns, tic: () => minuteurs.slice().forEach((f) => f()), ecoutes };
+  win.self = win; win.top = opts.cadre ? top : win; win.frameElement = opts.cadre ? cadre : null;
+  return { win: win as Window, messages, assigns, tic: () => minuteurs.slice().forEach((f) => f()), ecoutes, cadre };
 }
 const evt = (url: string, extra: Record<string, unknown> = {}) => { const e: any = { destination: { url }, navigationType: 'push', cancelable: true, empeche: false, ...extra }; e.preventDefault = () => { e.empeche = true; }; return e; };
 
@@ -47,6 +49,7 @@ const evt = (url: string, extra: Record<string, unknown> = {}) => { const e: any
     v('C7 deux relevés calmes : UN signal, vers la même origine, sans donnée', f.messages.length === 1 && f.messages[0].cible === 'https://afroboost.com'
       && JSON.stringify(f.messages[0].data) === JSON.stringify({ type: 'sd330-prete' }));
     // ── navigations une fois affichée ──
+    f.cadre.etat = 'visible';
     const e1 = evt('https://afroboost.com/rencontre/chat'); f.ecoutes.navigate(e1);
     v('C8 lien vers une autre page : part au niveau de l\'onglet', e1.empeche && f.assigns[0] === 'https://afroboost.com/rencontre/chat');
     const e2 = evt('https://afroboost.com/rencontre/discovery?x=1', { navigationType: 'replace' }); f.ecoutes.navigate(e2);
@@ -57,13 +60,19 @@ const evt = (url: string, extra: Record<string, unknown> = {}) => { const e: any
     const e5 = evt('https://afroboost.com/rencontre/profile', { cancelable: false }); f.ecoutes.navigate(e5);
     const e6 = evt('https://afroboost.com/rencontre/profile', { formData: {} }); f.ecoutes.navigate(e6);
     v('C11 retour/avance, non annulable, formulaire : laissés', !e4.empeche && !e5.empeche && !e6.empeche && f.assigns.length === 2);
+    const e7 = evt('https://afroboost.com/rencontre/login', { navigationType: 'replace' }); f.ecoutes.navigate(e7);
+    v('C11b cadre affiché, « remplacer » : remplacement au niveau de l\'onglet (pas d\'entrée en plus)', e7.empeche && f.assigns[2] === 'REMPLACE https://afroboost.com/rencontre/login');
+    const e8 = evt('https://afroboost.com/espace/AFR-1'); f.ecoutes.navigate(e8);
+    v('C11c bouton retour vers l\'espace d\'origine : simple retour d\'historique (le cadre se ferme)', e8.empeche && f.assigns[3] === 'RETOUR');
     stop();
     v('C12 arrêt : l\'écoute des navigations est retirée', !f.ecoutes.navigate);
   }
   {
     const etat = { voile: false, squelette: false }; const f = fauxWin({ cadre: true }); C.demarrerCadre330(f.win, fauxDoc(etat));
     const e = evt('https://afroboost.com/rencontre/chat'); f.ecoutes.navigate(e);
-    v('C13 avant « prête » : aucune navigation détournée (le passage se fait dans le cadre)', !e.empeche && f.assigns.length === 0);
+    v('C13 avant « prête » (cadre caché) : une autre page part AUSSI vers l\'onglet, en ajout (l\'espace reste dans l\'historique)', e.empeche && f.assigns[0] === 'https://afroboost.com/rencontre/chat');
+    const r = evt('https://afroboost.com/rencontre/activer', { navigationType: 'replace' }); f.ecoutes.navigate(r);
+    v('C13b cadre caché, « remplacer » : ajout (jamais remplacer l\'espace)', r.empeche && f.assigns[1] === 'https://afroboost.com/rencontre/activer');
   }
   {
     const f = fauxWin({ cadre: false }); C.demarrerCadre330(f.win, fauxDoc({ voile: false, squelette: false })); f.tic(); f.tic(); f.tic();
@@ -83,6 +92,8 @@ const evt = (url: string, extra: Record<string, unknown> = {}) => { const e: any
   v('S4 garde-fou du voile : 20 s dans le cadre, 8 s sinon', pont.includes("hasAttribute('data-cadre-330') ? 20000 : 8000"));
   const mod = src('src', 'lib', 'cadre330', 'cadre330.ts');
   v('S5 le signal ne porte AUCUNE donnée et ne part que vers la même origine', mod.includes('postMessage({ type: TYPE_PRETE_330 }, win.location.origin)') && !/postMessage\([^)]*'\*'/.test(mod));
+  const ret = src('src', 'lib', 'bridge', 'retourOrigine.ts');
+  v('S6 retour : dans le cadre, l\'origine est la page qui contient le cadre (pas de Referer)', ret.includes('referent = window.parent.location.href'));
   console.log(`\n${ok} PASS / ${ko} FAIL`);
   process.exit(ko ? 1 : 0);
 })();

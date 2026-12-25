@@ -46,19 +46,29 @@ export function navigationVersOnglet330(e: NavEvt, ici: string): boolean {
 export function demarrerCadre330(win: Window = window, doc: Document = document): () => void {
   if (!estDansCadre330(win)) return () => {};
   let calmes = 0;
-  let pret = false;
+  // La page de l'espace qui contient le cadre : y « revenir » = simple retour d'historique (le cadre se ferme).
+  let origineEspace = '';
+  try { const l = win.top!.location; origineEspace = l.origin + l.pathname + l.search; } catch { origineEspace = ''; }
+  const cadreVisible = () => { try { const fe = (win as unknown as { frameElement?: Element | null }).frameElement; return !!fe && fe.getAttribute('data-etat') === 'visible'; } catch { return false; } };
   const nav = (win as unknown as { navigation?: { addEventListener: (t: string, f: (e: NavEvt) => void) => void; removeEventListener: (t: string, f: (e: NavEvt) => void) => void } }).navigation;
+  // Revue 330 : TOUTE navigation vers une autre page part au niveau de l'onglet, prête ou non (connexion, activation,
+  // paiement : jamais dans le cadre). Cadre affiché + « remplacer » : remplacement (aucune entrée d'historique en plus).
   const surNavigation = (e: NavEvt) => {
-    if (!pret || !navigationVersOnglet330(e, win.location.href)) return;
+    if (!navigationVersOnglet330(e, win.location.href)) return;
     e.preventDefault();
-    try { win.top!.location.assign(e.destination.url); } catch { /* rien */ }
+    try {
+      const visible = cadreVisible();
+      const u = new URL(e.destination.url);
+      if (visible && origineEspace && u.origin + u.pathname + u.search === origineEspace) { win.top!.history.back(); return; }
+      if (visible && e.navigationType === 'replace') win.top!.location.replace(e.destination.url);
+      else win.top!.location.assign(e.destination.url);
+    } catch { /* rien */ }
   };
   if (nav) nav.addEventListener('navigate', surNavigation);
   const minuteur = win.setInterval(() => {
     calmes = pagePrete330(doc) ? calmes + 1 : 0;
     if (calmes < 2) return;
     win.clearInterval(minuteur);
-    pret = true;
     try { win.parent.postMessage({ type: TYPE_PRETE_330 }, win.location.origin); } catch { /* rien */ }
   }, 100);
   return () => { win.clearInterval(minuteur); if (nav) nav.removeEventListener('navigate', surNavigation); };
