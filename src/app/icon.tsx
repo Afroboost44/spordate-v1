@@ -108,8 +108,8 @@ export default async function Icon() {
   }
 
   // 2. Fallback (aucun brand admin uploadé) — on sert le logo statique
-  // `public/icons/placeholder.png`, qui contient désormais le logo Spordateur
-  // cœur+flèche (#D91CD2 192px opaque) et NON plus un carré rose. Même pattern
+  // `public/icons/placeholder.png`, qui contient le logo L1 de SporDate (338 : S en deux
+  // lames, violet sur fond noir opaque, 192 px) et NON plus un carré rose. Même pattern
   // que la branche brand custom (fetch + stream le PNG, préserve l'opacité).
   try {
     const base = (process.env.NEXT_PUBLIC_APP_URL || 'https://spordateur.com').replace(/\/$/, '');

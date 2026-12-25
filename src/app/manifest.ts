@@ -85,7 +85,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     // qui invite le launcher Android à appliquer son thème clair (bug carré
     // blanc home screen).
     icons.push({
-      src: '/icons/placeholder.png?v=40',
+      src: '/icons/placeholder.png?v=41',   // 338 : L1
       sizes: '192x192',
       type: 'image/png',
       purpose: 'any',

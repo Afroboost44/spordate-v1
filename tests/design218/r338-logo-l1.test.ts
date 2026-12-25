@@ -3,7 +3,8 @@
  * Logo L1 (S en deux lames) : barre du bas, logo de secours, Découverte vide ; GET /api/marque ne rend que l'adresse
  * du logo importé (Firebase Storage, https), jamais autre chose. Les cœurs « j'aime » ne changent pas.
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { adresseLogoPublique } from '../../src/lib/brand/logoPublic';
 import { LAME_L1, OPACITE_LAME_BAS_L1 } from '../../src/lib/brand/logoL1';
@@ -45,6 +46,18 @@ const route = src('src/app/api/marque/route.ts');
 v('route : GET seul, réponse { logo } uniquement, jamais de 500', /export async function GET\(\)/.test(route) && !/export async function (POST|PUT|PATCH|DELETE)/.test(route)
   && /NextResponse\.json\(\{ logo \}/.test(route) && /catch \{ logo = null; \}/.test(route));
 v('route : cache public 60 s', /public, max-age=60/.test(route));
+
+// Icônes FIXES du dépôt (favicon.ico, placeholder, badge des notifications) : L1, plus aucune ancienne version.
+const ANCIENNES = new Set(['28fe3bf29bdf69d5ec12b667d9e63370c4e84464f4a95457356aaa07f38b6ecb','5b87b43cb91c50d5c8f97f7751b5cdba3bcb50d28a328c5c7109c00797653435','5c56c5e3c4c59c06e0ba3fdb0f551bc1161564e716a614159e57d18077fcfae0','7d69ca3678426023052e6fa17d7abdf0fc2c37eb9651644de0c9f32b9aafa02c','a2a7ea271b22f2a1a784064bcfc5a95575c9e280ca386655226e3c6ae10bd36b','ce57f6cc4c338f4c882698dad2b6ba45d4099bdb8ad1026123ef405214f4cbca','e65f306f5381f7a19da50c9b1e743ffe0d0fccf431bda1688982b4670754fe05','fb21372e4b581b5c535756baf43250b74121309746097363d7bb22f04a1064da']);
+const empreinte = (p: string) => createHash('sha256').update(readFileSync(join(__dirname, '..', '..', p))).digest('hex');
+const fixes = ['src/app/favicon.ico', 'public/icons/placeholder.png', 'public/icons/logo-badge-96.png'];
+v('icônes fixes : aucune n\'est une ancienne version (cœur + flèche, S, carré rose)', fixes.every((f) => !ANCIENNES.has(empreinte(f))));
+const dims = (p: string) => { const b = readFileSync(join(__dirname, '..', '..', p)); const o = b.indexOf(Buffer.from('IHDR')); return [b.readUInt32BE(o + 4), b.readUInt32BE(o + 8)]; };
+v('icônes fixes : tailles gardées (32, 192, 96)', JSON.stringify([dims(fixes[0]), dims(fixes[1]), dims(fixes[2])]) === JSON.stringify([[32, 32], [192, 192], [96, 96]]));
+const pub = readdirSync(join(__dirname, '..', '..', 'public', 'icons')).sort();
+v('public/icons : seulement le placeholder et le badge (rien d\'autre d\'ancien)', JSON.stringify(pub) === JSON.stringify(['logo-badge-96.png', 'placeholder.png']));
+v('cache : placeholder ?v=41 partout et SW v41 (les anciennes icônes sont purgées)', !/placeholder\.png\?v=(35|40)/.test(src('src/app/layout.tsx') + src('src/app/manifest.ts') + src('public/sw.js'))
+  && /const SW_VERSION = 'v41'/.test(src('public/sw.js')));
 
 console.log(`\n${ok} PASS, ${ko} FAIL`);
 process.exit(ko ? 1 : 0);
