@@ -35,5 +35,10 @@ v('F7 chaque photo garde le crédit', [0, 1, 2].every((i) => { const m = mediaCo
 v('R1 affiche 3 « Réserver un cours » -> /activities (dans l\'espace aussi)', AFFICHES_331[2].cible === 'reserver' && cheminAffiche331('reserver', true) === '/activities' && cheminAffiche331('reserver', false) === '/activities');
 v('R2 « Réserver pour deux » inchangé', cheminAffiche331('reserverDeux', true) === '/reserver');
 
+const esp = lire('src/lib/duo259/espace.ts');
+v('L1 339 lecture en direct : /cours sans cache navigateur (no-store), en POST', esp.includes("cache: 'no-store'") && /method: 'POST'/.test(esp));
+v('L2 339 relecture au retour sur la page (visibilitychange + focus), nettoyée au démontage', comp.includes("addEventListener('visibilitychange', relire)") && comp.includes("removeEventListener('visibilitychange', relire)") && comp.includes("removeEventListener('focus', relire)"));
+v('L3 339 pas de boucle : même réponse -> même objet (prev), effet sans dépendance', comp.includes('JSON.stringify(prev) === JSON.stringify(c) ? prev : c') && /relire\);\n    return \(\) => \{[^}]*\};\n  \}, \[\]\);/.test(comp));
+v('L4 339 aucun stockage local du catalogue', !/localStorage\.setItem|sessionStorage\.setItem/.test(comp + esp));
 console.log(`\n${ok} PASS · ${ko} FAIL`);
 if (ko) process.exit(1);

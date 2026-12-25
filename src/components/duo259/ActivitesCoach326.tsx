@@ -105,6 +105,22 @@ export default function ActivitesCoach326() {
     return () => { vivant = false; };
   }, [essai]);
   const reessayer = useCallback(() => setEssai((n) => n + 1), []);
+  // 339 — le coach change une offre dans son tableau de bord : la carte suit dès que le membre revient sur la page
+  // (onglet ou application de nouveau visible). Relecture silencieuse ; l'état ne change que si la réponse change.
+  useEffect(() => {
+    let vivant = true;
+    const relire = () => {
+      if (document.visibilityState !== 'visible') return;
+      chargerCatalogue().then((c) => {
+        if (!vivant) return;
+        setCatalogue((prev) => (prev && JSON.stringify(prev) === JSON.stringify(c) ? prev : c));
+        setEtat((prev) => (prev === 'liste' || prev === 'vide' ? (c.cours.length ? 'liste' : 'vide') : prev));
+      }).catch(() => { /* la relecture silencieuse n'affiche jamais d'erreur : l'écran garde son état */ });
+    };
+    document.addEventListener('visibilitychange', relire);
+    window.addEventListener('focus', relire);
+    return () => { vivant = false; document.removeEventListener('visibilitychange', relire); window.removeEventListener('focus', relire); };
+  }, []);
 
   return (
     <div className="d218 w-full min-h-[calc(100dvh-var(--d218-entete-h)-var(--d218-barre-h))]">

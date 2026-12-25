@@ -91,6 +91,9 @@ async function appeler<T>(chemin: string, corps: Record<string, unknown>): Promi
   if (!s) throw new Erreur259(403, 'session');
   const r = await fetch(api(chemin), {
     method: 'POST',
+    // 339 — lecture EN DIRECT des offres : jamais de cache navigateur (un POST n'est de toute façon
+    // ni mis en cache par le navigateur, ni par les service workers, ni par Cloudflare).
+    cache: 'no-store',
     headers: { 'Content-Type': 'application/json', 'X-Espace-Token': s.token },
     body: JSON.stringify({ ...corps, code: s.code, slug: s.slug }),
   });
