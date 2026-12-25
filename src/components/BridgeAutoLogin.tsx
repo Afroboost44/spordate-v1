@@ -86,7 +86,8 @@ const SELECTEUR_SQUELETTE = '.d218-squelette, .d218-squelette-page';
 export function poserSuiteDuVoile() {
   try { sessionStorage.setItem(MARQUE_SUITE, '1'); } catch { /* stockage indisponible : la page d'arrivée s'affiche normalement */ }
 }
-export function leverQuandPret(doc: Document = document, delaiMaxMs = 8000): () => void {
+// 330 : dans le cadre de l'espace (attribut posé par le script du layout), 20 s au lieu de 8 (jamais de gris).
+export function leverQuandPret(doc: Document = document, delaiMaxMs = doc.documentElement.hasAttribute('data-cadre-330') ? 20000 : 8000): () => void {
   let calmes = 0;
   const debut = Date.now();
   const minuteur = setInterval(() => {

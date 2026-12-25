@@ -1,0 +1,65 @@
+/**
+ * 330 — « CHOIX A » DU COACH : l'espace Afroboost reste affiché pendant que Rencontre se prépare dans un cadre INVISIBLE
+ * du même site (créé au toucher seulement). Ici, côté Rencontre :
+ *  - on dit au cadre parent « prête » (message SANS donnée, vers la même origine seulement) quand la page n'a plus ni
+ *    voile ni squelette : l'espace l'affiche alors d'un coup ;
+ *  - une fois affichée, toute navigation vers une AUTRE page part au niveau de l'onglet (jamais de pages imbriquées,
+ *    jamais deux historiques) ;
+ *  - aucun service worker n'est enregistré depuis le cadre.
+ * Hors cadre (cas normal), rien ne change.
+ */
+export const TYPE_PRETE_330 = 'sd330-prete';
+export const SELECTEUR_SQUELETTE_330 = '.d218-squelette, .d218-squelette-page';
+
+/** Sommes-nous dans le cadre de l'espace (parent du MÊME site) ? Un cadre d'un autre site renvoie false. */
+export function estDansCadre330(win: Window = window): boolean {
+  try { return win.self !== win.top && !!win.top && win.top.location.origin === win.location.origin; } catch { return false; }
+}
+
+/** Page prête : plus de voile du pont, plus de squelette. PURE (sur le document donné). */
+export function pagePrete330(doc: Document): boolean {
+  try {
+    if (doc.documentElement.hasAttribute('data-pont-afroboost')) return false;
+    return !doc.querySelector(SELECTEUR_SQUELETTE_330);
+  } catch { return false; }
+}
+
+type NavEvt = {
+  destination: { url: string }; navigationType: string; cancelable: boolean; hashChange?: boolean;
+  downloadRequest?: string | null; formData?: unknown; preventDefault: () => void;
+};
+/** Faut-il faire partir cette navigation au niveau de l'onglet ? PURE. */
+export function navigationVersOnglet330(e: NavEvt, ici: string): boolean {
+  if (!e || !e.cancelable || e.hashChange || e.downloadRequest || e.formData) return false;
+  if (e.navigationType === 'traverse' || e.navigationType === 'reload') return false;
+  let dest: URL, cur: URL;
+  try { dest = new URL(e.destination.url); cur = new URL(ici); } catch { return false; }
+  // Next réécrit l'adresse de la même page (paramètres, état) : on la laisse.
+  if (dest.origin === cur.origin && dest.pathname === cur.pathname) return false;
+  return true;
+}
+
+/**
+ * Démarre la surveillance dans le cadre. Renvoie la fonction d'arrêt. Sans effet hors cadre.
+ * `signaler` est appelé UNE fois, après deux relevés calmes de suite (100 ms d'écart).
+ */
+export function demarrerCadre330(win: Window = window, doc: Document = document): () => void {
+  if (!estDansCadre330(win)) return () => {};
+  let calmes = 0;
+  let pret = false;
+  const nav = (win as unknown as { navigation?: { addEventListener: (t: string, f: (e: NavEvt) => void) => void; removeEventListener: (t: string, f: (e: NavEvt) => void) => void } }).navigation;
+  const surNavigation = (e: NavEvt) => {
+    if (!pret || !navigationVersOnglet330(e, win.location.href)) return;
+    e.preventDefault();
+    try { win.top!.location.assign(e.destination.url); } catch { /* rien */ }
+  };
+  if (nav) nav.addEventListener('navigate', surNavigation);
+  const minuteur = win.setInterval(() => {
+    calmes = pagePrete330(doc) ? calmes + 1 : 0;
+    if (calmes < 2) return;
+    win.clearInterval(minuteur);
+    pret = true;
+    try { win.parent.postMessage({ type: TYPE_PRETE_330 }, win.location.origin); } catch { /* rien */ }
+  }, 100);
+  return () => { win.clearInterval(minuteur); if (nav) nav.removeEventListener('navigate', surNavigation); };
+}

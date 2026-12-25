@@ -101,6 +101,15 @@ const nextConfig: NextConfig = {
   // reverse-proxies docker peuvent le réécrire, ceinture+bretelles).
   async headers() {
     return [
+      // 330 (revue de sécurité) : Rencontre ne s'affiche dans un cadre QUE sur son propre site (l'espace Afroboost,
+      // même origine). Tout autre site qui l'encadrerait est refusé par le navigateur (anti-détournement de clics).
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+        ],
+      },
       {
         source: '/manifest.webmanifest',
         headers: [

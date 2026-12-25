@@ -17,6 +17,7 @@ import { BrandProvider } from "@/components/BrandProvider";
 import { getServerTheme, buildThemeStyleString } from "@/lib/theme/server";
 import { getServerBrand } from "@/lib/brand/server";
 import { NOM_ONGLET } from '@/lib/bridge/marque';
+import Cadre330 from '@/components/Cadre330';
 
 // Phase 9.5 c18 BUG K — police globale Plus Jakarta Sans (alternative libre proche
 // de Canva Sans, souhait Bassi). Chargée via next/font/google : self-hosted, pas de
@@ -250,6 +251,8 @@ html[data-pont-afroboost] body * { visibility: hidden !important; }
    première image, pendant que le pont ouvre la session ET jusqu'à ce que la page d'arrivée soit prête. */
 .pont-voile { display: none !important; }
 html[data-pont-afroboost] .pont-voile { display: flex !important; z-index: 2147483646 !important; animation: pont-abandon 0s linear 8s forwards; }
+/* 330 : dans le cadre de l'espace, l'écran SporDate tient plus longtemps (jamais de gris pendant un passage lent). */
+html[data-cadre-330][data-pont-afroboost] .pont-voile { animation-delay: 20s; }
 html[data-pont-afroboost] .pont-voile, html[data-pont-afroboost] .pont-voile * { visibility: visible !important; }
 @keyframes pont-abandon { to { opacity: 0; visibility: hidden; pointer-events: none; } }
         `.trim() }} />
@@ -257,6 +260,7 @@ html[data-pont-afroboost] .pont-voile, html[data-pont-afroboost] .pont-voile * {
 (function(){try{
   var suite=false;
   try{ suite=sessionStorage.getItem('sd318-pont-suite')==='1'; if(suite) sessionStorage.removeItem('sd318-pont-suite'); }catch(e){}
+  try{ if(window.self!==window.top && window.top.location.origin===window.location.origin) document.documentElement.setAttribute('data-cadre-330',''); }catch(e){}
   if(!suite && !/[?&](t|pont327)=/.test(window.location.search)) return;
   document.documentElement.setAttribute('data-pont-afroboost', suite ? 'suite' : '1');
 }catch(e){}})();
@@ -271,6 +275,8 @@ html[data-pont-afroboost] .pont-voile, html[data-pont-afroboost] .pont-voile * {
         <BridgeAutoLogin />
         {/* Pilote Afroboost : n'agit que sur `?pt=` (jeton du pilote) ; le pont historique n'est pas touché. */}
         <PiloteAutoLogin />
+        {/* 330 : dans le cadre invisible de l'espace Afroboost seulement (signal « prête », navigations vers l'onglet). */}
+        <Cadre330 />
         {/* 318 — le voile du pont : l'écran SporDate, HORS des fournisseurs (qui ne rendent rien côté serveur) pour
             être dans le HTML dès la première image ; caché tant que le script inline ne l'allume pas. */}
         <EcranSporDate className="pont-voile" testid="pont-voile" />

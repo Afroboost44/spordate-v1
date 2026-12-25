@@ -7,6 +7,7 @@ import { SpordateurLogo } from '@/components/SpordateurLogo';
 import { EcranSporDate } from '@/components/EcranSporDate';
 import { EN_MODE_INTEGRE } from '@/lib/bridge/destination';
 import { adresseSw, swDuSite, rechargerApresChangement } from '@/lib/pwa/controleurDuSite';
+import { estDansCadre330 } from '@/lib/cadre330/cadre330';
 
 /** 241 — UNE SEULE fenêtre d'installation : celle d'Afroboost. Sous afroboost.com/rencontre
  *  (mode intégré), Rencontre ne propose plus sa propre installation (« Installer Spordateur »
@@ -95,7 +96,8 @@ export default function PWARegister() {
     // FIX fallback Android — timer 5s à nettoyer au unmount.
     let androidFallbackTimer: number | null = null;
 
-    if ('serviceWorker' in navigator) {
+    // 330 : jamais d'enregistrement ni de rechargement par le service worker depuis le cadre invisible de l'espace.
+    if ('serviceWorker' in navigator && !estDansCadre330()) {
       // Fix #204 — cache-bust du body /sw.js à chaque déploiement. Le
       // navigateur ne ré-évalue le SW que si le BODY a changé ; sans query
       // string distincte les déploiements rapides (même hash byte-à-byte
