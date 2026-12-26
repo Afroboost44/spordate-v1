@@ -24,7 +24,7 @@
  * - 'inline' (défaut) : badge horizontal compact (utilisé hero ou inline card)
  * - 'card' : encart avec border + padding (utilisé /sessions vide ou widget dashboard)
  *
- * Mock fallback : MOCK_INTEREST_COUNT depuis sessions-mock (47) si count omis.
+ * 341 — plus de repli inventé : sans count réel, le compteur ne s'affiche pas.
  *
  * Usage :
  *   <InterestCounter />                       // 47 (mock)
@@ -35,10 +35,9 @@
  */
 
 import { Users } from 'lucide-react';
-import { MOCK_INTEREST_COUNT } from '@/lib/sessions-mock';
 
 export interface InterestCounterProps {
-  /** Nombre de membres intéressés. Si omis, fallback MOCK_INTEREST_COUNT (47). */
+  /** Nombre RÉEL de membres intéressés. Si omis : rien n'est affiché (341 — plus de chiffre inventé par défaut). */
   count?: number;
   /** Variant visuel. Défaut 'inline'. */
   variant?: 'inline' | 'card';
@@ -50,7 +49,7 @@ export function InterestCounter({
   variant = 'inline',
   className = '',
 }: InterestCounterProps) {
-  const value = count ?? MOCK_INTEREST_COUNT;
+  const value = count ?? 0;
 
   // Anti-ghost-town : on n'affiche jamais "0 membres intéressés"
   if (value <= 0) return null;

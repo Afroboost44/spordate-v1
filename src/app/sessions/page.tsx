@@ -34,11 +34,10 @@
 import { getUpcomingSessions, getActivity } from '@/services/firestore';
 import { SessionCard } from '@/components/sessions/SessionCard';
 import { EmptyStateSessions } from '@/components/sessions/EmptyStateSessions';
-import { InterestCounter } from '@/components/sessions/InterestCounter';
 import { WaitlistCityCard } from '@/components/sessions/WaitlistCityCard';
 import { PastSessionsGallery } from '@/components/sessions/PastSessionsGallery';
 import { HeroStorySection } from '@/components/sessions/HeroStorySection';
-import { MOCK_WAITLIST_CITIES, MOCK_INTEREST_COUNT } from '@/lib/sessions-mock';
+import { MOCK_WAITLIST_CITIES } from '@/lib/sessions-mock';
 import type { Session, Activity } from '@/types/firestore';
 
 // ISR : revalidate la page toutes les 60s (équilibre fraîcheur countdown vs coût Firestore)
@@ -97,7 +96,7 @@ export default async function SessionsPage() {
           <p className="text-base sm:text-lg text-white/70 font-light max-w-2xl">
             Du sport pour de vraies rencontres en Suisse romande. Pas de swipe, du sport ensemble.
           </p>
-          <InterestCounter count={MOCK_INTEREST_COUNT} />
+          {/* 341 — compteur « 47 membres intéressés » retiré : le chiffre était inventé. */}
         </header>
 
         {/* ============= GRID SESSIONS / EMPTY STATE ============= */}
@@ -143,7 +142,6 @@ export default async function SessionsPage() {
                 key={city.city}
                 city={city.city}
                 expectedDate={city.expectedDate}
-                interested={city.interested}
               />
             ))}
           </div>

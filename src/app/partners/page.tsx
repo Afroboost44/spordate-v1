@@ -171,10 +171,7 @@ export default function PartnersPage() {
               </Button>
             </div>
 
-            <div className="flex gap-8 pt-4">
-              <div><p className="text-2xl font-light text-white">150+</p><p className="text-xs text-white/30">{t('partners_hero_stat_bookings')}</p></div>
-              <div><p className="text-2xl font-light text-white">500+</p><p className="text-xs text-white/30">{t('partners_hero_stat_users')}</p></div>
-            </div>
+            {/* 341 — les deux chiffres inventés (réservations, utilisateurs actifs) sont retirés, sans remplacement. */}
           </div>
         </div>
       </section>
@@ -302,9 +299,7 @@ export default function PartnersPage() {
       {/* ── URGENCE ── */}
       <section className="py-16 border-t border-white/5">
         <div className="container mx-auto px-6 max-w-2xl text-center space-y-4">
-          <p className="text-lg text-white/60 font-light italic">
-            {t('partners_urgency_quote')}
-          </p>
+          {/* 341 — citation sans auteur « Nous sélectionnons seulement quelques partenaires… » retirée (décision du coach). */}
           <p className="text-accent font-medium">{t('partners_urgency_question')}</p>
         </div>
       </section>

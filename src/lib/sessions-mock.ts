@@ -78,9 +78,10 @@ export const MOCK_TESTIMONIALS: MockTestimonial[] = [
 // =============================================================
 
 export const MOCK_WAITLIST_CITIES: MockWaitlistCity[] = [
-  { city: 'Lausanne', expectedDate: 'Été 2026', interested: 23 },
-  { city: 'Zürich', expectedDate: 'Automne 2026', interested: 41 },
-  { city: 'Bern', expectedDate: 'Hiver 2026', interested: 17 },
+  // 341 — compteurs d'intéressés (23 / 41 / 17) retirés : ils étaient inventés. Villes et dates gardées.
+  { city: 'Lausanne', expectedDate: 'Été 2026' },
+  { city: 'Zürich', expectedDate: 'Automne 2026' },
+  { city: 'Bern', expectedDate: 'Hiver 2026' },
 ];
 
 // =============================================================

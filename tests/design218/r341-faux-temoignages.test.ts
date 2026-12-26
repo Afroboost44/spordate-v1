@@ -44,5 +44,27 @@ const def = A.slice(A.indexOf('const DEFAULT_SITE'), A.indexOf('swissTitle', A.i
 v('D1 éditeur admin des avis gardé (structure existante)', /admin_manage_site_testimonials/.test(A) && /testimonial\$\{i\}Name/.test(A));
 v('D2 valeurs par défaut des avis toutes vides', /testimonialsTitle: ""/.test(def) && [1, 2, 3, 4].every((i) => new RegExp(`testimonial${i}Name: "", testimonial${i}City: "", testimonial${i}Text: "", testimonial${i}Sport: ""`).test(def)));
 
+// E — 341 (décisions du coach, 15:40) : chiffres et citation inventés retirés hors de l'accueil
+const P = lire('src/app/partners/page.tsx');
+const LG = lire('src/context/LanguageContext.tsx');
+v('E1 /partners : plus de « 150+ » ni de « 500+ »', !/150\+/.test(P) && !/500\+/.test(P));
+v('E2 /partners : clés « réservations cette semaine » / « utilisateurs actifs » retirées (FR/EN/DE)', !/partners_hero_stat_/.test(P) && !/partners_hero_stat_/.test(LG));
+v('E3 /partners : citation « quelques partenaires par ville » retirée (FR/EN/DE)', !/partners_urgency_quote/.test(P) && !/partners_urgency_quote/.test(LG)
+  && !/quelques partenaires par ville/.test(LG) && !/few partners per city/.test(LG) && !/nur wenige Partner/.test(LG));
+v('E4 /partners : la question et le formulaire restent', /partners_urgency_question/.test(P) && /id="formulaire"/.test(P));
+const SE = lire('src/app/sessions/page.tsx');
+const MK = lire('src/lib/sessions-mock.ts');
+const IC = lire('src/components/sessions/InterestCounter.tsx');
+v('E5 /sessions : plus de compteur « 47 membres intéressés »', !/InterestCounter/.test(SE.replace(/\/\*[\s\S]*?\*\//g, '')) && !/MOCK_INTEREST_COUNT/.test(SE));
+v('E6 /sessions : plus de compteurs 23 / 41 / 17 sur les villes à venir', !/interested=\{/.test(SE) && !/interested:\s*\d/.test(MK));
+v('E7 /sessions : villes à venir et « Notre histoire » gardées', /MOCK_WAITLIST_CITIES\.map/.test(SE) && ['Lausanne', 'Zürich', 'Bern'].every((c) => MK.includes(`city: '${c}'`)) && /HERO_STORY_PARAGRAPHS/.test(SE) && /<HeroStorySection/.test(SE));
+v('E8 compteur d’intérêt : plus aucun repli inventé (sans chiffre réel, rien ne s’affiche)', !/MOCK_INTEREST_COUNT/.test(IC) && /count \?\? 0/.test(IC));
+const fichiersApp = fichiers.filter((f) => f.startsWith('src/app/') || f.startsWith('src/components/'));
+v('E9 MOCK_INTEREST_COUNT n’est plus utilisé par aucune page ni composant', fichiersApp.every((f) => !/MOCK_INTEREST_COUNT/.test(lire(f))));
+
+// F — remarque de Cowork : « réseau SporDate », jamais « réseau Spordateur »
+v('F1 accueil et admin : « Rejoins le réseau SporDate »', /Rejoins le réseau SporDate\./.test(L) && /Rejoins le reseau SporDate\./.test(A));
+v('F2 plus aucun « réseau Spordateur » (FR/EN/DE)', fichiers.every((f) => !/r[ée]seau Spordateur|Spordateur network|Spordateur-Netzwerk/.test(lire(f))));
+
 console.log(`${ok} PASS · ${ko} FAIL`);
 process.exit(ko ? 1 : 0);
