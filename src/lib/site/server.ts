@@ -21,6 +21,7 @@
  */
 import { unstable_cache } from 'next/cache';
 import { getAdminDb } from '@/lib/firebase/admin';
+import { champsTextePublics344 } from '@/lib/site/champsPublics344';
 
 /** Sous-ensemble string-only de `settings/site` consommé par la landing. */
 export type ServerSiteConfig = Record<string, string>;
@@ -34,11 +35,8 @@ async function fetchSiteConfig(): Promise<ServerSiteConfig> {
     // Filtre uniquement les champs string (brand est un sous-objet, géré
     // ailleurs via getServerBrand). La home consomme exclusivement des
     // strings : heroImage, heroTitle1/2/3, primaryColor, step*, etc.
-    const out: ServerSiteConfig = {};
-    for (const [k, v] of Object.entries(data)) {
-      if (typeof v === 'string') out[k] = v;
-    }
-    return out;
+    // 344 — les anciens champs témoignages (testimonial*) ne partent plus dans le HTML de l'accueil.
+    return champsTextePublics344(data);
   } catch {
     // Silent fallback — server fetch peut échouer en local sans .env Admin SDK.
     return {};
@@ -47,7 +45,7 @@ async function fetchSiteConfig(): Promise<ServerSiteConfig> {
 
 const getCachedSiteConfig = unstable_cache(
   fetchSiteConfig,
-  ['site-config-strings'],
+  ['site-config-strings-344'],
   {
     revalidate: 60,
     tags: ['theme:site'],

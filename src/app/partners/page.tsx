@@ -132,7 +132,8 @@ export default function PartnersPage() {
             <Link href="/" className="flex items-center gap-2 min-w-0">
               {/* Accent feature — SVG inline (admin Couleur principale). */}
               <SpordateurLogo className="h-7 w-7 sm:h-8 sm:w-8 text-accent flex-shrink-0" />
-              <span className="text-base sm:text-lg font-light tracking-widest uppercase truncate">{t('partners_brand')}</span>
+              {/* 344 — la marque s'écrit « SporDate » : plus de majuscules forcées (« SPORDATEUR »). */}
+              <span className="text-base sm:text-lg font-semibold truncate">{t('partners_brand')}</span>
             </Link>
           </div>
           <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">

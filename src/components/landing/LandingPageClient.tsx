@@ -27,6 +27,7 @@ import { ACTIONS_POINTS } from '@/lib/design218/navigation';
 import { saveReferralCode } from '@/lib/referral/refStorage';
 import { PartnerContactDialog } from '@/components/landing/PartnerContactDialog';
 import { useLanguage } from '@/context/LanguageContext';
+import { champsTextePublics344 } from '@/lib/site/champsPublics344';
 
 // ─── S LOGO COMPONENT ────────────────────────────────────
 // Accent feature : inline SVG suit text-accent (dynamique admin /admin Couleur principale).
@@ -141,10 +142,8 @@ export default function LandingPageClient({ initialSite }: LandingPageClientProp
               const raw = snap.data() as Record<string, unknown>;
               // Filtre les sous-objets non-string (ex: brand) pour rester
               // compatible avec le shape Record<string, string> existant.
-              const flat: Record<string, string> = {};
-              for (const [k, v] of Object.entries(raw)) {
-                if (typeof v === 'string') flat[k] = v;
-              }
+              // 344 — anciens témoignages (testimonial*) écartés, comme côté serveur.
+              const flat = champsTextePublics344(raw);
               setSite(prev => ({ ...prev, ...flat }));
             }
           },
