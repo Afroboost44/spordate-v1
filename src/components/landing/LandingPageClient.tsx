@@ -61,13 +61,6 @@ const FEATURED_ACTIVITIES: ActivityItem[] = [
   { id: 'dance_fitness', name: 'Dance Fitness',   type: 'dance', image: 'https://images.unsplash.com/photo-1504609773096-104ff2c73ba4?w=600&h=400&fit=crop' },
 ];
 
-const TESTIMONIALS = [
-  { name: 'Amina K.', location: 'Genève', image: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=200&h=200&fit=crop&crop=face', text: "J'ai trouvé ma partenaire d'Afroboost. On se motive chaque semaine, c'est devenu notre rituel.", activity: 'Afroboost' },
-  { name: 'Karim D.', location: 'Zurich', image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&crop=face', text: "Fan de salsa depuis 3 ans, j'ai enfin trouvé une partenaire à mon niveau.", activity: 'Salsa' },
-  { name: 'Léa M.', location: 'Lausanne', image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop&crop=face', text: "J'ai découvert le Dance Fitness via l'app. Ambiance incroyable, zéro pression.", activity: 'Dance Fitness' },
-  { name: 'David N.', location: 'Bern', image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face', text: "Bachata en duo, c'est 100x mieux. On danse, on rigole, c'est tout.", activity: 'Bachata' },
-];
-
 const SWISS_CITIES = ['Genève', 'Zurich', 'Lausanne', 'Bern', 'Bâle', 'Lucerne', 'Neuchâtel', 'Fribourg'];
 
 // Valeurs par défaut côté client — utilisées uniquement si le Server Component
@@ -83,7 +76,6 @@ const DEFAULT_SITE_FIELDS: Record<string, string> = {
   step3Title: "Bouge & kiffe", step3Desc: "Retrouve ton match dans un studio partenaire. L'expérience commence ici.", step3Image: "https://images.unsplash.com/photo-1529516548873-9ce57c8f155e?w=800&h=600&fit=crop",
   sectionTitle: "Trouve ton move.", sectionSubtitle: "Sport ou danse, débutant ou avancé. Chaque activité est une opportunité de rencontre.",
   ctaFinalTitle: "Prêt à bouger ?", ctaFinalSubtitle: "Rejoins la communauté. Trouve ton partenaire.", ctaFinalButton: "Créer mon profil",
-  testimonialsTitle: "Ils bougent déjà ensemble.",
   swissTitle: "Actif dans toute la Suisse.", swissSubtitle: "Studios partenaires, salles de danse et espaces fitness.", swissImage: "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?w=800&h=1000&fit=crop",
   partnerTitle: "Studio de danse ou salle de sport ?", partnerSubtitle: "Rejoins le réseau Spordateur. Remplis tes cours, gagne en visibilité.", partnerCta1: "Devenir partenaire", partnerCta2: "Nous contacter",
 };
@@ -171,7 +163,7 @@ export default function LandingPageClient({ initialSite }: LandingPageClientProp
     <div className="d218 min-h-screen">
 
       {/* ── EN-TÊTE (218) : logo « Rencontre » + « ⋯ » (ancres, devenir partenaire). Les liens
-          Méthode / Activités / Témoignages / Rejoindre de l'ancien menu en MAJUSCULES vivent
+          Méthode / Activités / Rejoindre de l'ancien menu en MAJUSCULES vivent
           dans le « ⋯ » et dans la page ; « Rejoindre » = « Commencer » du héros. ── */}
       <nav className="d218-entete sticky top-0 z-50" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
         <div className="container mx-auto px-4 md:px-6 h-[60px] flex items-center justify-between gap-3">
@@ -282,34 +274,10 @@ export default function LandingPageClient({ initialSite }: LandingPageClientProp
         </div>
       </section>
 
-      {/* ── TÉMOIGNAGES ── */}
-      <section id="stories" className="py-14 md:py-20 border-t border-[color:var(--sv-filet)]">
-        <div className="container mx-auto px-5 md:px-6">
-          <div className="max-w-xl mb-10">
-            <p className="d218-sur mb-3">{t('landing_testimonials')}</p>
-            <h2 className="d218-titre-2">{site.testimonialsTitle}</h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {TESTIMONIALS.map((testimonial, idx) => (
-              <div key={idx} className="d218-carte p-6 md:p-8">
-                <p className="d218-ital text-[18px] leading-relaxed mb-6">&ldquo;{testimonial.text}&rdquo;</p>
-                <div className="flex items-center gap-3">
-                  <div className="h-11 w-11 rounded-full overflow-hidden grayscale">
-                    <img src={testimonial.image} alt={testimonial.name} className="w-full h-full object-cover" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold">{testimonial.name}</p>
-                    <p className="d218-petit !text-xs">{testimonial.location} &middot; {testimonial.activity}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── SUISSE ── */}
-      <section className="py-14 md:py-20">
+      {/* 341 — la section témoignages est retirée : ses quatre avis étaient inventés (aucun vrai membre).
+          Aucun remplacement ; de vrais avis ne reviendront qu'avec de vraies personnes. ── */}
+      {/* ── SUISSE ── (341 : filet repris de la section retirée, pour garder l'alternance) */}
+      <section className="py-14 md:py-20 border-t border-[color:var(--sv-filet)]">
         <div className="container mx-auto px-5 md:px-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
             <div>

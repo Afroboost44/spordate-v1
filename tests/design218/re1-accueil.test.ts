@@ -26,8 +26,9 @@ v('A12 « ⋯ » de l’accueil (ancres + devenir partenaire)', /<MenuPoints act
 // B — aucune fonction perdue
 v('B1 réglages admin + temps réel gardés', /onSnapshot\(/.test(S) && /initialSite/.test(S));
 v('B2 parrainage ?ref= gardé', /saveReferralCode\(ref\)/.test(S));
-v('B3 sections Méthode / Activités / Témoignages gardées (ancres)', ['id="method"', 'id="activities"', 'id="stories"'].every((x) => RENDU.includes(x)));
-v('B4 trois étapes, 8 activités, témoignages, villes suisses', /site\.step3Title/.test(RENDU) && /FEATURED_ACTIVITIES\.map/.test(RENDU) && /TESTIMONIALS\.map/.test(RENDU) && /SWISS_CITIES\.map/.test(RENDU));
+// 341 — la section Témoignages (#stories) est retirée : ses avis étaient inventés.
+v('B3 sections Méthode / Activités gardées (ancres) ; Témoignages retirée (341)', ['id="method"', 'id="activities"'].every((x) => RENDU.includes(x)) && !RENDU.includes('id="stories"'));
+v('B4 trois étapes, 8 activités, villes suisses (témoignages retirés, 341)', /site\.step3Title/.test(RENDU) && /FEATURED_ACTIVITIES\.map/.test(RENDU) && !/TESTIMONIALS/.test(S) && /SWISS_CITIES\.map/.test(RENDU));
 v('B5 partenaires : « Devenir partenaire » et « Nous contacter » (fenêtre)', /href="\/partners"/.test(RENDU) && /setContactOpen\(true\)/.test(RENDU) && /<PartnerContactDialog/.test(RENDU));
 v('B6 appel final et inscription gardés', /site\.ctaFinalButton/.test(RENDU));
 v('B7 pied de page gardé (liens, réseaux, lien connexion)', /footer_section_legal/.test(RENDU) && /Instagram/.test(RENDU) && /footer_copyright/.test(RENDU));

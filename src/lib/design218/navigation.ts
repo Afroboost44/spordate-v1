@@ -71,7 +71,6 @@ export const ACTIONS_POINTS: Record<'accueil' | 'activites' | 'profil', ActionPo
   accueil: [
     { id: 'methode', cle: 'd218_pt_methode', label: 'Comment ça marche', icone: 'aide', href: '#method' },
     { id: 'activites', cle: 'd218_pt_activites', label: 'Les activités', icone: 'cal', href: '#activities' },
-    { id: 'temoignages', cle: 'd218_pt_temoignages', label: 'Témoignages', icone: 'chat', href: '#stories' },
     { id: 'partenaires', cle: 'd218_pt_partenaires', label: 'Devenir partenaire', icone: 'lieu', href: '/partners' },
   ],
   activites: [
