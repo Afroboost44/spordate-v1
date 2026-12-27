@@ -19,7 +19,7 @@ import { Catalogue259, Erreur259, chargerCatalogue, lienGps, lireSessionEspace }
 import { ACTIONS_POINTS } from '@/lib/design218/navigation';
 import { urlEspaceMembre } from '@/lib/duo259/entree326';
 import { MenuPoints } from '@/components/design218/MenuPoints';
-import { adresseSure, mediaCours335, type Media335 } from '@/lib/duo259/media335';
+import { adresseSure, mediaCours335, CREDIT_DEFAUT_335, ORIGINE_MEDIAS_366, type Media335 } from '@/lib/duo259/media335';
 import { rythme339 } from '@/lib/duo259/horaire339';
 
 type Etat = 'chargement' | 'liste' | 'vide' | 'session' | 'ferme' | 'erreur';
@@ -65,19 +65,28 @@ function useAnimationsReduites() {
   return r;
 }
 
-/** 335 — la zone média de 220 px de la carte d'offre du site. */
-function MediaOffre335({ m, reduit }: { m: Media335; reduit: boolean }) {
+/**
+ * 335 — la zone média de 220 px de la carte d'offre du site.
+ * 366 — jamais d'image cassée : si l'image (ou la vidéo) de l'offre ne se charge pas, la carte prend la photo par
+ * défaut de son rang (Lucas Vuitel, crédit affiché), la même que pour une offre sans média. Une vidéo montre son
+ * aperçu (ou cette photo) pendant le chargement : jamais de cadre noir ni gris.
+ */
+function MediaOffre335({ m, reduit }: { m: Media335 & { repli: string }; reduit: boolean }) {
+  const [echec, setEchec] = useState<string | null>(null);
+  const tombe = echec === m.src && m.type !== 'defaut';
+  const vue: Media335 = tombe ? { type: 'defaut', src: m.repli, credit: CREDIT_DEFAUT_335 } : m;
   return (
-    <div className="d335-media" data-testid="r335-media" data-media={m.type}>
-      {m.type === 'video' ? (
-        <video src={m.src} poster={m.poster || undefined} autoPlay={!reduit} muted loop playsInline preload="metadata"
-          aria-hidden="true" tabIndex={-1} />
+    <div className="d335-media" data-testid="r335-media" data-media={vue.type} data-repli={tombe ? '1' : undefined}>
+      {vue.type === 'video' ? (
+        <video key={vue.src} src={vue.src} poster={vue.poster || undefined} autoPlay={!reduit} muted loop playsInline preload="metadata"
+          aria-hidden="true" tabIndex={-1} onError={() => setEchec(m.src)} />
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={m.src} alt="" loading="lazy" decoding="async" draggable={false} />
+        <img key={vue.src} src={vue.src} alt="" loading="lazy" decoding="async" draggable={false}
+          onError={vue.type === 'defaut' ? undefined : () => setEchec(m.src)} />
       )}
-      {m.type === 'image' && <span className="d335-ico-photo" aria-hidden="true"><IconePhoto /></span>}
-      {m.type === 'defaut' && <span className="d335-credit" data-testid="r335-credit">{m.credit}</span>}
+      {vue.type === 'image' && <span className="d335-ico-photo" aria-hidden="true"><IconePhoto /></span>}
+      {vue.type === 'defaut' && <span className="d335-credit" data-testid="r335-credit">{vue.credit}</span>}
     </div>
   );
 }
@@ -90,6 +99,8 @@ export default function ActivitesCoach326() {
   const espace = urlEspaceMembre(lireSessionEspace()?.code);
   const reduit = useAnimationsReduites();
   const base = process.env.NEXT_PUBLIC_BASE_PATH || '';
+  // 366 — les médias des offres viennent d'afroboost.com (jamais du domaine ou de l'application de SporDate).
+  const origineMedias = process.env.NEXT_PUBLIC_AFROBOOST_ORIGIN || ORIGINE_MEDIAS_366;
 
   useEffect(() => {
     let vivant = true;
@@ -168,7 +179,7 @@ export default function ActivitesCoach326() {
               return (
                 <li key={c.course_id} className="d335-offre d273-arrivee"
                   style={{ animationDelay: `${Math.min(i, 6) * 60}ms` }} data-testid="r326-cours">
-                  <MediaOffre335 m={mediaCours335(c, base, i)} reduit={reduit} />
+                  <MediaOffre335 m={mediaCours335(c, base, i, origineMedias)} reduit={reduit} />
                   <div className="d335-corps">
                     <h2 className="d335-nom">{c.nom}</h2>
                     {/* 339 — deux cours du même nom se distinguent d'un coup d'œil : leur rythme (vraies dates) sous le titre. */}

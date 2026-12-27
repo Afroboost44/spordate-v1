@@ -52,18 +52,43 @@ export function estImage(u: string): boolean {
   return /\.(jpe?g|png|webp|avif|gif)$/.test(chemin) || /\/image\/upload\//.test(chemin);
 }
 
-/** PURE — le média de la carte, préfixé par le basePath pour les chemins locaux. */
-export function mediaCours335(c: ChampsMedia335 | null | undefined, base = '', rang = 0): Media335 {
+/** 366 — l'origine des médias des offres : ils sont servis par AFROBOOST (/api/files/…), jamais par SporDate. */
+export const ORIGINE_MEDIAS_366 = 'https://afroboost.com';
+
+/** PURE — 366 : un chemin RELATIF d'une offre (« /api/files/… ») est un fichier d'afroboost.com ; préfixé par le basePath
+ *  de SporDate (/rencontre/api/files/…), il répondait 404 (image cassée chez le coach, 27/12). Adresse absolue. */
+export function urlMediaOffre366(u: string, origine: string = ORIGINE_MEDIAS_366): string {
+  if (!u.startsWith('/')) return u;
+  const o = String(origine || ORIGINE_MEDIAS_366).replace(/\/+$/, '');
+  return /^https:\/\/[^/\s]+$/.test(o) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(o) ? `${o}${u}` : `${ORIGINE_MEDIAS_366}${u}`;
+}
+
+/** PURE — la photo par défaut d'un rang (339 : les 3 photos Lucas Vuitel alternent), préfixée par le basePath. */
+export function photoDefaut335(base = '', rang = 0): string {
   const b = (base || '').replace(/\/+$/, '');
-  const local = (s: string) => (s.startsWith('/') ? `${b}${s}` : s);
-  const images = (Array.isArray(c?.images) ? c!.images : []).slice(0, IMAGES_MAX_335)
-    .map(adresseSure).filter((s): s is string => !!s);
-  const video = adresseSure(c?.videoUrl);
-  const vignette = adresseSure(c?.thumbnail);
-  const image = vignette || images[0] || (video && estImage(video) ? video : null);
-  if (video && estFichierVideo(video)) return { type: 'video', src: local(video), poster: image ? local(image) : null };
-  if (image) return { type: 'image', src: local(image) };
   const n = PHOTOS_DEFAUT_335.length;
   const r = Number.isInteger(rang) && rang > 0 ? rang % n : 0;
-  return { type: 'defaut', src: `${b}${PHOTOS_DEFAUT_335[r]}`, credit: CREDIT_DEFAUT_335 };
+  return `${b}${PHOTOS_DEFAUT_335[r]}`;
+}
+
+/**
+ * PURE — le média de la carte.
+ *  - Les médias de l'offre (chemins relatifs) deviennent des adresses ABSOLUES d'afroboost.com (366).
+ *  - 366 : un FICHIER VIDÉO rangé dans `thumbnail` ou `images[]` (cas réel « PULSE x10 ») n'est jamais posé dans un
+ *    <img> : il devient la vidéo de la carte.
+ *  - Une vidéo sans image d'aperçu prend la photo par défaut en aperçu : jamais de cadre noir ni gris pendant le chargement.
+ *  - `repli` : la photo par défaut du rang, prise par la carte si le média échoue au chargement (jamais d'image cassée).
+ */
+export function mediaCours335(c: ChampsMedia335 | null | undefined, base = '', rang = 0,
+  origine: string = ORIGINE_MEDIAS_366): Media335 & { repli: string } {
+  const abs = (s: string) => urlMediaOffre366(s, origine);
+  const candidats = [c?.thumbnail, ...(Array.isArray(c?.images) ? c!.images : []).slice(0, IMAGES_MAX_335)]
+    .map(adresseSure).filter((s): s is string => !!s);
+  const videoUrl = adresseSure(c?.videoUrl);
+  const image = candidats.find((s) => !estFichierVideo(s)) || (videoUrl && estImage(videoUrl) ? videoUrl : null);
+  const video = videoUrl && estFichierVideo(videoUrl) ? videoUrl : candidats.find(estFichierVideo) || null;
+  const repli = photoDefaut335(base, rang);
+  if (video) return { type: 'video', src: abs(video), poster: image ? abs(image) : repli, repli };
+  if (image) return { type: 'image', src: abs(image), repli };
+  return { type: 'defaut', src: repli, credit: CREDIT_DEFAUT_335, repli };
 }

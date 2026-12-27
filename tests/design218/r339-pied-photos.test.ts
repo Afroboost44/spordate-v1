@@ -28,7 +28,7 @@ v('F1 3 photos Lucas Vuitel distinctes', new Set(PHOTOS_DEFAUT_335).size === 3);
 v('F2 elles alternent d\'une carte à l\'autre (0,1,2 puis 0)', srcs[0] !== srcs[1] && srcs[1] !== srcs[2] && srcs[0] !== srcs[2] && srcs[3] === srcs[0], srcs);
 v('F3 rang absent ou faux -> 1re photo (jamais de gris)', mediaCours335({}).src === PHOTOS_DEFAUT_335[0] && mediaCours335({}, '', -1).src === PHOTOS_DEFAUT_335[0] && mediaCours335({}, '', 1.5).src === PHOTOS_DEFAUT_335[0]);
 v('F4 un vrai média du coach passe avant l\'alternance', mediaCours335({ thumbnail: 'https://res.cloudinary.com/x/image/upload/a.jpg' }, '', 1).type === 'image');
-v('F5 la carte passe son rang', comp.includes('mediaCours335(c, base, i)'));
+v('F5 la carte passe son rang (366 : et l\'origine des médias)', /mediaCours335\(c, base, i[,)]/.test(comp));
 v('F6 les 3 fichiers existent dans public/', PHOTOS_DEFAUT_335.every((p) => statSync(join(RACINE, 'public', p)).size > 10000));
 v('F7 chaque photo garde le crédit', [0, 1, 2].every((i) => { const m = mediaCours335({}, '', i); return m.type === 'defaut' && m.credit === 'Photo : Lucas Vuitel - MaVu'; }));
 

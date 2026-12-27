@@ -4,7 +4,7 @@
  */
 import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { mediaCours335, adresseSure, estFichierVideo, CREDIT_DEFAUT_335, PHOTO_DEFAUT_335 } from '../../src/lib/duo259/media335';
+import { mediaCours335, adresseSure, estFichierVideo, urlMediaOffre366, CREDIT_DEFAUT_335, PHOTO_DEFAUT_335 } from '../../src/lib/duo259/media335';
 let ok = 0, ko = 0;
 const v = (l: string, c: boolean, d?: unknown) => { if (c) { ok++; console.log(`PASS  ${l}`); } else { ko++; console.log(`FAIL  ${l}`, d ?? ''); } };
 const RACINE = join(__dirname, '..', '..');
@@ -43,6 +43,30 @@ v('B8 aucun prix affiché ni calculé', !/prix_place|ouvrirPaiement|montant\(/.t
 v('B9 aucun lien vers les activités partenaires', !/\/activities\b|partenaire/i.test(comp.replace(/\/\*[\s\S]*?\*\//g, '')));
 v('B11 le lien du lieu ne sort que vers une adresse https (adresseSure(lienGps(…)))', comp.includes('adresseSure(lienGps(c.lieu.gps))') && comp.includes('href={carte}') && comp.includes('rel="noopener noreferrer"'));
 v('B10 aucun emoji', !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(comp + bloc));
+
+// D — 366 (coach, 27/12) : images cassées dans « Les cours Afroboost de ton coach » (chemins relatifs d'afroboost.com
+// préfixés par /rencontre -> 404) et vidéo .mp4 de « PULSE x10 » posée dans un <img>. Données = champs RÉELS de GET /api/offers.
+const IMG = '/api/files/ca235e1e60dd42a5/image_ca235e1e60dd42a5.jpg';
+const MP4 = '/api/files/d448d25222714116/video_d448d25222714116.mp4';
+const PNG = '/api/files/44d0e777a19b41ba/image_44d0e777a19b41ba.png';
+v('D1 chemin relatif d\'une offre -> adresse absolue https://afroboost.com (jamais /rencontre/api/files)', (() => { const m = mediaCours335({ thumbnail: IMG, images: [IMG] }, '/rencontre', 0);
+  return m.type === 'image' && m.src === 'https://afroboost.com' + IMG; })());
+v('D2 « PULSE x10 » : .mp4 dans thumbnail et images[] -> vidéo, jamais un <img>', (() => { const m = mediaCours335({ thumbnail: MP4, images: [MP4] }, '/rencontre', 1);
+  return m.type === 'video' && m.src === 'https://afroboost.com' + MP4; })());
+v('D3 vidéo sans image d\'aperçu -> la photo par défaut du rang en aperçu (jamais un cadre noir ou gris)', (() => { const m = mediaCours335({ thumbnail: MP4 }, '/rencontre', 1);
+  return m.type === 'video' && m.poster === '/rencontre/activites335/offre-deux.jpg'; })());
+v('D4 vidéo + image : l\'image de l\'offre (absolue) en aperçu', (() => { const m = mediaCours335({ thumbnail: IMG, videoUrl: MP4 }, '/rencontre');
+  return m.type === 'video' && m.poster === 'https://afroboost.com' + IMG; })());
+v('D5 videoUrl qui est une image (cas « Mensuel Liberté ») -> image absolue', (() => { const m = mediaCours335({ thumbnail: '', images: [], videoUrl: PNG }, '/rencontre');
+  return m.type === 'image' && m.src === 'https://afroboost.com' + PNG; })());
+v('D6 chaque média porte son repli (photo par défaut du rang, basePath compris)', mediaCours335({ thumbnail: IMG }, '/rencontre', 2).repli === '/rencontre/activites335/offre-cours.jpg'
+  && mediaCours335({}, '/rencontre', 0).repli === '/rencontre/activites335/defaut-offre.jpg');
+v('D7 origine réglée (NEXT_PUBLIC_AFROBOOST_ORIGIN) respectée ; origine douteuse -> afroboost.com', urlMediaOffre366(IMG, 'https://staging.example') === 'https://staging.example' + IMG
+  && urlMediaOffre366(IMG, 'javascript:alert(1)') === 'https://afroboost.com' + IMG && urlMediaOffre366(IMG, 'http://evil.example') === 'https://afroboost.com' + IMG
+  && urlMediaOffre366(CL) === CL);
+v('D8 la carte retombe sur la photo par défaut si le média échoue (onError sur <img> et <video>)', /onError=\{\(\) => setEchec\(m\.src\)\}/.test(comp)
+  && (comp.match(/onError=/g) || []).length >= 2 && comp.includes("{ type: 'defaut', src: m.repli, credit: CREDIT_DEFAUT_335 }"));
+v('D9 médias lus depuis l\'origine Afroboost (jamais le domaine de SporDate)', comp.includes('mediaCours335(c, base, i, origineMedias)') && comp.includes('NEXT_PUBLIC_AFROBOOST_ORIGIN || ORIGINE_MEDIAS_366'));
 
 console.log(`\n${ok} PASS · ${ko} FAIL`);
 if (ko) process.exit(1);
