@@ -64,6 +64,13 @@ const evt = (url: string, extra: Record<string, unknown> = {}) => { const e: any
     v('C11b cadre affiché, « remplacer » : remplacement au niveau de l\'onglet (pas d\'entrée en plus)', e7.empeche && f.assigns[2] === 'REMPLACE https://afroboost.com/rencontre/login');
     const e8 = evt('https://afroboost.com/espace/AFR-1'); f.ecoutes.navigate(e8);
     v('C11c bouton retour vers l\'espace d\'origine : simple retour d\'historique (le cadre se ferme)', e8.empeche && f.assigns[3] === 'RETOUR');
+    // 366 — « Compléter mon profil » dans l'application Android : la page profil renvoie vers « Mon profil » de l'espace
+    // (/espace/<code>#mon-profil, 252). Ce n'est PAS un retour : l'onglet y va (remplacement), l'ancre est gardée.
+    const e9 = evt('https://afroboost.com/espace/AFR-1#mon-profil', { navigationType: 'replace' }); f.ecoutes.navigate(e9);
+    v('C11d 366 espace + ancre « Mon profil » (remplacer) : l\'onglet y va, ancre gardée, jamais un retour d\'historique', e9.empeche
+      && f.assigns[4] === 'REMPLACE https://afroboost.com/espace/AFR-1#mon-profil' && f.assigns.filter((x) => x === 'RETOUR').length === 1);
+    const e10 = evt('https://afroboost.com/espace/AFR-1#mon-profil'); f.ecoutes.navigate(e10);
+    v('C11e 366 espace + ancre (lien) : l\'onglet y va aussi', e10.empeche && f.assigns[5] === 'https://afroboost.com/espace/AFR-1#mon-profil');
     stop();
     v('C12 arrêt : l\'écoute des navigations est retirée', !f.ecoutes.navigate);
   }

@@ -59,7 +59,10 @@ export function demarrerCadre330(win: Window = window, doc: Document = document)
     try {
       const visible = cadreVisible();
       const u = new URL(e.destination.url);
-      if (visible && origineEspace && u.origin + u.pathname + u.search === origineEspace) { win.top!.history.back(); return; }
+      // 366 — seulement le RETOUR NU vers l'espace. Une adresse de l'espace avec une ancre (« Mon profil » du 252 :
+      // /espace/<code>#mon-profil) est une destination : un retour d'historique l'aurait perdue ET aurait annulé la
+      // navigation de l'onglet déjà partie (« Compléter mon profil » ne menait nulle part dans l'application Android).
+      if (visible && origineEspace && !u.hash && u.origin + u.pathname + u.search === origineEspace) { win.top!.history.back(); return; }
       if (visible && e.navigationType === 'replace') win.top!.location.replace(e.destination.url);
       else win.top!.location.assign(e.destination.url);
     } catch { /* rien */ }
