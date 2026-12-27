@@ -73,12 +73,25 @@ function useAnimationsReduites() {
  */
 function MediaOffre335({ m, reduit }: { m: Media335 & { repli: string }; reduit: boolean }) {
   const [echec, setEchec] = useState<string | null>(null);
+  // 366 (revue) : un aperçu de vidéo en erreur ne déclenche aucun onError sur <video> -> on le précharge ; s'il échoue,
+  // l'aperçu devient la photo par défaut du rang (jamais de cadre sombre pendant le chargement de la vidéo).
+  const posterVoulu = m.type === 'video' ? m.poster : null;
+  const [posterKo, setPosterKo] = useState<string | null>(null);
+  useEffect(() => {
+    if (!posterVoulu || posterVoulu === m.repli) return;
+    let vivant = true;
+    const img = new Image();
+    img.onerror = () => { if (vivant) setPosterKo((prev) => (prev === posterVoulu ? prev : posterVoulu)); };
+    img.src = posterVoulu;
+    return () => { vivant = false; img.onerror = null; };
+  }, [posterVoulu, m.repli]);
   const tombe = echec === m.src && m.type !== 'defaut';
-  const vue: Media335 = tombe ? { type: 'defaut', src: m.repli, credit: CREDIT_DEFAUT_335 } : m;
+  const vue: Media335 = tombe ? { type: 'defaut', src: m.repli, credit: CREDIT_DEFAUT_335 }
+    : m.type === 'video' && posterKo !== null && posterKo === m.poster ? { ...m, poster: m.repli } : m;
   return (
     <div className="d335-media" data-testid="r335-media" data-media={vue.type} data-repli={tombe ? '1' : undefined}>
       {vue.type === 'video' ? (
-        <video key={vue.src} src={vue.src} poster={vue.poster || undefined} autoPlay={!reduit} muted loop playsInline preload="metadata"
+        <video key={vue.src} src={vue.src} poster={vue.poster || m.repli} autoPlay={!reduit} muted loop playsInline preload="metadata"
           aria-hidden="true" tabIndex={-1} onError={() => setEchec(m.src)} />
       ) : (
         // eslint-disable-next-line @next/next/no-img-element

@@ -39,6 +39,21 @@ export function navigationVersOnglet330(e: NavEvt, ici: string): boolean {
   return true;
 }
 
+/** 366 — l'ancre « Mon profil » de l'espace (252) : toujours une DESTINATION, jamais un retour. */
+export const ANCRE_MON_PROFIL_330 = '#mon-profil';
+
+/**
+ * PURE — 366 : cette adresse est-elle le RETOUR vers la page de l'espace qui contient le cadre ?
+ * Oui si même origine + chemin + requête ET même ancre que l'origine retenue (le bouton retour la garde) ; jamais
+ * pour l'ancre « Mon profil », qui est une destination (« Compléter mon profil »).
+ */
+export function estRetourEspace330(u: URL, origineEspace: string, ancreEspace: string): boolean {
+  if (!origineEspace || u.origin + u.pathname + u.search !== origineEspace) return false;
+  const ancre = u.hash || '';
+  if (ancre === ANCRE_MON_PROFIL_330) return false;
+  return ancre === (ancreEspace || '');
+}
+
 /**
  * Démarre la surveillance dans le cadre. Renvoie la fonction d'arrêt. Sans effet hors cadre.
  * `signaler` est appelé UNE fois, après deux relevés calmes de suite (100 ms d'écart).
@@ -48,7 +63,10 @@ export function demarrerCadre330(win: Window = window, doc: Document = document)
   let calmes = 0;
   // La page de l'espace qui contient le cadre : y « revenir » = simple retour d'historique (le cadre se ferme).
   let origineEspace = '';
-  try { const l = win.top!.location; origineEspace = l.origin + l.pathname + l.search; } catch { origineEspace = ''; }
+  // 366 (revue) : l'ancre de la page de l'espace est retenue aussi. Le bouton retour de Rencontre y renvoie AVEC elle
+  // (retourOrigine retient chemin + requête + ancre) : c'est elle qui distingue le RETOUR de la destination « Mon profil ».
+  let ancreEspace = '';
+  try { const l = win.top!.location; origineEspace = l.origin + l.pathname + l.search; ancreEspace = l.hash || ''; } catch { origineEspace = ''; }
   const cadreVisible = () => { try { const fe = (win as unknown as { frameElement?: Element | null }).frameElement; return !!fe && fe.getAttribute('data-etat') === 'visible'; } catch { return false; } };
   const nav = (win as unknown as { navigation?: { addEventListener: (t: string, f: (e: NavEvt) => void) => void; removeEventListener: (t: string, f: (e: NavEvt) => void) => void } }).navigation;
   // Revue 330 : TOUTE navigation vers une autre page part au niveau de l'onglet, prête ou non (connexion, activation,
@@ -59,10 +77,10 @@ export function demarrerCadre330(win: Window = window, doc: Document = document)
     try {
       const visible = cadreVisible();
       const u = new URL(e.destination.url);
-      // 366 — seulement le RETOUR NU vers l'espace. Une adresse de l'espace avec une ancre (« Mon profil » du 252 :
-      // /espace/<code>#mon-profil) est une destination : un retour d'historique l'aurait perdue ET aurait annulé la
+      // 366 — seulement le RETOUR vers l'espace (même adresse, même ancre que l'origine retenue). « Mon profil » du 252
+      // (/espace/<code>#mon-profil) est une destination : un retour d'historique l'aurait perdue ET aurait annulé la
       // navigation de l'onglet déjà partie (« Compléter mon profil » ne menait nulle part dans l'application Android).
-      if (visible && origineEspace && !u.hash && u.origin + u.pathname + u.search === origineEspace) { win.top!.history.back(); return; }
+      if (visible && estRetourEspace330(u, origineEspace, ancreEspace)) { win.top!.history.back(); return; }
       if (visible && e.navigationType === 'replace') win.top!.location.replace(e.destination.url);
       else win.top!.location.assign(e.destination.url);
     } catch { /* rien */ }

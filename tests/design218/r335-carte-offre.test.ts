@@ -4,7 +4,7 @@
  */
 import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { mediaCours335, adresseSure, estFichierVideo, urlMediaOffre366, CREDIT_DEFAUT_335, PHOTO_DEFAUT_335 } from '../../src/lib/duo259/media335';
+import { mediaCours335, adresseSure, estFichierVideo, urlMediaOffre366, origineMediasSure366, CREDIT_DEFAUT_335, PHOTO_DEFAUT_335 } from '../../src/lib/duo259/media335';
 let ok = 0, ko = 0;
 const v = (l: string, c: boolean, d?: unknown) => { if (c) { ok++; console.log(`PASS  ${l}`); } else { ko++; console.log(`FAIL  ${l}`, d ?? ''); } };
 const RACINE = join(__dirname, '..', '..');
@@ -61,11 +61,22 @@ v('D5 videoUrl qui est une image (cas « Mensuel Liberté ») -> image absolue',
   return m.type === 'image' && m.src === 'https://afroboost.com' + PNG; })());
 v('D6 chaque média porte son repli (photo par défaut du rang, basePath compris)', mediaCours335({ thumbnail: IMG }, '/rencontre', 2).repli === '/rencontre/activites335/offre-cours.jpg'
   && mediaCours335({}, '/rencontre', 0).repli === '/rencontre/activites335/defaut-offre.jpg');
-v('D7 origine réglée (NEXT_PUBLIC_AFROBOOST_ORIGIN) respectée ; origine douteuse -> afroboost.com', urlMediaOffre366(IMG, 'https://staging.example') === 'https://staging.example' + IMG
-  && urlMediaOffre366(IMG, 'javascript:alert(1)') === 'https://afroboost.com' + IMG && urlMediaOffre366(IMG, 'http://evil.example') === 'https://afroboost.com' + IMG
-  && urlMediaOffre366(CL) === CL);
+v('D7 origine réglée : seulement https + hôte de la liste blanche (comparaison exacte), sinon afroboost.com',
+  origineMediasSure366('https://www.afroboost.com') === 'https://www.afroboost.com'
+  && ['https://staging.example', 'https://afroboost.com@evil.example', 'https://user:pw@afroboost.com', 'https://afroboost.com.evil.example',
+    'https://evil-afroboost.com', 'http://afroboost.com', 'javascript:alert(1)', 'https://afroboost.com:8443', 'https://afroboost.com/x', 42, '']
+    .every((o) => origineMediasSure366(o) === 'https://afroboost.com')
+  && urlMediaOffre366(IMG, 'https://afroboost.com@evil.example') === 'https://afroboost.com' + IMG && urlMediaOffre366(CL) === CL);
+v('D7b URL absolues des offres : userinfo, sous-domaine piégé, http, javascript:, hôte inconnu -> refusées -> photo de repli',
+  ['https://afroboost.com@evil.example/a.jpg', 'https://u:p@res.cloudinary.com/x/image/upload/a.jpg', 'https://res.cloudinary.com.evil.example/a.jpg',
+    'https://afroboost.com.evil.example/a.jpg', 'http://afroboost.com/a.jpg', 'javascript:alert(1)', 'https://a.example/b.jpg', 'https://evil.example/v.mp4']
+    .every((u) => { const m = mediaCours335({ thumbnail: u, videoUrl: u }, '/rencontre', 0); return m.type === 'defaut' && m.src === '/rencontre/activites335/defaut-offre.jpg'; })
+  && mediaCours335({ thumbnail: CL }).type === 'image' && mediaCours335({ videoUrl: VID }).type === 'video'
+  && mediaCours335({ thumbnail: 'https://afroboost.com/api/files/x/image_x.jpg' }).type === 'image');
 v('D8 la carte retombe sur la photo par défaut si le média échoue (onError sur <img> et <video>)', /onError=\{\(\) => setEchec\(m\.src\)\}/.test(comp)
   && (comp.match(/onError=/g) || []).length >= 2 && comp.includes("{ type: 'defaut', src: m.repli, credit: CREDIT_DEFAUT_335 }"));
+v('D8b aperçu de vidéo préchargé (new Image) : en erreur, l\'aperçu devient la photo par défaut (jamais de cadre sombre)',
+  comp.includes('const img = new Image();') && comp.includes('img.onerror') && comp.includes('{ ...m, poster: m.repli }') && comp.includes('poster={vue.poster || m.repli}'));
 v('D9 médias lus depuis l\'origine Afroboost (jamais le domaine de SporDate)', comp.includes('mediaCours335(c, base, i, origineMedias)') && comp.includes('NEXT_PUBLIC_AFROBOOST_ORIGIN || ORIGINE_MEDIAS_366'));
 
 console.log(`\n${ok} PASS · ${ko} FAIL`);

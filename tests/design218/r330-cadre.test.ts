@@ -71,6 +71,9 @@ const evt = (url: string, extra: Record<string, unknown> = {}) => { const e: any
       && f.assigns[4] === 'REMPLACE https://afroboost.com/espace/AFR-1#mon-profil' && f.assigns.filter((x) => x === 'RETOUR').length === 1);
     const e10 = evt('https://afroboost.com/espace/AFR-1#mon-profil'); f.ecoutes.navigate(e10);
     v('C11e 366 espace + ancre (lien) : l\'onglet y va aussi', e10.empeche && f.assigns[5] === 'https://afroboost.com/espace/AFR-1#mon-profil');
+    // 366 (revue) — le bouton retour de Rencontre garde l'ancre de la page de l'espace : retour d'historique quand même.
+    const e11 = evt('https://afroboost.com/espace/AFR-1'); f.ecoutes.navigate(e11);
+    v('C11f 366 retour (même ancre que l\'origine, ici aucune) : retour d\'historique', e11.empeche && f.assigns[6] === 'RETOUR');
     stop();
     v('C12 arrêt : l\'écoute des navigations est retirée', !f.ecoutes.navigate);
   }
@@ -99,6 +102,23 @@ const evt = (url: string, extra: Record<string, unknown> = {}) => { const e: any
   v('S4 garde-fou du voile : 20 s dans le cadre, 8 s sinon', pont.includes("hasAttribute('data-cadre-330') ? 20000 : 8000"));
   const mod = src('src', 'lib', 'cadre330', 'cadre330.ts');
   v('S5 le signal ne porte AUCUNE donnée et ne part que vers la même origine', mod.includes('postMessage({ type: TYPE_PRETE_330 }, win.location.origin)') && !/postMessage\([^)]*'\*'/.test(mod));
+  {
+    // 366 (revue) — page de l'espace AVEC ancre (ex. /espace/AFR-1#compte) : le bouton retour y renvoie avec cette ancre.
+    const u = (x: string) => new URL(x); const O = 'https://afroboost.com/espace/AFR-1';
+    v('C13 366 retour avec l\'ancre de l\'origine retenue : RETOUR', C.estRetourEspace330(u(O + '#compte'), O, '#compte') && C.estRetourEspace330(u(O), O, ''));
+    v('C14 366 « Mon profil » (#mon-profil) : DESTINATION, jamais un retour (même si l\'origine avait cette ancre)',
+      !C.estRetourEspace330(u(O + '#mon-profil'), O, '') && !C.estRetourEspace330(u(O + '#mon-profil'), O, '#compte') && !C.estRetourEspace330(u(O + '#mon-profil'), O, '#mon-profil'));
+    v('C15 366 autre ancre, autre page, autre requête : pas un retour', !C.estRetourEspace330(u(O + '#autre'), O, '#compte') && !C.estRetourEspace330(u(O + '#compte'), O, '')
+      && !C.estRetourEspace330(u('https://afroboost.com/espace/AFR-2#compte'), O, '#compte') && !C.estRetourEspace330(u(O + '?x=1'), O, '') && !C.estRetourEspace330(u(O), '', ''));
+    // Intégration : la page de l'espace a une ancre ; le bouton retour (avec elle) revient en arrière, « Mon profil » y va.
+    const g = fauxWin({ cadre: true }); (g.win as any).top.location.hash = '#compte';
+    const stop2 = C.demarrerCadre330(g.win, fauxDoc({ voile: false, squelette: false })); g.cadre.etat = 'visible';
+    const r1 = evt(O + '#compte'); g.ecoutes.navigate(r1);
+    const r2 = evt(O + '#mon-profil', { navigationType: 'replace' }); g.ecoutes.navigate(r2);
+    v('C16 366 bouton Retour (ancre de l\'origine) -> retour d\'historique ; « Compléter mon profil » -> Mon profil de l\'espace',
+      r1.empeche && g.assigns[0] === 'RETOUR' && r2.empeche && g.assigns[1] === 'REMPLACE ' + O + '#mon-profil');
+    stop2();
+  }
   const ret = src('src', 'lib', 'bridge', 'retourOrigine.ts');
   v('S6 retour : dans le cadre, l\'origine est la page qui contient le cadre (pas de Referer)', ret.includes('referent = window.parent.location.href'));
   console.log(`\n${ok} PASS / ${ko} FAIL`);

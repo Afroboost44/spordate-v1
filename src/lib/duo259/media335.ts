@@ -55,12 +55,30 @@ export function estImage(u: string): boolean {
 /** 366 — l'origine des médias des offres : ils sont servis par AFROBOOST (/api/files/…), jamais par SporDate. */
 export const ORIGINE_MEDIAS_366 = 'https://afroboost.com';
 
+/** 366 (revue) — les SEULS hôtes acceptés pour un média d'offre : afroboost.com et Cloudinary (médias du site). */
+export const HOTES_MEDIAS_366: readonly string[] = ['afroboost.com', 'www.afroboost.com', 'res.cloudinary.com'];
+
+/** PURE — une adresse https d'un hôte de la liste blanche (comparaison EXACTE), sans identifiant ni mot de passe. */
+export function hoteMediaAutorise366(u: URL): boolean {
+  return u.protocol === 'https:' && !u.username && !u.password && !u.port && HOTES_MEDIAS_366.includes(u.hostname.toLowerCase());
+}
+
+/** PURE — l'origine des médias : celle réglée si elle est sûre (https, hôte de la liste, rien d'autre), sinon afroboost.com. */
+export function origineMediasSure366(origine: unknown): string {
+  if (typeof origine !== 'string' || !origine.trim()) return ORIGINE_MEDIAS_366;
+  try {
+    const u = new URL(origine.trim());
+    if (!hoteMediaAutorise366(u) || (u.pathname !== '/' && u.pathname !== '') || u.search || u.hash) return ORIGINE_MEDIAS_366;
+    return u.origin;
+  } catch { return ORIGINE_MEDIAS_366; }
+}
+
 /** PURE — 366 : un chemin RELATIF d'une offre (« /api/files/… ») est un fichier d'afroboost.com ; préfixé par le basePath
- *  de SporDate (/rencontre/api/files/…), il répondait 404 (image cassée chez le coach, 27/12). Adresse absolue. */
-export function urlMediaOffre366(u: string, origine: string = ORIGINE_MEDIAS_366): string {
-  if (!u.startsWith('/')) return u;
-  const o = String(origine || ORIGINE_MEDIAS_366).replace(/\/+$/, '');
-  return /^https:\/\/[^/\s]+$/.test(o) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(o) ? `${o}${u}` : `${ORIGINE_MEDIAS_366}${u}`;
+ *  de SporDate (/rencontre/api/files/…), il répondait 404 (image cassée chez le coach, 27/12). Adresse absolue.
+ *  Une adresse ABSOLUE n'est gardée que si son hôte est dans la liste blanche (sinon null : la carte prend son repli). */
+export function urlMediaOffre366(u: string, origine: string = ORIGINE_MEDIAS_366): string | null {
+  if (u.startsWith('/')) return `${origineMediasSure366(origine)}${u}`;
+  try { const x = new URL(u); return hoteMediaAutorise366(x) ? x.href : null; } catch { return null; }
 }
 
 /** PURE — la photo par défaut d'un rang (339 : les 3 photos Lucas Vuitel alternent), préfixée par le basePath. */
@@ -81,14 +99,15 @@ export function photoDefaut335(base = '', rang = 0): string {
  */
 export function mediaCours335(c: ChampsMedia335 | null | undefined, base = '', rang = 0,
   origine: string = ORIGINE_MEDIAS_366): Media335 & { repli: string } {
-  const abs = (s: string) => urlMediaOffre366(s, origine);
+  // 366 (revue) : chaque adresse passe par adresseSure PUIS par la liste blanche des hôtes ; tout le reste est ignoré.
+  const sure = (x: unknown): string | null => { const a = adresseSure(x); return a ? urlMediaOffre366(a, origine) : null; };
   const candidats = [c?.thumbnail, ...(Array.isArray(c?.images) ? c!.images : []).slice(0, IMAGES_MAX_335)]
-    .map(adresseSure).filter((s): s is string => !!s);
-  const videoUrl = adresseSure(c?.videoUrl);
+    .map(sure).filter((s): s is string => !!s);
+  const videoUrl = sure(c?.videoUrl);
   const image = candidats.find((s) => !estFichierVideo(s)) || (videoUrl && estImage(videoUrl) ? videoUrl : null);
   const video = videoUrl && estFichierVideo(videoUrl) ? videoUrl : candidats.find(estFichierVideo) || null;
   const repli = photoDefaut335(base, rang);
-  if (video) return { type: 'video', src: abs(video), poster: image ? abs(image) : repli, repli };
-  if (image) return { type: 'image', src: abs(image), repli };
+  if (video) return { type: 'video', src: video, poster: image || repli, repli };
+  if (image) return { type: 'image', src: image, repli };
   return { type: 'defaut', src: repli, credit: CREDIT_DEFAUT_335, repli };
 }
